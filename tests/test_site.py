@@ -52,6 +52,12 @@ async def main():
         # professor entra (cria PIN)
         await pg.fill('#mi-email', 'PROF@x.com'); await pg.fill('#mi-pin', '2468'); await pg.click('#mi-login button[type=submit]'); await pg.wait_for_timeout(600)
         assert await pg.is_hidden('#gate'), 'app não abriu'
+        assert await pg.is_visible('#mi-pick'), 'escolha de idioma'
+        await pg.screenshot(path='/tmp/s_pick.png')
+        await pg.click('[data-pick=de]'); await pg.wait_for_timeout(300)
+        assert await pg.evaluate("JSON.parse(localStorage.getItem('ipp_lang'))") == 'de', 'idioma escolhido'
+        await pg.click('#mi-acct'); await pg.click('[data-mi=idioma]'); await pg.click('[data-pick=en]'); await pg.wait_for_timeout(300)
+        assert await pg.evaluate("JSON.parse(localStorage.getItem('ipp_lang'))") == 'en', 'trocar idioma'
         await pg.click('#mi-acct'); await pg.click('[data-mi=painel]'); await pg.wait_for_timeout(300)
         await pg.click('[data-mi=novo]'); await pg.fill('#ma-email', 'Aluno@x.com'); await pg.fill('#ma-nome', 'Aluno Teste')
         await pg.uncheck('.ma-lang[value=en]'); await pg.check('.ma-lang[value=fr]'); await pg.click('[data-mi=dias][data-v="30"]')
@@ -62,6 +68,7 @@ async def main():
         assert await pg.is_visible('#gate'), 'sair'
         # aluno entra: só francês
         await pg.fill('#mi-email', 'aluno@x.com'); await pg.fill('#mi-pin', '1357'); await pg.click('#mi-login button[type=submit]'); await pg.wait_for_timeout(800)
+        assert await pg.is_hidden('#mi-pick'), 'um idioma só: entra direto'
         assert await pg.is_hidden('#lg-en') and await pg.is_visible('#lg-fr'), 'idiomas'
         await pg.screenshot(path='/tmp/s_aluno.png')
         await pg.click('[data-act=tab][data-v=pratica]'); await pg.click('[data-act=p2edit]'); await pg.fill('[data-pf="me.name"]', 'Joana'); await pg.click('[data-act=p2save]')
