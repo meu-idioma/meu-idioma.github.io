@@ -1,0 +1,160 @@
+<!-- ===== Meu Idioma: entrada por e-mail + PIN, conta do aluno e Painel do professor ===== -->
+<style>
+#gate,#mi-sheet{position:fixed;inset:0;z-index:50;background:var(--bg,#F2F4F7);overflow:auto;padding:max(16px,env(safe-area-inset-top)) 16px 32px}
+#gate[hidden],#mi-sheet[hidden]{display:none!important}
+.mi-box{max-width:520px;margin:0 auto;display:grid;gap:14px}
+.mi-hero{background:#0A6C9B;color:#fff;border-radius:18px;padding:22px}
+.mi-hero h1{margin:0;font:800 2rem/1.05 system-ui,sans-serif}
+.mi-hero p{margin:6px 0 0;opacity:.92}
+.mi-card{background:var(--surface,#fff);color:var(--ink,#0F1B2D);border:1px solid var(--line,#D8DFE8);border-radius:14px;padding:16px;display:grid;gap:10px}
+.mi-card h2,.mi-card h3{margin:0}
+.mi-f{display:grid;gap:4px;font-weight:700;font-size:.92rem}
+.mi-f input,.mi-f select{font:inherit;font-size:16px;font-weight:400;padding:12px;border-radius:10px;border:1px solid var(--line,#D8DFE8);background:var(--surface,#fff);color:inherit;min-height:44px}
+.mi-btn{font:inherit;font-weight:800;border:0;border-radius:12px;padding:12px 16px;min-height:44px;background:#0A6C9B;color:#fff;cursor:pointer}
+.mi-btn.ghost{background:transparent;color:inherit;border:1px solid var(--line,#D8DFE8)}
+.mi-btn.red{background:#B3372D}
+.mi-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.mi-err{background:#FBE9E7;color:#7a1f17;border-radius:10px;padding:10px 12px}
+.mi-ok{background:#E2F3EA;color:#14532d;border-radius:10px;padding:10px 12px}
+.mi-muted{color:var(--muted,#566379);font-size:.9rem;margin:0}
+.mi-chk{display:inline-flex;gap:6px;align-items:center;border:1px solid var(--line,#D8DFE8);border-radius:99px;padding:8px 12px;cursor:pointer}
+.mi-al{border-top:1px solid var(--line,#D8DFE8);padding-top:10px;display:grid;gap:6px}
+.mi-al:first-child{border-top:0;padding-top:0}
+.mi-tag{display:inline-block;font-size:.78rem;font-weight:800;border-radius:99px;padding:2px 8px;background:#E3EEF5;color:#0A4F72;margin-right:4px}
+.mi-tag.off{background:#FBE9E7;color:#7a1f17}
+#mi-acct{position:fixed;right:10px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:6;border:0;border-radius:99px;padding:10px 14px;font-weight:800;background:#0F1B2D;color:#fff;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer}
+#mi-acct[hidden]{display:none}
+@media (prefers-color-scheme: dark){.mi-err{background:#3A1B19;color:#F7C6C0}.mi-ok{background:#14301F;color:#BDEBD0}.mi-tag{background:#1B3043;color:#9FD3F0}}
+</style>
+<div id="gate" hidden><div class="mi-box" id="gate-in"></div></div>
+<div id="mi-sheet" hidden><div class="mi-box" id="mi-sheet-in"></div></div>
+<button type="button" id="mi-acct" hidden>👤 Conta</button>
+<script>
+(function(){
+'use strict';
+var SB='https://ysiywprgyixxuqhdxzjb.supabase.co',KEY='sb_publishable_wRin1DEjx8nL6-E4aDiq8Q_mPy6VK6A';
+var LN={en:'Inglês',fr:'Francês',de:'Alemão'};
+var ERR={nao_autorizado:'Este e-mail ainda não foi liberado. Peça ao professor para liberar o seu acesso.',expirado:'O seu acesso terminou. Fale com o professor para renovar.',bloqueado:'Muitas tentativas erradas. Espere 15 minutos e tente de novo.',pin_invalido:'O PIN precisa ter de 4 a 8 números.',pin_errado:'PIN errado. Confira e tente de novo. Esqueceu? Peça ao professor para zerar o seu PIN.',sessao_invalida:'Sua sessão terminou. Entre de novo.',sem_permissao:'Só o professor pode fazer isso.',nao_pode_remover_a_si_mesmo:'Você não pode remover o seu próprio acesso.',nao_pode_tirar_proprio_admin:'Você não pode tirar o seu próprio acesso de professor.'};
+var me=null,started=false,lastSent='',busy=false,adm={list:[],edit:null,msg:'',err:''};
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function $(s){return document.querySelector(s);}
+function rpc(fn,args,keep){
+  return fetch(SB+'/rest/v1/rpc/'+fn,{method:'POST',keepalive:!!keep,headers:{'apikey':KEY,'Authorization':'Bearer '+KEY,'Content-Type':'application/json'},body:JSON.stringify(args||{})})
+    .then(function(r){return r.text().then(function(t){var j=null;try{j=t?JSON.parse(t):null;}catch(e){}if(!r.ok){var m=(j&&j.message)||('erro '+r.status);throw new Error(m);}return j;});});
+}
+function msgOf(e){var m=(e&&e.message)||String(e);return ERR[m]||(/Failed to fetch|NetworkError|Load failed/i.test(m)?'Sem conexão com a internet. Tente de novo.':'Algo deu errado: '+m);}
+function tok(){try{return localStorage.getItem('mi_token');}catch(e){return null;}}
+function setTok(t){try{if(t)localStorage.setItem('mi_token',t);else localStorage.removeItem('mi_token');}catch(e){}}
+function localData(){var o={};try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf('ipp_')===0)o[k]=localStorage.getItem(k);}}catch(e){}return o;}
+function clearLocal(){try{var ks=[];for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf('ipp_')===0)ks.push(k);}ks.forEach(function(k){localStorage.removeItem(k);});}catch(e){}}
+function loadProgress(p){clearLocal();try{Object.keys(p||{}).forEach(function(k){if(k.indexOf('ipp_')===0&&typeof p[k]==='string')localStorage.setItem(k,p[k]);});}catch(e){}}
+function sync(keep){if(!me||!tok())return Promise.resolve();var d=localData(),s=JSON.stringify(d);if(s===lastSent)return Promise.resolve();
+  return rpc('salvar',{p_token:tok(),p_progresso:d},keep).then(function(){lastSent=s;}).catch(function(e){if(/sessao_invalida/.test(e.message))location.reload();});}
+window.__syncNow=function(){lastSent='';return sync(false);};
+setInterval(function(){sync(false);},20000);
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')sync(true);});
+window.addEventListener('pagehide',function(){sync(true);});
+/* idiomas liberados */
+function allowLangs(){var L=(me&&me.langs)||['en'];['en','fr','de'].forEach(function(l){var b=document.getElementById('lg-'+l);if(b)b.hidden=L.indexOf(l)<0;});}
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-act="lang"]');if(b&&me&&(me.langs||[]).indexOf(b.dataset.v)<0){e.stopPropagation();e.preventDefault();}},true);
+function fixLang(){var L=me.langs||['en'],cur=null;try{cur=JSON.parse(localStorage.getItem('ipp_lang')||'null');}catch(e){}if(L.indexOf(cur)<0){try{localStorage.setItem('ipp_lang',JSON.stringify(L[0]));}catch(e){}}}
+/* entrada */
+function gateHtml(err,ok){
+  return '<div class="mi-hero"><h1>Meu Idioma</h1><p>Inglês, francês e alemão para ouvir, entender e falar.</p></div>'+
+  '<form class="mi-card" id="mi-login" novalidate><h2>Entrar</h2><label class="mi-f">Seu e-mail<input id="mi-email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" required></label>'+
+  '<label class="mi-f">Seu PIN (4 a 8 números)<input id="mi-pin" type="password" inputmode="numeric" pattern="[0-9]*" autocomplete="current-password" maxlength="8" required></label>'+
+  (err?'<div class="mi-err" role="alert">'+esc(err)+'</div>':'')+(ok?'<div class="mi-ok">'+esc(ok)+'</div>':'')+
+  '<button class="mi-btn" type="submit"'+(busy?' disabled':'')+'>'+(busy?'Entrando…':'Entrar')+'</button>'+
+  '<p class="mi-muted"><b>Primeiro acesso?</b> Use o e-mail que o professor liberou e crie agora um PIN de 4 a 8 números. Ele será a sua senha daqui para frente.</p></form>';
+}
+function showGate(err,ok){var g=$('#gate');g.hidden=false;$('#gate-in').innerHTML=gateHtml(err,ok);$('#mi-acct').hidden=true;var em=$('#mi-email');if(em)em.focus();}
+document.addEventListener('submit',function(e){if(e.target.id!=='mi-login')return;e.preventDefault();if(busy)return;
+  var em=$('#mi-email').value.trim(),pin=$('#mi-pin').value.trim();
+  if(!/^\S+@\S+\.\S+$/.test(em)){showGate('Digite um e-mail válido.');$('#mi-email').value=em;return;}
+  if(!/^[0-9]{4,8}$/.test(pin)){showGate(ERR.pin_invalido);$('#mi-email').value=em;return;}
+  busy=true;showGate();$('#mi-email').value=em;
+  rpc('entrar',{p_email:em,p_pin:pin}).then(function(r){busy=false;setTok(r.token);begin(r);}).catch(function(x){busy=false;showGate(msgOf(x));$('#mi-email').value=em;});
+});
+function begin(r){
+  var prevEmail=null;try{prevEmail=localStorage.getItem('mi_email');}catch(e){}
+  me=r;try{localStorage.setItem('mi_email',r.email);}catch(e){}
+  var hasServer=r.progresso&&Object.keys(r.progresso).length>0;
+  if(hasServer)loadProgress(r.progresso);else if(prevEmail!==r.email)clearLocal();
+  fixLang();lastSent=JSON.stringify(localData());
+  $('#gate').hidden=true;
+  if(!started){started=true;window.__startApp&&window.__startApp();}
+  allowLangs();$('#mi-acct').hidden=false;
+  if(r.primeiro)setTimeout(function(){alertBox('PIN criado! Guarde bem: ele é a sua senha. Agora faça o seu cadastro em Praticar → Meu cadastro.');},400);
+  var dl=daysLeft();if(dl!=null&&dl<=7&&!r.admin)setTimeout(function(){alertBox('Seu acesso termina em '+dl+(dl===1?' dia':' dias')+'.');},1200);
+}
+function alertBox(t){try{var el=document.getElementById('toast');if(el){el.textContent=t;el.classList.add('show');setTimeout(function(){el.classList.remove('show');},5000);return;}}catch(e){}}
+function daysLeft(){if(!me||!me.expira)return null;var d=new Date(me.expira+'T23:59:59');return Math.max(0,Math.ceil((d-new Date())/86400000));}
+function fmtDate(s){if(!s)return 'sem prazo';var p=String(s).slice(0,10).split('-');return p[2]+'/'+p[1]+'/'+p[0];}
+/* conta */
+$('#mi-acct').addEventListener('click',function(){openSheet('conta');});
+function openSheet(kind){var s=$('#mi-sheet');s.hidden=false;s.dataset.kind=kind;drawSheet();s.scrollTop=0;}
+function closeSheet(){$('#mi-sheet').hidden=true;}
+function drawSheet(){var k=$('#mi-sheet').dataset.kind,h='';
+  if(k==='conta'){var dl=daysLeft();
+    h='<div class="mi-row"><button class="mi-btn ghost" data-mi="fechar">← Voltar ao curso</button></div><div class="mi-card"><h2>👤 Minha conta</h2><p class="mi-muted">'+esc(me.nome||'')+'</p><p><b>'+esc(me.email)+'</b></p>'+
+      '<p>Idiomas liberados: '+(me.langs||[]).map(function(l){return '<span class="mi-tag">'+LN[l]+'</span>';}).join('')+'</p>'+
+      '<p>Acesso até: <b>'+fmtDate(me.expira)+'</b>'+(dl!=null?' ('+dl+(dl===1?' dia':' dias')+')':'')+'</p>'+
+      '<p class="mi-muted">Seu cadastro e o seu progresso ficam salvos na nuvem e aparecem em qualquer celular ou computador onde você entrar.</p>'+
+      '<div class="mi-row">'+(me.admin?'<button class="mi-btn" data-mi="painel">👨‍🏫 Painel do professor</button>':'')+'<button class="mi-btn ghost" data-mi="sair">Sair</button></div></div>';
+  }else if(k==='painel')h=painelHtml();
+  $('#mi-sheet-in').innerHTML=h;
+}
+/* painel do professor */
+function painelHtml(){
+  var e=adm.edit,h='<div class="mi-row"><button class="mi-btn ghost" data-mi="conta">← Voltar</button></div><div class="mi-card"><h2>👨‍🏫 Painel do professor</h2><p class="mi-muted">Libere o curso pelo e-mail da pessoa, escolha os idiomas e até quando ela pode estudar. No primeiro acesso, ela mesma cria o PIN.</p>'+
+    (adm.err?'<div class="mi-err">'+esc(adm.err)+'</div>':'')+(adm.msg?'<div class="mi-ok">'+esc(adm.msg)+'</div>':'')+'</div>';
+  if(e){var L=e.langs||[];
+    h+='<form class="mi-card" id="mi-aform" novalidate><h3>'+(e.novo?'Liberar acesso':'Editar acesso')+'</h3>'+
+      '<label class="mi-f">E-mail do aluno<input id="ma-email" type="email" autocapitalize="off" value="'+esc(e.email||'')+'"'+(e.novo?'':' readonly')+'></label>'+
+      '<label class="mi-f">Nome<input id="ma-nome" value="'+esc(e.nome||'')+'"></label>'+
+      '<div class="mi-f">Idiomas liberados<div class="mi-row">'+['en','fr','de'].map(function(l){return '<label class="mi-chk"><input type="checkbox" class="ma-lang" value="'+l+'"'+(L.indexOf(l)>-1?' checked':'')+'>'+LN[l]+'</label>';}).join('')+'</div></div>'+
+      '<label class="mi-f">Acesso até (em branco = sem prazo)<input id="ma-exp" type="date" value="'+esc(e.expira?String(e.expira).slice(0,10):'')+'"></label>'+
+      '<div class="mi-row"><button type="button" class="mi-btn ghost" data-mi="dias" data-v="30">+30 dias</button><button type="button" class="mi-btn ghost" data-mi="dias" data-v="90">+3 meses</button><button type="button" class="mi-btn ghost" data-mi="dias" data-v="365">+1 ano</button><button type="button" class="mi-btn ghost" data-mi="dias" data-v="0">Sem prazo</button></div>'+
+      '<label class="mi-f">Observação<input id="ma-nota" value="'+esc(e.nota||'')+'" placeholder="Ex.: irmão da célula"></label>'+
+      '<label class="mi-chk"><input type="checkbox" id="ma-admin"'+(e.admin?' checked':'')+'>Também é professor (pode liberar alunos)</label>'+
+      '<div class="mi-row"><button class="mi-btn" type="submit">Salvar</button><button type="button" class="mi-btn ghost" data-mi="cancelar">Cancelar</button></div></form>';
+  }else h+='<div class="mi-row"><button class="mi-btn" data-mi="novo">+ Liberar novo aluno</button><button class="mi-btn ghost" data-mi="recarregar">Atualizar lista</button></div>';
+  h+='<div class="mi-card"><h3>Alunos ('+adm.list.length+')</h3>'+(adm.list.length?adm.list.map(function(a,i){
+      var vencido=a.expira&&new Date(String(a.expira).slice(0,10)+'T23:59:59')<new Date()&&!a.admin;
+      return '<div class="mi-al"><div><b>'+esc(a.nome||a.email)+'</b>'+(a.admin?' <span class="mi-tag">professor</span>':'')+(vencido?' <span class="mi-tag off">acesso vencido</span>':'')+'</div>'+
+        '<div class="mi-muted">'+esc(a.email)+'</div><div>'+(a.langs||[]).map(function(l){return '<span class="mi-tag">'+LN[l]+'</span>';}).join('')+'</div>'+
+        '<div class="mi-muted">Acesso até '+fmtDate(a.expira)+' · '+(a.tem_pin?'já entrou':'ainda não entrou')+(a.ultimo?' · último estudo '+fmtDate(a.ultimo):'')+(a.nota?' · '+esc(a.nota):'')+'</div>'+
+        (adm.del===a.email?'<div class="mi-err">Remover '+esc(a.email)+'? O progresso dela também será apagado.<div class="mi-row" style="margin-top:8px"><button class="mi-btn red" data-mi="remover-sim" data-v="'+i+'">Sim, remover</button><button class="mi-btn ghost" data-mi="remover-nao">Cancelar</button></div></div>':
+        '<div class="mi-row"><button class="mi-btn ghost" data-mi="editar" data-v="'+i+'">Editar</button>'+(a.tem_pin?'<button class="mi-btn ghost" data-mi="zerar" data-v="'+i+'">Zerar PIN</button>':'')+(a.email===me.email?'':'<button class="mi-btn ghost" data-mi="remover" data-v="'+i+'">Remover</button>')+'</div>')+'</div>';
+    }).join(''):'<p class="mi-muted">Nenhum aluno ainda.</p>')+'</div>';
+  return h;
+}
+function loadList(){return rpc('admin_listar',{p_token:tok()}).then(function(l){adm.list=l||[];drawSheet();}).catch(function(e){adm.err=msgOf(e);drawSheet();});}
+function addDays(n){var d=new Date();d.setDate(d.getDate()+n);var m=String(d.getMonth()+1).padStart(2,'0'),dd=String(d.getDate()).padStart(2,'0');return d.getFullYear()+'-'+m+'-'+dd;}
+function readForm(){var e=adm.edit;e.email=$('#ma-email').value.trim();e.nome=$('#ma-nome').value.trim();e.expira=$('#ma-exp').value||null;e.nota=$('#ma-nota').value.trim();e.admin=$('#ma-admin').checked;e.langs=Array.prototype.map.call(document.querySelectorAll('.ma-lang:checked'),function(x){return x.value;});}
+document.addEventListener('submit',function(ev){if(ev.target.id!=='mi-aform')return;ev.preventDefault();readForm();var e=adm.edit;adm.err='';adm.msg='';
+  if(!/^\S+@\S+\.\S+$/.test(e.email)){adm.err='Digite um e-mail válido.';drawSheet();return;}
+  if(!e.langs.length){adm.err='Marque pelo menos um idioma.';drawSheet();return;}
+  rpc('admin_salvar',{p_token:tok(),p_email:e.email,p_nome:e.nome,p_langs:e.langs,p_expira:e.expira,p_admin:e.admin,p_nota:e.nota}).then(function(){adm.msg=(e.novo?'Acesso liberado para ':'Acesso atualizado: ')+e.email.toLowerCase()+'. Mande o link do site para a pessoa.';adm.edit=null;return loadList();}).catch(function(x){adm.err=msgOf(x);drawSheet();});
+});
+document.addEventListener('click',function(ev){var b=ev.target.closest&&ev.target.closest('[data-mi]');if(!b)return;var a=b.dataset.mi,v=b.dataset.v;
+  if(a==='fechar'){closeSheet();return;}
+  if(a==='conta'){adm.edit=null;adm.msg='';adm.err='';openSheet('conta');return;}
+  if(a==='painel'){adm.msg='';adm.err='';openSheet('painel');loadList();return;}
+  if(a==='recarregar'){adm.msg='';adm.err='';loadList();return;}
+  if(a==='sair'){sync(false).then(function(){return rpc('sair',{p_token:tok()});}).catch(function(){}).then(function(){setTok(null);clearLocal();try{localStorage.removeItem('mi_email');}catch(e){}location.reload();});return;}
+  if(a==='novo'){adm.edit={novo:true,langs:['en'],expira:addDays(90)};adm.msg='';adm.err='';drawSheet();return;}
+  if(a==='editar'){adm.edit=JSON.parse(JSON.stringify(adm.list[+v]));adm.msg='';adm.err='';drawSheet();return;}
+  if(a==='cancelar'){adm.edit=null;drawSheet();return;}
+  if(a==='dias'){readForm();adm.edit.expira=+v?addDays(+v):null;drawSheet();return;}
+  if(a==='remover'){adm.del=adm.list[+v].email;drawSheet();return;}
+  if(a==='remover-nao'){adm.del=null;drawSheet();return;}
+  if(a==='remover-sim'){var em=adm.list[+v].email;adm.del=null;rpc('admin_remover',{p_token:tok(),p_email:em}).then(function(){adm.msg='Acesso removido: '+em;return loadList();}).catch(function(x){adm.err=msgOf(x);drawSheet();});return;}
+  if(a==='zerar'){var em2=adm.list[+v].email;rpc('admin_zerar_pin',{p_token:tok(),p_email:em2}).then(function(){adm.msg='PIN zerado. No próximo acesso, '+em2+' cria um PIN novo.';return loadList();}).catch(function(x){adm.err=msgOf(x);drawSheet();});return;}
+});
+/* início: sessão salva ou tela de entrada */
+var t=tok();
+if(t)rpc('sessao',{p_token:t}).then(begin).catch(function(e){setTok(null);showGate(/sessao_invalida/.test(e.message)?null:msgOf(e));});
+else showGate();
+})();
+</script>
