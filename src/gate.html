@@ -3,7 +3,7 @@
 #gate,#mi-sheet{position:fixed;inset:0;z-index:50;background:var(--bg,#F2F4F7);overflow:auto;padding:max(16px,env(safe-area-inset-top)) 16px 32px}
 #gate[hidden],#mi-sheet[hidden]{display:none!important}
 .mi-box{max-width:520px;margin:0 auto;display:grid;gap:14px}
-.mi-hero{background:#0A6C9B;color:#fff;border-radius:18px;padding:22px}
+.mi-hero{background:#0F1B2D;color:#fff;border-radius:18px;padding:22px}
 .mi-hero h1{margin:0;font:800 2rem/1.05 system-ui,sans-serif}
 .mi-hero p{margin:6px 0 0;opacity:.92}
 .mi-card{background:var(--surface,#fff);color:var(--ink,#0F1B2D);border:1px solid var(--line,#D8DFE8);border-radius:14px;padding:16px;display:grid;gap:10px}
@@ -22,11 +22,22 @@
 .mi-al:first-child{border-top:0;padding-top:0}
 .mi-tag{display:inline-block;font-size:.78rem;font-weight:800;border-radius:99px;padding:2px 8px;background:#E3EEF5;color:#0A4F72;margin-right:4px}
 .mi-tag.off{background:#FBE9E7;color:#7a1f17}
+#mi-pick{position:fixed;inset:0;z-index:49;background:var(--bg,#F2F4F7);overflow:auto;padding:max(16px,env(safe-area-inset-top)) 16px 32px}
+#mi-pick[hidden]{display:none!important}
+.mi-brand{display:flex;align-items:center;gap:14px}
+.mi-brand svg{width:64px;height:64px;flex:none}
+.mi-brand b{display:block;font:900 2rem/1 Nunito,system-ui,sans-serif;letter-spacing:-.01em}
+.mi-lang{display:flex;align-items:center;gap:14px;width:100%;text-align:left;font:inherit;color:inherit;background:var(--surface,#fff);border:2px solid var(--line,#D8DFE8);border-radius:16px;padding:16px;cursor:pointer;min-height:84px}
+.mi-lang:hover,.mi-lang:focus-visible{border-color:#0A6C9B}
+.mi-lang .fl{font-size:2.4rem;line-height:1}
+.mi-lang b{display:block;font-size:1.2rem}
+.mi-lang span{color:var(--muted,#566379)}
 #mi-acct{position:fixed;right:10px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:6;border:0;border-radius:99px;padding:10px 14px;font-weight:800;background:#0F1B2D;color:#fff;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer}
 #mi-acct[hidden]{display:none}
 @media (prefers-color-scheme: dark){.mi-err{background:#3A1B19;color:#F7C6C0}.mi-ok{background:#14301F;color:#BDEBD0}.mi-tag{background:#1B3043;color:#9FD3F0}}
 </style>
 <div id="gate" hidden><div class="mi-box" id="gate-in"></div></div>
+<div id="mi-pick" hidden><div class="mi-box" id="mi-pick-in"></div></div>
 <div id="mi-sheet" hidden><div class="mi-box" id="mi-sheet-in"></div></div>
 <button type="button" id="mi-acct" hidden>👤 Conta</button>
 <script>
@@ -34,6 +45,8 @@
 'use strict';
 var SB='https://ysiywprgyixxuqhdxzjb.supabase.co',KEY='sb_publishable_wRin1DEjx8nL6-E4aDiq8Q_mPy6VK6A';
 var LN={en:'Inglês',fr:'Francês',de:'Alemão'};
+var FL={en:'🇺🇸',fr:'🇫🇷',de:'🇩🇪'},HI={en:'Hello! Let\'s start.',fr:'Bonjour ! On commence ?',de:'Hallo! Fangen wir an.'};
+var LOGO='<svg viewBox="0 0 120 120" aria-hidden="true"><path d=\"M60 10c27.6 0 50 19.7 50 44s-22.4 44-50 44c-6.3 0-12.3-1-17.8-2.9L18 108l6.4-21.2C15.5 78.9 10 67 10 54c0-24.3 22.4-44 50-44z\" fill=\"#0A6C9B\"/>  <rect x=\"34\" y=\"42\" width=\"11\" height=\"24\" rx=\"5.5\" fill=\"#FFFFFF\"/>  <rect x=\"54.5\" y=\"30\" width=\"11\" height=\"48\" rx=\"5.5\" fill=\"#F2B01E\"/>  <rect x=\"75\" y=\"38\" width=\"11\" height=\"32\" rx=\"5.5\" fill=\"#FF7A59\"/></svg>';
 var ERR={nao_autorizado:'Este e-mail ainda não foi liberado. Peça ao professor para liberar o seu acesso.',expirado:'O seu acesso terminou. Fale com o professor para renovar.',bloqueado:'Muitas tentativas erradas. Espere 15 minutos e tente de novo.',pin_invalido:'O PIN precisa ter de 4 a 8 números.',pin_errado:'PIN errado. Confira e tente de novo. Esqueceu? Peça ao professor para zerar o seu PIN.',sessao_invalida:'Sua sessão terminou. Entre de novo.',sem_permissao:'Só o professor pode fazer isso.',nao_pode_remover_a_si_mesmo:'Você não pode remover o seu próprio acesso.',nao_pode_tirar_proprio_admin:'Você não pode tirar o seu próprio acesso de professor.'};
 var me=null,started=false,lastSent='',busy=false,adm={list:[],edit:null,msg:'',err:''};
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
@@ -60,12 +73,13 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
 function fixLang(){var L=me.langs||['en'],cur=null;try{cur=JSON.parse(localStorage.getItem('ipp_lang')||'null');}catch(e){}if(L.indexOf(cur)<0){try{localStorage.setItem('ipp_lang',JSON.stringify(L[0]));}catch(e){}}}
 /* entrada */
 function gateHtml(err,ok){
-  return '<div class="mi-hero"><h1>Meu Idioma</h1><p>Inglês, francês e alemão para ouvir, entender e falar.</p></div>'+
-  '<form class="mi-card" id="mi-login" novalidate><h2>Entrar</h2><label class="mi-f">Seu e-mail<input id="mi-email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" required></label>'+
+  return '<div class="mi-hero"><div class="mi-brand">'+LOGO.replace('#0A6C9B','#1C8BC4')+'<div><b>Meu Idioma</b><p style="margin:6px 0 0;opacity:.9">Inglês, francês e alemão para ouvir, entender e falar.</p></div></div></div>'+
+  '<form class="mi-card" id="mi-login" novalidate><h2>Entrar</h2><label class="mi-f">E-mail liberado pelo professor<input id="mi-email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" required></label>'+
   '<label class="mi-f">Seu PIN (4 a 8 números)<input id="mi-pin" type="password" inputmode="numeric" pattern="[0-9]*" autocomplete="current-password" maxlength="8" required></label>'+
   (err?'<div class="mi-err" role="alert">'+esc(err)+'</div>':'')+(ok?'<div class="mi-ok">'+esc(ok)+'</div>':'')+
   '<button class="mi-btn" type="submit"'+(busy?' disabled':'')+'>'+(busy?'Entrando…':'Entrar')+'</button>'+
-  '<p class="mi-muted"><b>Primeiro acesso?</b> Use o e-mail que o professor liberou e crie agora um PIN de 4 a 8 números. Ele será a sua senha daqui para frente.</p></form>';
+  '<p class="mi-muted"><b>Primeiro acesso?</b> Digite o mesmo e-mail que você passou para o professor e invente um PIN de 4 a 8 números. Esse PIN vira a sua senha: anote e use sempre o mesmo.</p>'+
+  '<p class="mi-muted"><b>Ainda não tem acesso?</b> Peça ao professor para liberar o seu e-mail.</p></form>';
 }
 function showGate(err,ok){var g=$('#gate');g.hidden=false;$('#gate-in').innerHTML=gateHtml(err,ok);$('#mi-acct').hidden=true;var em=$('#mi-email');if(em)em.focus();}
 document.addEventListener('submit',function(e){if(e.target.id!=='mi-login')return;e.preventDefault();if(busy)return;
@@ -82,11 +96,20 @@ function begin(r){
   if(hasServer)loadProgress(r.progresso);else if(prevEmail!==r.email)clearLocal();
   fixLang();lastSent=JSON.stringify(localData());
   $('#gate').hidden=true;
-  if(!started){started=true;window.__startApp&&window.__startApp();}
-  allowLangs();$('#mi-acct').hidden=false;
+  if((me.langs||[]).length>1)showPick(true);else enterApp();
   if(r.primeiro)setTimeout(function(){alertBox('PIN criado! Guarde bem: ele é a sua senha. Agora faça o seu cadastro em Praticar → Meu cadastro.');},400);
   var dl=daysLeft();if(dl!=null&&dl<=7&&!r.admin)setTimeout(function(){alertBox('Seu acesso termina em '+dl+(dl===1?' dia':' dias')+'.');},1200);
 }
+function enterApp(){if(!started){started=true;window.__startApp&&window.__startApp();}allowLangs();$('#mi-acct').hidden=false;$('#mi-pick').hidden=true;}
+function showPick(first){var L=me.langs||['en'],cur=null;try{cur=JSON.parse(localStorage.getItem('ipp_lang')||'null');}catch(e){}
+  $('#mi-pick-in').innerHTML='<div class="mi-hero"><div class="mi-brand">'+LOGO.replace('#0A6C9B','#1C8BC4')+'<div><b>Olá'+(me.nome&&me.nome!=='Professor'?', '+esc(me.nome.split(' ')[0]):'')+'!</b><p style="margin:6px 0 0;opacity:.9">Qual idioma você quer estudar agora?</p></div></div></div>'+
+    L.map(function(l){return '<button type="button" class="mi-lang" data-pick="'+l+'"><span class="fl" aria-hidden="true">'+FL[l]+'</span><span style="flex:1"><b>'+LN[l]+'</b><span>'+HI[l]+'</span></span>'+(l===cur?'<span class="mi-tag">continuar</span>':'')+'</button>';}).join('')+
+    '<p class="mi-muted">Você pode trocar de idioma quando quiser em 👤 Conta. O progresso de cada idioma fica guardado.</p>';
+  $('#mi-pick').hidden=false;$('#mi-acct').hidden=true;$('#mi-sheet').hidden=true;}
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-pick]');if(!b)return;var l=b.dataset.pick;
+  if(!started){try{localStorage.setItem('ipp_lang',JSON.stringify(l));}catch(x){}enterApp();}
+  else{enterApp();var lb=document.getElementById('lg-'+l);if(lb&&lb.getAttribute('aria-pressed')!=='true')lb.click();}
+});
 function alertBox(t){try{var el=document.getElementById('toast');if(el){el.textContent=t;el.classList.add('show');setTimeout(function(){el.classList.remove('show');},5000);return;}}catch(e){}}
 function daysLeft(){if(!me||!me.expira)return null;var d=new Date(me.expira+'T23:59:59');return Math.max(0,Math.ceil((d-new Date())/86400000));}
 function fmtDate(s){if(!s)return 'sem prazo';var p=String(s).slice(0,10).split('-');return p[2]+'/'+p[1]+'/'+p[0];}
@@ -100,7 +123,7 @@ function drawSheet(){var k=$('#mi-sheet').dataset.kind,h='';
       '<p>Idiomas liberados: '+(me.langs||[]).map(function(l){return '<span class="mi-tag">'+LN[l]+'</span>';}).join('')+'</p>'+
       '<p>Acesso até: <b>'+fmtDate(me.expira)+'</b>'+(dl!=null?' ('+dl+(dl===1?' dia':' dias')+')':'')+'</p>'+
       '<p class="mi-muted">Seu cadastro e o seu progresso ficam salvos na nuvem e aparecem em qualquer celular ou computador onde você entrar.</p>'+
-      '<div class="mi-row">'+(me.admin?'<button class="mi-btn" data-mi="painel">👨‍🏫 Painel do professor</button>':'')+'<button class="mi-btn ghost" data-mi="sair">Sair</button></div></div>';
+      '<div class="mi-row">'+((me.langs||[]).length>1?'<button class="mi-btn" data-mi="idioma">🌍 Trocar de idioma</button>':'')+(me.admin?'<button class="mi-btn" data-mi="painel">👨‍🏫 Painel do professor</button>':'')+'<button class="mi-btn ghost" data-mi="sair">Sair</button></div></div>';
   }else if(k==='painel')h=painelHtml();
   $('#mi-sheet-in').innerHTML=h;
 }
@@ -139,6 +162,7 @@ document.addEventListener('submit',function(ev){if(ev.target.id!=='mi-aform')ret
 });
 document.addEventListener('click',function(ev){var b=ev.target.closest&&ev.target.closest('[data-mi]');if(!b)return;var a=b.dataset.mi,v=b.dataset.v;
   if(a==='fechar'){closeSheet();return;}
+  if(a==='idioma'){closeSheet();showPick(false);return;}
   if(a==='conta'){adm.edit=null;adm.msg='';adm.err='';openSheet('conta');return;}
   if(a==='painel'){adm.msg='';adm.err='';openSheet('painel');loadList();return;}
   if(a==='recarregar'){adm.msg='';adm.err='';loadList();return;}
