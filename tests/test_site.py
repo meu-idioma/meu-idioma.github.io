@@ -1,0 +1,86 @@
+"""Teste do site com o Supabase simulado (o banco real foi testado direto em SQL).
+Uso: python3 tests/test_site.py"""
+import asyncio, json, uuid, datetime, pathlib
+from playwright.async_api import async_playwright
+SITE = (pathlib.Path(__file__).parent.parent / 'docs/index.html').resolve().as_uri()
+today = datetime.date.today()
+DB = {'alunos': {'prof@x.com': {'email': 'prof@x.com', 'nome': 'Professor', 'langs': ['en','fr','de'], 'expira': None, 'admin': True, 'nota': None, 'pin': None}}, 'sess': {}, 'dados': {}}
+def err(m): return 400, {'message': m, 'code': 'P0001'}
+def who(t):
+    e = DB['sess'].get(t); a = DB['alunos'].get(e) if e else None
+    if not a: return None
+    if not a['admin'] and a['expira'] and datetime.date.fromisoformat(a['expira']) < today: return None
+    return a
+def resp(a, t, prim): return {'token': t, 'email': a['email'], 'nome': a['nome'], 'langs': a['langs'], 'expira': a['expira'], 'admin': a['admin'], 'primeiro': prim, 'progresso': DB['dados'].get(a['email'], {})}
+def call(fn, p):
+    if fn == 'entrar':
+        e = p['p_email'].strip().lower(); a = DB['alunos'].get(e)
+        if not a: return err('nao_autorizado')
+        if not a['admin'] and a['expira'] and datetime.date.fromisoformat(a['expira']) < today: return err('expirado')
+        prim = False
+        if a['pin'] is None: a['pin'] = p['p_pin']; prim = True
+        elif a['pin'] != p['p_pin']: return err('pin_errado')
+        t = str(uuid.uuid4()); DB['sess'][t] = e; return 200, resp(a, t, prim)
+    if fn == 'sessao':
+        a = who(p['p_token']); return (200, resp(a, p['p_token'], False)) if a else err('sessao_invalida')
+    if fn == 'salvar':
+        a = who(p['p_token']);
+        if not a: return err('sessao_invalida')
+        DB['dados'][a['email']] = p['p_progresso']; return 200, None
+    if fn == 'sair': DB['sess'].pop(p['p_token'], None); return 200, None
+    a = who(p['p_token'])
+    if not a or not a['admin']: return err('sem_permissao')
+    if fn == 'admin_listar': return 200, [{**{k: v for k, v in x.items() if k != 'pin'}, 'tem_pin': x['pin'] is not None} for x in DB['alunos'].values()]
+    if fn == 'admin_salvar':
+        e = p['p_email'].strip().lower(); DB['alunos'].setdefault(e, {'pin': None}); DB['alunos'][e].update({'email': e, 'nome': p['p_nome'], 'langs': p['p_langs'], 'expira': p['p_expira'], 'admin': p['p_admin'], 'nota': p['p_nota']}); return 200, None
+    if fn == 'admin_zerar_pin': DB['alunos'][p['p_email']]['pin'] = None; return 200, None
+    if fn == 'admin_remover': DB['alunos'].pop(p['p_email'], None); return 200, None
+    return err('fn?')
+async def route(r):
+    fn = r.request.url.rsplit('/', 1)[1]; st, body = call(fn, json.loads(r.request.post_data or '{}'))
+    await r.fulfill(status=st, content_type='application/json', body=json.dumps(body) if body is not None else '')
+async def main():
+    async with async_playwright() as p:
+        b = await p.chromium.launch(); ctx = await b.new_context(viewport={'width': 390, 'height': 844}); pg = await ctx.new_page(); errs = []
+        pg.on('pageerror', lambda e: errs.append(str(e)))
+        await pg.route('https://ysiywprgyixxuqhdxzjb.supabase.co/**', route)
+        await pg.goto(SITE); await pg.wait_for_timeout(500)
+        await pg.screenshot(path='/tmp/s_login.png')
+        # e-mail não liberado
+        await pg.fill('#mi-email', 'nada@x.com'); await pg.fill('#mi-pin', '1234'); await pg.click('#mi-login button[type=submit]'); await pg.wait_for_timeout(300)
+        assert 'ainda não foi liberado' in await pg.inner_text('#gate'), 'msg não liberado'
+        # professor entra (cria PIN)
+        await pg.fill('#mi-email', 'PROF@x.com'); await pg.fill('#mi-pin', '2468'); await pg.click('#mi-login button[type=submit]'); await pg.wait_for_timeout(600)
+        assert await pg.is_hidden('#gate'), 'app não abriu'
+        await pg.click('#mi-acct'); await pg.click('[data-mi=painel]'); await pg.wait_for_timeout(300)
+        await pg.click('[data-mi=novo]'); await pg.fill('#ma-email', 'Aluno@x.com'); await pg.fill('#ma-nome', 'Aluno Teste')
+        await pg.uncheck('.ma-lang[value=en]'); await pg.check('.ma-lang[value=fr]'); await pg.click('[data-mi=dias][data-v="30"]')
+        await pg.click('#mi-aform button[type=submit]'); await pg.wait_for_timeout(400)
+        await pg.screenshot(path='/tmp/s_painel.png', full_page=True)
+        assert DB['alunos']['aluno@x.com']['langs'] == ['fr'], DB['alunos']['aluno@x.com']
+        await pg.click('[data-mi=conta]'); await pg.click('[data-mi=sair]'); await pg.wait_for_timeout(800)
+        assert await pg.is_visible('#gate'), 'sair'
+        # aluno entra: só francês
+        await pg.fill('#mi-email', 'aluno@x.com'); await pg.fill('#mi-pin', '1357'); await pg.click('#mi-login button[type=submit]'); await pg.wait_for_timeout(800)
+        assert await pg.is_hidden('#lg-en') and await pg.is_visible('#lg-fr'), 'idiomas'
+        await pg.screenshot(path='/tmp/s_aluno.png')
+        await pg.click('[data-act=tab][data-v=pratica]'); await pg.click('[data-act=p2edit]'); await pg.fill('[data-pf="me.name"]', 'Joana'); await pg.click('[data-act=p2save]')
+        await pg.evaluate('window.__syncNow()'); await pg.wait_for_timeout(300)
+        assert 'ipp_perfil2' in DB['dados']['aluno@x.com'], 'sync'
+        # outro aparelho: progresso volta
+        pg2 = await (await b.new_context(viewport={'width': 390, 'height': 844})).new_page(); pg2.on('pageerror', lambda e: errs.append(str(e)))
+        await pg2.route('https://ysiywprgyixxuqhdxzjb.supabase.co/**', route)
+        await pg2.goto(SITE); await pg2.wait_for_timeout(300)
+        await pg2.fill('#mi-email', 'aluno@x.com'); await pg2.fill('#mi-pin', '0000'); await pg2.click('#mi-login button[type=submit]'); await pg2.wait_for_timeout(300)
+        assert 'PIN errado' in await pg2.inner_text('#gate')
+        await pg2.fill('#mi-email', 'aluno@x.com'); await pg2.fill('#mi-pin', '1357'); await pg2.click('#mi-login button[type=submit]'); await pg2.wait_for_timeout(800)
+        assert await pg2.evaluate("localStorage.getItem('ipp_perfil2')") and 'Joana' in await pg2.evaluate("localStorage.getItem('ipp_perfil2')"), 'progresso no 2º aparelho'
+        # acesso vencido
+        DB['alunos']['aluno@x.com']['expira'] = (today - datetime.timedelta(days=1)).isoformat()
+        await pg2.reload(); await pg2.wait_for_timeout(500)
+        assert await pg2.is_visible('#gate'), 'vencido deveria sair'
+        await pg2.fill('#mi-email', 'aluno@x.com'); await pg2.fill('#mi-pin', '1357'); await pg2.click('#mi-login button[type=submit]'); await pg2.wait_for_timeout(300)
+        assert 'acesso terminou' in await pg2.inner_text('#gate')
+        print('ERROS JS:', errs); print('OK: todos os testes passaram' if not errs else 'FALHOU')
+        await b.close()
+asyncio.run(main())
