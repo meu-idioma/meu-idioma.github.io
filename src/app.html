@@ -7730,12 +7730,12 @@ var JB=JOURNEY.slice(),JM=['m1','m2','m3','m4','m5','m6','m7','m8','m9','m10'];
 function jHasMi(){return !!(MI[state.lang]&&MI[state.lang].length);}
 function jMod(){return jHasMi()&&(state.tab==='missao'||(state.tab!=='hoje'&&J.home==='missao'))?'m':'b';}
 function miName(){return ({en:'Inglês',fr:'Francês',de:'Alemão'}[state.lang]||'Idioma')+' Missionário';}
-function viewMissao(){if(!jHasMi())return '<div class="stack"><h2>✝️ Missão</h2><p class="lead">O módulo missionário deste idioma chega em breve.</p></div>';J.home='missao';return viewHojeJ();}
+function viewMissao(){if(cursoMi()===false)return viewHojeQ();if(!jHasMi())return '<div class="stack"><h2>✝️ Missão</h2><p class="lead">O módulo missionário deste idioma chega em breve.</p></div>';J.home='missao';return hojeQuick()+viewHojeJ();}
 function jSync(){var want=jMod()==='m'?JM:JB;if(JOURNEY!==want){JOURNEY=want;if(J.view&&JOURNEY.indexOf(J.view)<0)J.view=null;}}
 function jModName(){return jMod()==='m'?miName():'Nível Básico';}
 function jModChips(){return '';}
 function miHomeHtml(){
-  if(!jHasMi())return '';
+  if(!jHasMi()||cursoMi()===false)return '';
   return '<div class="card stack"><div><p class="eyebrow">Módulo especial</p><h3>✝️ '+miName()+' · 10 aulas</h3></div><p class="lead">Separado do curso normal, na aba Missão. Para viagens missionárias e para servir na igreja: apresentar-se, passar pela imigração, acolher visitantes, contar o testemunho, compartilhar o evangelho, orar com alguém, ler a Bíblia, pregar com intérprete, conduzir uma célula e servir na ação social.</p><div class="row"><button type="button" class="btn" data-act="tab" data-v="missao">✝️ Abrir a aba Missão</button></div></div>'+
     '<div class="stack">'+MI[state.lang].map(function(u){var d=cuDay(u.id),done=d>=CU_PLAN.length;
       return '<button type="button" class="card lvl" data-act="ddth" data-v="'+u.id+'"><span class="dot'+(done?' ok':'')+'">'+(done?'✓':u.e)+'</span><span class="lt"><b>Missão '+u.n+' · '+esc(u.t)+'</b><span class="pt">'+esc(u.s)+'</span><span class="pt">'+(done?'Concluída':'Dia '+(d+1)+' de 7')+'</span></span></button>';}).join('')+'</div>';
@@ -8066,6 +8066,7 @@ function viewPratica(){
    ['dd:ddesc','🎧','Modo carro · 10 minutos','Apresentação, rotina, frases, Pai Nosso e Salmo 23, sem olhar a tela. E músicas gospel.'],
    ['dd:ddsons','🔤','Sons das letras','Como as letras se juntam e soam no idioma.'],
    ['dd:ddrev','🃏','Revisão de cartões','As frases que estão no dia de revisar.']]);
+  if(cursoMi()===true)C=C.filter(function(c){return ['how','dd:ddtrad','dd:ddtxts','dd:ddesc','dd:ddrev'].indexOf(c[0])>-1;});
   return '<div class="stack"><p class="eyebrow">Ferramentas extras · '+LN[state.lang]+'</p><h2>Praticar</h2><p class="lead">O caminho principal é sempre o <b>Hoje</b>. Aqui ficam as ferramentas para treinar mais quando você quiser.</p></div>'+perfil2Html()+
     '<div class="stack">'+C.map(function(c){return '<button type="button" class="card lvl" data-act="pgo" data-v="'+c[0]+'"><span class="dot">'+c[1]+'</span><span class="lt"><b>'+c[2]+'</b><span class="pt">'+c[3]+'</span></span></button>';}).join('')+'</div>'+
     '<div class="card stack"><h3>🔄 Começar do zero</h3><p class="lead">Apaga todo o seu progresso nos 3 idiomas: tarefas, dias, cartões, exercícios e treinos. O idioma escolhido e a velocidade da voz continuam iguais.</p>'+
@@ -8076,12 +8077,16 @@ function hojeQuick(){return '<div class="row" style="margin:0 0 10px">'+(typeof 
 function viewHojeQ(){return hojeQuick()+viewHojeJ();}
 var VIEWS={missao:viewMissao,pratica:viewPratica,hoje:viewHojeQ,trilha:viewTrilha,aula:viewAula,treinar:viewTreinar,falar:viewFalar,diaadia:viewDia,numeros:viewNumeros};
 var TOOLS=['aula','treinar','falar','numeros'];
+function cursoMi(){var c=window.__curso;return c?/^mi-/.test(c):null;}
+function cursoTabs(){var m=cursoMi();return m===true?['missao','pratica']:m===false?['hoje','trilha','diaadia','pratica']:['hoje','trilha','diaadia','missao','pratica'];}
+function cursoFix(){var m=cursoMi();if(m===true){J.home='missao';if(state.tab==='hoje'||state.tab==='trilha')state.tab='missao';}else if(m===false&&state.tab==='missao'){state.tab='hoje';J.home='hoje';}}
 function renderTabs(){
-  var curT=TOOLS.indexOf(state.tab)>-1?'pratica':state.tab;
-  $('#tabs').innerHTML=TABS.filter(function(t){return ['hoje','trilha','diaadia','missao','pratica'].indexOf(t[0])>-1;}).map(function(t){return '<button type="button" data-act="tab" data-v="'+t[0]+'" style="--t:var(--'+t[0]+'-text)"'+(curT===t[0]?' aria-current="page"':'')+'><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+t[2]+'</svg><span>'+t[1]+'</span></button>';}).join('');
+  var curT=TOOLS.indexOf(state.tab)>-1?'pratica':state.tab,TL=cursoTabs();$('#tabs').style.gridTemplateColumns='repeat('+TL.length+',1fr)';
+  $('#tabs').innerHTML=TABS.filter(function(t){return TL.indexOf(t[0])>-1;}).map(function(t){return '<button type="button" data-act="tab" data-v="'+t[0]+'" style="--t:var(--'+t[0]+'-text)"'+(curT===t[0]?' aria-current="page"':'')+'><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+t[2]+'</svg><span>'+t[1]+'</span></button>';}).join('');
   $('#sp0').setAttribute('aria-pressed',String(!state.slow));$('#sp1').setAttribute('aria-pressed',String(state.slow));
 }
 function render(keepScroll){
+  cursoFix();
   var ab=$('#aulabar');if(!ab){ab=document.createElement('div');ab.id='aulabar';ab.className='wrap';ab.style.cssText='padding-top:10px;padding-bottom:0';$('#view').parentNode.parentNode.insertBefore(ab,$('#view').parentNode);}
   ab.innerHTML=(TOOLS.indexOf(state.tab)>-1?'<div class="row" style="margin-bottom:8px">'+(J.home==='missao'?'<button type="button" class="btn ghost" data-act="tab" data-v="missao">← Voltar à Missão</button>':'<button type="button" class="btn ghost" data-act="tab" data-v="hoje">← Voltar ao Hoje</button>')+'<button type="button" class="btn ghost" data-act="tab" data-v="pratica">Praticar</button></div>':'')+((AULAS[state.lang].length>1&&TOOLS.indexOf(state.tab)>-1&&!(state.tab==='treinar'&&quiz))?aulaBar():'');
   $('#view').innerHTML=PX(VIEWS[state.tab]());
@@ -8139,7 +8144,7 @@ function act(a,el){
     case 'talksend':(function(){var tv=(tr.tval||'').trim();if(!tv){toast('Escreva ou dite a sua resposta primeiro.');return;}tr.tval='';talkTurn(tv);})();break;
     case 'mic':if(Date.now()-micPtr<900)break;startRec(v,false);break;
     case 'apostila':baixarApostila();break;
-    case 'tab':if(v==='hoje'||v==='missao')J.home=v;else if(!dd.fromHoje&&TOOLS.indexOf(v)<0)J.home='hoje';if(v==='diaadia'&&!dd.fromHoje){dd.page='';dd.th='';dd.deck=null;}if(v==='trilha')trFocus=true;stopAll();quiz=quiz&&quiz.finished?null:quiz;state.tab=v;LS.set('tab',v);render();break;
+    case 'tab':if(cursoMi()===true&&(v==='hoje'||v==='trilha'))v='missao';if(cursoMi()===false&&v==='missao')v='hoje';if(v==='hoje'||v==='missao')J.home=v;else if(!dd.fromHoje&&TOOLS.indexOf(v)<0)J.home='hoje';if(v==='diaadia'&&!dd.fromHoje){dd.page='';dd.th='';dd.deck=null;}if(v==='trilha')trFocus=true;stopAll();quiz=quiz&&quiz.finished?null:quiz;state.tab=v;LS.set('tab',v);render();break;
     case 'sub':stopAll();state.sub[el.dataset.k]=v;LS.set('sub',state.sub);render();break;
     case 'speed':state.slow=v==='1';LS.set('slow',state.slow);renderTabs();toast(state.slow?'Voz lenta ligada':'Voz normal ligada');break;
     case 'day':if(parseInt(v,10)>unlockedDay()){toast('Termine todas as tarefas do Dia '+unlockedDay()+' para abrir este dia.');break;}state.day=parseInt(v,10);LS.set(dayLS(),state.day);render(true);break;
