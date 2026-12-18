@@ -2,7 +2,13 @@
 O Supabase e o serviço de tradução são simulados. Uso: python3 tests/test_missao_tradutor.py"""
 import asyncio, json, pathlib, urllib.parse
 from playwright.async_api import async_playwright
-SITE = (pathlib.Path(__file__).parent.parent / 'docs/index.html').resolve().as_uri()
+# O site é servido por HTTP local (como no GitHub Pages), não por file://.
+import functools, http.server, threading
+_DOCS = str((pathlib.Path(__file__).parent.parent / 'docs').resolve())
+_srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(http.server.SimpleHTTPRequestHandler, directory=_DOCS))
+_srv.RequestHandlerClass.log_message = lambda *a: None
+threading.Thread(target=_srv.serve_forever, daemon=True).start()
+SITE = f'http://127.0.0.1:{_srv.server_address[1]}/index.html'
 ALUNO = {'email': 'ana@x.com', 'nome': 'Ana', 'langs': ['en', 'mi-en', 'mi-fr', 'mi-de'], 'expira': None, 'admin': False}
 async def sb(r):
     fn = r.request.url.rsplit('/', 1)[1]
@@ -49,8 +55,13 @@ async def main():
         assert 'inglês missionário · 0 de 70 dias' in t, t[:400]
         assert 'missão 1 · eu sou missionário' in t
         assert await pg.locator('main [data-act=pgo][data-v="dd:ddtrad"]').count() == 1, 'atalho do tradutor na Missão'
-        for d in range(3):
-            await pg.click(f'[data-act=ddtask][data-v="0|{d}"]'); await pg.wait_for_timeout(150)
+        # o dia 1 tem: professor, modo carro, treino do dia e as tarefas da aula
+        assert 'modo carro: 10 minutos' in (await pg.inner_text('main')).lower()
+        assert 'tarefas feitas' in (await pg.inner_text('main')), 'bolinha do dia'
+        n = await pg.locator('[data-act=ddtask][data-v^="0|"]').count()
+        assert n == 5, n
+        for k in await pg.eval_on_selector_all('[data-act=ddtask][data-v^="0|"]', 'es=>es.map(e=>e.dataset.v)'):
+            await pg.click(f'[data-act=ddtask][data-v="{k}"]'); await pg.wait_for_timeout(150)
         assert 'dia 2 de 7' in (await pg.inner_text('main')).lower()
         # abrir uma tarefa e voltar: volta para a Missão
         await pg.click('[data-act=ddmode] >> nth=0'); await pg.wait_for_timeout(400)
