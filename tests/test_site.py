@@ -96,9 +96,15 @@ async def main():
         await pg.click('#mi-acct'); await pg.click('#mi-sheet [data-mi=inicio]'); await pg.wait_for_timeout(300)
         assert await pg.is_visible('#mi-pick') and await pg.locator('[data-curso=en][aria-disabled=true]').count() == 1
         await pg.click('[data-curso=en]', force=True); await pg.wait_for_timeout(200)
-        assert 'ainda não foi liberado' in await pg.inner_text('#mi-pick')
+        assert 'não está liberado para aluno@x.com' in await pg.inner_text('#mi-pick')
+        assert await pg.locator('#mi-pick [data-mi=outro][data-v=en]').count() == 1, 'botão entrar com outro e-mail'
         await pg.click('[data-curso="mi-fr"]'); await pg.wait_for_timeout(300)
         assert await pg.is_hidden('#mi-pick'), 'volta ao curso'
+        await pg.click('#mi-acct'); await pg.click('#mi-sheet [data-mi=inicio]'); await pg.wait_for_timeout(300)
+        await pg.click('[data-curso=de]', force=True); await pg.wait_for_timeout(200)
+        await pg.click('#mi-pick [data-mi=outro]'); await pg.wait_for_timeout(1500)
+        assert await pg.is_visible('#gate') and 'Alemão' in await pg.inner_text('#gate h2'), 'login do curso escolhido'
+        assert await pg.input_value('#mi-email') == '', 'e-mail anterior limpo'
         # outro aparelho: progresso volta e entra no curso
         ctx2 = await b.new_context(viewport={'width': 390, 'height': 844}); await ctx2.add_init_script(PULA_VIDEO); pg2 = await ctx2.new_page(); pg2.on('pageerror', lambda e: errs.append(str(e)))
         await pg2.route('https://ysiywprgyixxuqhdxzjb.supabase.co/**', route)

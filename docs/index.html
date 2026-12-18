@@ -8364,12 +8364,12 @@ function lockLang(c){window.__curso=c.id;window.__langs=meus().map(function(x){r
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-act="lang"]');if(b&&window.__curso){var c=curso(window.__curso);if(c&&b.dataset.v!==c.lang){e.stopPropagation();e.preventDefault();}}},true);
 /* ---------- tela inicial: apresentação + cursos ---------- */
 function heroHtml(){return '<div class="mi-hero"><div class="mi-brand">'+LOGO+'<div><b>Meu Idioma</b><p style="margin:6px 0 0;opacity:.9">Plataforma de idiomas para ouvir, entender e falar.</p></div></div></div>';}
-function homeHtml(msg){
+function homeHtml(msg,other){
   var h=heroHtml()+
    '<div class="mi-card"><h2>Bem-vindo!</h2><p>Aqui você aprende um idioma no dia a dia, sem complicação:</p>'+
    '<p>📅 <b>Um pouco por dia:</b> o app mostra o que fazer hoje, tarefa por tarefa.<br>🎧 <b>Ouvir e repetir:</b> frases do dia a dia, da igreja e da família.<br>🎤 <b>Falar:</b> segure o microfone e o app confere a sua pronúncia.<br>🌐 <b>Tradutor de conversa:</b> a pessoa fala e o app traduz em voz alta.</p>'+
    '<details><summary style="cursor:pointer;font-weight:800">Veja como usar (vídeo de 2 minutos)</summary><video controls playsinline preload="none" poster="video/capa.jpg" src="video/tutorial.mp4" style="width:100%;max-height:70vh;border-radius:14px;background:#0F1B2D;margin-top:10px"></video></details></div>';
-  if(msg)h+='<div class="mi-err" role="alert">'+esc(msg)+'</div>';
+  if(msg)h+='<div class="mi-err" role="alert">'+esc(msg)+(other&&me?'<div class="mi-row" style="margin-top:8px"><button type="button" class="mi-btn" data-mi="outro" data-v="'+esc(other)+'">Entrar com outro e-mail</button></div>':'')+'</div>';
   if(me)h+='<div class="mi-card"><div class="mi-row" style="justify-content:space-between"><span>Conectado como <b>'+esc(me.email)+'</b></span><button type="button" class="mi-btn ghost" data-mi="sair">🚪 Sair</button></div>'+(me.admin?'<button type="button" class="mi-btn" data-mi="painel">👨‍🏫 Painel do professor</button>':'')+'</div>';
   var cur=ls('mi_curso');
   h+='<h2 style="margin:6px 0 0">Escolha o seu curso</h2>';
@@ -8379,7 +8379,7 @@ function homeHtml(msg){
   h+='<p class="mi-muted">Para estudar, o professor libera o seu e-mail no curso escolhido. Na primeira entrada você cria o seu PIN (senha).</p>';
   return h;
 }
-function showHome(msg){closeAll();$('#mi-pick').hidden=false;$('#mi-pick-in').innerHTML=homeHtml(msg);$('#mi-pick').scrollTop=0;}
+function showHome(msg,other){closeAll();$('#mi-pick').hidden=false;$('#mi-pick-in').innerHTML=homeHtml(msg,other);$('#mi-pick').scrollTop=0;}
 function closeAll(){$('#gate').hidden=true;$('#mi-pick').hidden=true;$('#mi-sheet').hidden=true;$('#mi-acct').hidden=true;}
 /* ---------- login do curso escolhido ---------- */
 function gateHtml(err,ok){var c=curso(want)||CURSOS[0];
@@ -8408,7 +8408,7 @@ function begin(r,fromLogin){
   lastSent=JSON.stringify(localData());
   var c=fromLogin?want:ls('mi_curso');
   if(c&&tem(c))openCurso(c);
-  else if(fromLogin&&c)showHome('O curso '+cNome(c)+' não está liberado para você. Toque em um curso liberado ou fale com o professor.');
+  else if(fromLogin&&c)showHome('O curso '+cNome(c)+' não está liberado para '+r.email+'. Toque em um curso liberado ou fale com o professor.',c);
   else showHome();
   if(r.primeiro)setTimeout(function(){alertBox('PIN criado! Guarde bem: ele é a sua senha.');},400);
   var dl=daysLeft();if(dl!=null&&dl<=7&&!r.admin)setTimeout(function(){alertBox('Seu acesso termina em '+dl+(dl===1?' dia':' dias')+'.');},1200);
@@ -8425,7 +8425,7 @@ function openCurso(id){var c=curso(id);if(!c)return;
 }
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-curso]');if(!b)return;var id=b.dataset.curso;
   if(!me){want=id;showGate();return;}
-  if(!tem(id)){showHome('O curso '+cNome(id)+' ainda não foi liberado para você. Fale com o professor.');return;}
+  if(!tem(id)){showHome('O curso '+cNome(id)+' não está liberado para '+me.email+'. Fale com o professor ou entre com outro e-mail.',id);return;}
   openCurso(id);
 });
 window.__showVideo=function(){openSheet('video');};
@@ -8498,6 +8498,7 @@ document.addEventListener('click',function(ev){var b=ev.target.closest&&ev.targe
   if(a==='conta'){adm.edit=null;adm.msg='';adm.err='';openSheet('conta');return;}
   if(a==='painel'){adm.msg='';adm.err='';openSheet('painel');loadList();return;}
   if(a==='recarregar'){adm.msg='';adm.err='';loadList();return;}
+  if(a==='outro'){var w=v;sync(false).then(function(){return rpc('sair',{p_token:tok()});}).catch(function(){}).then(function(){setTok(null);clearLocal();ls('mi_curso',null);ls('mi_email',null);try{sessionStorage.setItem('mi_want',w);}catch(e){}location.reload();});return;}
   if(a==='sair'){sync(false).then(function(){return rpc('sair',{p_token:tok()});}).catch(function(){}).then(function(){setTok(null);clearLocal();ls('mi_curso',null);location.reload();});return;}
   if(a==='novo'){adm.edit={novo:true,langs:['en'],expira:addDays(90)};adm.msg='';adm.err='';drawSheet();return;}
   if(a==='editar'){adm.edit=JSON.parse(JSON.stringify(adm.list[+v]));adm.msg='';adm.err='';drawSheet();return;}
@@ -8511,7 +8512,7 @@ document.addEventListener('click',function(ev){var b=ev.target.closest&&ev.targe
 /* ---------- início: sessão salva → curso salvo; senão a tela inicial ---------- */
 var t=tok();
 if(t)rpc('sessao',{p_token:t}).then(function(r){begin(r,false);}).catch(function(e){setTok(null);showHome(/sessao_invalida/.test(e.message)?null:msgOf(e));});
-else showHome();
+else{var w=null;try{w=sessionStorage.getItem('mi_want');sessionStorage.removeItem('mi_want');}catch(e){}if(w&&curso(w)){want=w;showGate();}else showHome();}
 })();
 </script>
 </body></html>
