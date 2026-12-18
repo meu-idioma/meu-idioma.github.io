@@ -8060,24 +8060,26 @@ function perfilHtml(){
 }
 var ZR=false;
 function viewPratica(){
-  var C=[
+  var C=(typeof window.__showVideo==='function'?[['how','▶️','Como usar o Meu Idioma','Vídeo de 2 minutos: como entrar, fazer cada dia e estudar.']]:[]).concat([
+   ['dd:ddtrad','🌐','Tradutor de conversa','A pessoa fala, você segura o botão: o app traduz e fala a tradução. Nos dois sentidos.'],
    ['tab:aula','📘','Explicações das aulas','O professor explica as Aulas 1A, 1B e 2, com os textos e diálogos.'],
    ['tab:treinar','✏️','Treinar','Exercícios de traduzir e responder das Aulas 1A, 1B e 2.'],
    ['tab:falar','🎤','Falar','Sua apresentação, frases em voz alta e conferir a sua fala.'],
    ['tab:numeros','🔢','Números','Aprender, ouvir e cantar os números.'],
-   ['dd:ddtrad','🌐','Tradutor de conversa','Segure e fale: o app traduz e fala a tradução. Nos dois sentidos.'],
    ['dd:ddtxts','📖','Textos para ouvir','Quem sou eu, minha rotina e os textos das aulas, com tradução.'],
    ['dd:dddrill','🧩','Treino do dia','5 números, alfabeto e montar frases para falar.'],
    ['dd:ddesc','🎧','Modo carro · 10 minutos','Apresentação, rotina, frases, Pai Nosso e Salmo 23, sem olhar a tela. E músicas gospel.'],
    ['dd:ddsons','🔤','Sons das letras','Como as letras se juntam e soam no idioma.'],
-   ['dd:ddrev','🃏','Revisão de cartões','As frases que estão no dia de revisar.']];
+   ['dd:ddrev','🃏','Revisão de cartões','As frases que estão no dia de revisar.']]);
   return '<div class="stack"><p class="eyebrow">Ferramentas extras · '+LN[state.lang]+'</p><h2>Praticar</h2><p class="lead">O caminho principal é sempre o <b>Hoje</b>. Aqui ficam as ferramentas para treinar mais quando você quiser.</p></div>'+perfil2Html()+
     '<div class="stack">'+C.map(function(c){return '<button type="button" class="card lvl" data-act="pgo" data-v="'+c[0]+'"><span class="dot">'+c[1]+'</span><span class="lt"><b>'+c[2]+'</b><span class="pt">'+c[3]+'</span></span></button>';}).join('')+'</div>'+
     '<div class="card stack"><h3>🔄 Começar do zero</h3><p class="lead">Apaga todo o seu progresso nos 3 idiomas: tarefas, dias, cartões, exercícios e treinos. O idioma escolhido e a velocidade da voz continuam iguais.</p>'+
     (ZR?'<div class="fb bad"><b>Tem certeza? Isso não pode ser desfeito.</b><div class="row"><button type="button" class="btn" data-act="zerook">Sim, apagar tudo</button><button type="button" class="btn ghost" data-act="zerono">Cancelar</button></div></div>':'<div class="row"><button type="button" class="btn ghost" data-act="zeroask">Zerar meu progresso</button></div>')+'</div>';
 }
 /* ---------- render e eventos ---------- */
-var VIEWS={missao:viewMissao,pratica:viewPratica,hoje:viewHojeJ,trilha:viewTrilha,aula:viewAula,treinar:viewTreinar,falar:viewFalar,diaadia:viewDia,numeros:viewNumeros};
+function hojeQuick(){return '<div class="row" style="margin:0 0 10px">'+(typeof window.__showVideo==='function'?'<button type="button" class="btn ghost" data-act="howto">▶ Como usar</button>':'')+'<button type="button" class="btn ghost" data-act="pgo" data-v="dd:ddtrad">🌐 Tradutor</button></div>';}
+function viewHojeQ(){return hojeQuick()+viewHojeJ();}
+var VIEWS={missao:viewMissao,pratica:viewPratica,hoje:viewHojeQ,trilha:viewTrilha,aula:viewAula,treinar:viewTreinar,falar:viewFalar,diaadia:viewDia,numeros:viewNumeros};
 var TOOLS=['aula','treinar','falar','numeros'];
 function renderTabs(){
   var curT=TOOLS.indexOf(state.tab)>-1?'pratica':state.tab;
@@ -8178,7 +8180,8 @@ function act(a,el){
     case 'zerono':ZR=false;render(true);break;
     case 'zerook':(function(){stopAll();var keep={ipp_perfil2:1,ipp_perfil:1,ipp_lang:1,ipp_slow:1,ipp_tx_pt:1,ipp_tx_show:1,ipp_livre2:1,ipp_theme:1},del=[];try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf('ipp_')===0&&!keep[k])del.push(k);}del.forEach(function(k){localStorage.removeItem(k);});}catch(e){}
       try{LS.set('tab','hoje');(window.__syncNow?window.__syncNow():Promise.resolve()).then(function(){location.reload();},function(){location.reload();});}catch(e){toast('Progresso apagado. Feche e abra o app de novo.');}})();break;
-    case 'pgo':(function(){var p=v.split(':');if(p[0]==='tab'){act('tab',{dataset:{v:p[1]}});return;}stopAll();dd.ret=state.tab==='diaadia'?null:state.tab;state.tab='diaadia';LS.set('tab','diaadia');dd.th='';dd.deck=null;dd.fromHoje=false;act(p[1],{dataset:{}});})();break;
+    case 'howto':stopAll();if(typeof window.__showVideo==='function')window.__showVideo();else toast('O vídeo fica no site meu-idioma.github.io.');break;
+    case 'pgo':(function(){if(v==='how'){act('howto',{dataset:{}});return;}var p=v.split(':');if(p[0]==='tab'){act('tab',{dataset:{v:p[1]}});return;}stopAll();dd.ret=state.tab==='diaadia'?null:state.tab;state.tab='diaadia';LS.set('tab','diaadia');dd.th='';dd.deck=null;dd.fromHoje=false;act(p[1],{dataset:{}});})();break;
     case 'jgo':stopAll();J.view=v;if(jOld(v)){state.aula=v;LS.set('aula_'+state.lang,v);DAYS=genDays(state.lang,v);state.day=LS.get(dayLS(),1);refreshAula();}render();break;
     case 'setaula':J.view=v;if(!aulaOpen(v)){toast('Termine os 7 dias da Aula anterior para abrir a Aula '+v+'.');break;}stopAll();state.aula=v;LS.set('aula_'+state.lang,v);DAYS=genDays(state.lang,v);state.day=LS.get(dayLS(),1);refreshAula();render();break;
     case 'phon':phOn=!phOn;LS.set('phon',phOn);render(true);break;
@@ -8372,7 +8375,10 @@ function begin(r){
   if(r.primeiro)setTimeout(function(){alertBox('PIN criado! Guarde bem: ele é a sua senha. Agora faça o seu cadastro em Praticar → Meu cadastro.');},400);
   var dl=daysLeft();if(dl!=null&&dl<=7&&!r.admin)setTimeout(function(){alertBox('Seu acesso termina em '+dl+(dl===1?' dia':' dias')+'.');},1200);
 }
-function enterApp(){if(!started){started=true;window.__startApp&&window.__startApp();}allowLangs();$('#mi-acct').hidden=false;$('#mi-pick').hidden=true;}
+window.__showVideo=function(){openSheet('video');};
+function enterApp(){if(!started){started=true;window.__startApp&&window.__startApp();}allowLangs();$('#mi-acct').hidden=false;$('#mi-pick').hidden=true;
+  var seen=null;try{seen=localStorage.getItem('mi_video_visto');}catch(e){}
+  if(!seen){try{localStorage.setItem('mi_video_visto','1');}catch(e){}openSheet('video');}}
 function showPick(first){var L=me.langs||['en'],cur=null;try{cur=JSON.parse(localStorage.getItem('ipp_lang')||'null');}catch(e){}
   $('#mi-pick-in').innerHTML='<div class="mi-hero"><div class="mi-brand">'+LOGO.replace('#0A6C9B','#1C8BC4')+'<div><b>Olá'+(me.nome&&me.nome!=='Professor'?', '+esc(me.nome.split(' ')[0]):'')+'!</b><p style="margin:6px 0 0;opacity:.9">Qual idioma você quer estudar agora?</p></div></div></div>'+
     L.map(function(l){return '<button type="button" class="mi-lang" data-pick="'+l+'"><span class="fl" aria-hidden="true">'+FL[l]+'</span><span style="flex:1"><b>'+LN[l]+'</b><span>'+HI[l]+'</span></span>'+(l===cur?'<span class="mi-tag">continuar</span>':'')+'</button>';}).join('')+
@@ -8395,7 +8401,14 @@ function drawSheet(){var k=$('#mi-sheet').dataset.kind,h='';
       '<p>Idiomas liberados: '+(me.langs||[]).map(function(l){return '<span class="mi-tag">'+LN[l]+'</span>';}).join('')+'</p>'+
       '<p>Acesso até: <b>'+fmtDate(me.expira)+'</b>'+(dl!=null?' ('+dl+(dl===1?' dia':' dias')+')':'')+'</p>'+
       '<p class="mi-muted">Seu cadastro e o seu progresso ficam salvos na nuvem e aparecem em qualquer celular ou computador onde você entrar.</p>'+
-      '<div class="mi-row">'+((me.langs||[]).length>1?'<button class="mi-btn" data-mi="idioma">🌍 Trocar de idioma</button>':'')+(me.admin?'<button class="mi-btn" data-mi="painel">👨‍🏫 Painel do professor</button>':'')+'<button class="mi-btn ghost" data-mi="sair">Sair</button></div></div>';
+      '<div class="mi-row"><button class="mi-btn" data-mi="video">▶ Como usar (vídeo)</button>'+((me.langs||[]).length>1?'<button class="mi-btn" data-mi="idioma">🌍 Trocar de idioma</button>':'')+(me.admin?'<button class="mi-btn" data-mi="painel">👨‍🏫 Painel do professor</button>':'')+'<button class="mi-btn ghost" data-mi="sair">Sair</button></div></div>';
+  }else if(k==='video'){
+    h='<div class="mi-row"><button class="mi-btn ghost" data-mi="fechar">← Voltar ao curso</button></div><div class="mi-card"><h2>▶ Como usar o Meu Idioma</h2>'+
+      '<video controls playsinline autoplay preload="auto" poster="video/capa.jpg" src="video/tutorial.mp4" style="width:100%;max-height:70vh;border-radius:14px;background:#0F1B2D"></video>'+
+      '<p><b>Resumo:</b> abra o <b>Hoje</b> todo dia e faça as tarefas de cima para baixo. Em cada tarefa toque em <b>Abrir agora</b> e depois em <b>Já fiz</b>. Quando todas estiverem feitas, o dia seguinte é liberado.</p>'+
+      '<p><b>✝️ Missão:</b> o módulo missionário, separado do curso normal.</p>'+
+      '<p><b>🌐 Tradutor:</b> em <b>Praticar → Tradutor de conversa</b> (ou no botão do Hoje). Segure o botão, a pessoa fala, solte: o app traduz e fala a tradução.</p>'+
+      '<div class="mi-row"><button class="mi-btn" data-mi="fechar">Começar a estudar</button></div></div>';
   }else if(k==='painel')h=painelHtml();
   $('#mi-sheet-in').innerHTML=h;
 }
@@ -8433,7 +8446,8 @@ document.addEventListener('submit',function(ev){if(ev.target.id!=='mi-aform')ret
   rpc('admin_salvar',{p_token:tok(),p_email:e.email,p_nome:e.nome,p_langs:e.langs,p_expira:e.expira,p_admin:e.admin,p_nota:e.nota}).then(function(){adm.msg=(e.novo?'Acesso liberado para ':'Acesso atualizado: ')+e.email.toLowerCase()+'. Mande o link do site para a pessoa.';adm.edit=null;return loadList();}).catch(function(x){adm.err=msgOf(x);drawSheet();});
 });
 document.addEventListener('click',function(ev){var b=ev.target.closest&&ev.target.closest('[data-mi]');if(!b)return;var a=b.dataset.mi,v=b.dataset.v;
-  if(a==='fechar'){closeSheet();return;}
+  if(a==='fechar'){var vv=document.querySelector('#mi-sheet video');if(vv)try{vv.pause();}catch(e){}closeSheet();return;}
+  if(a==='video'){openSheet('video');return;}
   if(a==='idioma'){closeSheet();showPick(false);return;}
   if(a==='conta'){adm.edit=null;adm.msg='';adm.err='';openSheet('conta');return;}
   if(a==='painel'){adm.msg='';adm.err='';openSheet('painel');loadList();return;}
