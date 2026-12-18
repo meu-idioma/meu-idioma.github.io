@@ -19,7 +19,7 @@ def call(fn, p):
         if not a['admin'] and a['expira'] and datetime.date.fromisoformat(a['expira']) < today: return err('expirado')
         prim = False
         if a['pin'] is None: a['pin'] = p['p_pin']; prim = True
-        elif a['pin'] != p['p_pin']: return err('pin_errado')
+        elif a['pin'] != p['p_pin']: return 200, {'erro': 'pin_errado'}  # como o banco devolve hoje
         t = str(uuid.uuid4()); DB['sess'][t] = e; return 200, resp(a, t, prim)
     if fn == 'sessao':
         a = who(p['p_token']); return (200, resp(a, p['p_token'], False)) if a else err('sessao_invalida')
