@@ -24,6 +24,8 @@ app = rep(app, "try{LS.set('tab','hoje');location.reload();}",
 # 3) Título e descrição do site.
 app = rep(app, "<title>Inglês Passo a Passo</title>", "<title>Meu Idioma</title>")
 app = re.sub(r'<meta name="claude:search"[^>]*>', '<meta name="description" content="Meu Idioma: curso de inglês, francês e alemão para ouvir, entender e falar.">', app)
+# 3b) Nome do curso no topo do app.
+app = rep(app, "{en:'Inglês Passo a Passo',fr:'Francês Passo a Passo',de:'Alemão Passo a Passo'}", "{en:'Meu Idioma · Inglês',fr:'Meu Idioma · Francês',de:'Meu Idioma · Alemão'}")
 # 4) Ícone, cor e manifesto para "Adicionar à tela inicial".
 app = rep(app, "<title>Meu Idioma</title>", '<title>Meu Idioma</title>\n<link rel="icon" type="image/png" href="img/icon-192.png">\n<link rel="apple-touch-icon" href="img/icon-180.png">\n<link rel="manifest" href="manifest.webmanifest">\n<meta name="theme-color" content="#0F1B2D">\n<meta name="apple-mobile-web-app-title" content="Meu Idioma">')
 # 5) Tela de entrada, conta e painel no fim da página.
