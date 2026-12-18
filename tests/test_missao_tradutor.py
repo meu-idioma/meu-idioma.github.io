@@ -34,21 +34,36 @@ async def main():
         assert await pg.locator('[data-act=ddth][data-v=m5]').count() == 1
         await pg.click('[data-act=ddth][data-v=m5]'); await pg.wait_for_timeout(400)
         assert await pg.locator('text=Compartilhar o evangelho').count() >= 1
-        # trocar o Hoje para o módulo missionário
-        await pg.click('[data-act=tab][data-v=hoje]'); await pg.wait_for_timeout(300)
-        await pg.click('[data-act=jmod][data-v=m]'); await pg.wait_for_timeout(400)
+        # aba Missão separada do curso normal
+        assert await pg.locator('#tabs [data-v=missao]').count() == 1, 'aba Missão'
+        await pg.click('#tabs [data-v=missao]'); await pg.wait_for_timeout(400)
         t = await pg.inner_text('main')
         assert 'inglês missionário · 0 de 70 dias' in t.lower(), t[:400]
         assert 'missão 1 · eu sou missionário' in t.lower()
         assert await pg.locator('[data-act=jgo][data-v=m10]').count() == 1
-        # fazer o dia 1 inteiro da Missão 1 marcando as tarefas
         for d in range(3):
             await pg.click(f'[data-act=ddtask][data-v="0|{d}"]'); await pg.wait_for_timeout(150)
-        t = await pg.inner_text('main')
-        assert 'dia 2 de 7' in t.lower(), t[:600]
-        # voltar ao básico
-        await pg.click('[data-act=jmod][data-v=b]'); await pg.wait_for_timeout(300)
+        assert 'dia 2 de 7' in (await pg.inner_text('main')).lower()
+        # abrir uma tarefa e voltar: deve voltar para a Missão
+        await pg.click('[data-act=ddmode] >> nth=0'); await pg.wait_for_timeout(400)
+        await pg.click('[data-act=ddback] >> nth=0'); await pg.wait_for_timeout(400)
+        assert 'inglês missionário · ' in (await pg.inner_text('main')).lower(), 'voltou para a Missão'
+        # o Hoje continua no curso normal
+        await pg.click('#tabs [data-v=hoje]'); await pg.wait_for_timeout(300)
         assert 'Nível Básico · ' in await pg.inner_text('main')
+        # francês e alemão missionário
+        for lg, nome, frase in (('fr', 'francês missionário', 'Je suis missionnaire'), ('de', 'alemão missionário', 'Ich bin Missionar')):
+            await pg.evaluate(f"localStorage.setItem('ipp_lang',JSON.stringify('{lg}'))")
+            ALUNO['langs'] = ['en', 'fr', 'de']
+            await pg.reload(); await pg.wait_for_timeout(900)
+            if await pg.locator('[data-pick]').count(): await pg.click(f'[data-pick={lg}]'); await pg.wait_for_timeout(600)
+            await pg.click('#tabs [data-v=missao]'); await pg.wait_for_timeout(400)
+            t = (await pg.inner_text('main')).lower()
+            assert nome + ' · ' in t, (lg, t[:300])
+            await pg.click('[data-act=ddth][data-v=m1]') if await pg.locator('[data-act=ddth][data-v=m1]').count() else None
+        ALUNO['langs'] = ['en', 'fr']
+        await pg.evaluate("localStorage.setItem('ipp_lang',JSON.stringify('en'))"); await pg.reload(); await pg.wait_for_timeout(900)
+        if await pg.locator('[data-pick]').count(): await pg.click('[data-pick=en]'); await pg.wait_for_timeout(600)
         # textos missionários
         await pg.click('[data-act=tab][data-v=pratica]'); await pg.wait_for_timeout(200)
         await pg.click('[data-act=pgo][data-v="dd:ddtxts"]'); await pg.wait_for_timeout(300)
