@@ -149,7 +149,7 @@ label.f{display:flex;flex-direction:column;gap:6px;font-size:.9rem;color:var(--m
 .stat b{font:800 1.6rem/1 var(--f-display);font-variant-numeric:tabular-nums}
 .stat span{font-size:.8rem;color:var(--muted)}
 nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--surface);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
-nav.tabs .in{max-width:760px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr)}
+nav.tabs .in{max-width:760px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr)}:root{--missao-text:#C27A1A}
 nav.tabs button{border:0;background:transparent;padding:9px 2px 8px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:.74rem;color:var(--muted);border-top:3px solid transparent}
 nav.tabs svg{width:24px;height:24px;color:var(--t)}
 nav.tabs button[aria-current="page"]{color:var(--t);font-weight:700;border-top-color:var(--t)}
@@ -845,6 +845,7 @@ var TABS=[
   ['treinar','Treinar','<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r=".8" fill="currentColor"/>'],
   ['falar','Falar','<path d="M4 5h16v11H11l-4 4v-4H4z"/>'],
   ['numeros','Números','<path d="M9 4 7 20M17 4l-2 16M4 9h16M3.5 15h16"/>'],
+  ['missao','Missão','<path d="M12 3v18M6 8.5h12"/>'],
   ['pratica','Praticar','<path d="M4 6h16M4 12h16M4 18h10"/><circle cx="19" cy="18" r="2"/>'],
 ];
 function subs(key,list){
@@ -4361,7 +4362,7 @@ function ddAct(a,el){
   var v=el.dataset?el.dataset.v:'';
   switch(a){
     case 'ddth':dd.pday=null;dd.fromHoje=false;if(/^u\d/.test(v)&&!cuOpen(+v.slice(1))){toast('Termine os 7 dias da Aula '+(+v.slice(1)-1)+' para abrir esta aula.');return true;}stopAll();dd.page='';dd.th=v;dd.mode=/^u\d/.test(v)?'plano':'ouvir';dd.spkOk={};dd.deck=null;dd.ex=null;dd.spk={i:0,val:'',res:null};LS.set('dd_th',v);render();return true;
-    case 'ddback':stopAll();dd.busy=false;txp.busy=false;if(dd.page&&dd.page!=='txt'&&dd.ret){var rt=dd.ret;dd.ret=null;dd.page='';act('tab',{dataset:{v:rt}});return true;}if(dd.fromHoje&&!dd.page){dd.fromHoje=false;act('tab',{dataset:{v:'hoje'}});return true;}if(dd.page==='txt'){dd.page='txts';render();return true;}if(dd.page){dd.page='';render();return true;}if(dd.deck&&!dd.deck.thId){dd.deck=null;dd.mode='ouvir';render();return true;}dd.th='';dd.deck=null;dd.ex=null;LS.set('dd_th','');render();return true;
+    case 'ddback':stopAll();dd.busy=false;txp.busy=false;if(dd.page&&dd.page!=='txt'&&dd.ret){var rt=dd.ret;dd.ret=null;dd.page='';act('tab',{dataset:{v:rt}});return true;}if(dd.fromHoje&&!dd.page){dd.fromHoje=false;act('tab',{dataset:{v:J.home==='missao'?'missao':'hoje'}});return true;}if(dd.page==='txt'){dd.page='txts';render();return true;}if(dd.page){dd.page='';render();return true;}if(dd.deck&&!dd.deck.thId){dd.deck=null;dd.mode='ouvir';render();return true;}dd.th='';dd.deck=null;dd.ex=null;LS.set('dd_th','');render();return true;
     case 'ddmode':stopAll();dd.busy=false;dd.mode=v;LS.set('dd_mode',v);if(state.tab!=='diaadia'){dd.page='';dd.fromHoje=true;act('tab',{dataset:{v:'diaadia'}});return true;}render(true);return true;
     case 'ddtips':dd.tips=!dd.tips;render(true);return true;
     case 'ddrev':ddStartDeck('');return true;
@@ -6760,27 +6761,993 @@ var MI_TX={en:{
   ['Woman','Yes, please.','Sim, por favor.']]}
 }};
 
-/* ---------- MÓDULOS: Básico (b) e Inglês Missionário (m) ---------- */
+/* ---------- FRANCÊS MISSIONÁRIO (versículos: Louis Segond 1910, domínio público) ---------- */
+MI.fr=[
+{id:'m1',n:1,mod:'m',e:'🙋',t:'Eu sou missionário',s:'Apresentar-se: quem sou, de onde venho, por que estou aqui',
+gram:[
+ ['Quem eu sou','"Je suis" é "eu sou / eu estou". Antes de vogal, "je" vira "j\'": j\'ai, j\'habite.',[
+  ['Je suis missionnaire.','Eu sou missionário.','je sui mi-sio-NÉR'],
+  ['Je suis pasteur.','Eu sou pastor.','je sui pas-TÊR'],
+  ["Je fais partie d'une équipe missionnaire.",'Eu faço parte de uma equipe missionária.','je fé par-TÍ dün e-KÍP mi-sio-NÉR'],
+  ["Nous venons d'une église au Brésil.",'Nós viemos de uma igreja no Brasil.','nu ve-NÕ dün e-GLÍZ ô bre-ZÍL']]],
+ ['Por que estou aqui','"Je suis ici pour..." (estou aqui para...) e o verbo no infinitivo.',[
+  ['Je suis ici pour servir.','Estou aqui para servir.','je sui-zi-SÍ pur ser-VÍR'],
+  ["Nous sommes ici pour aider l'église locale.",'Estamos aqui para ajudar a igreja local.','nu som-zi-SÍ pur e-DÊ le-GLÍZ lo-KÁL'],
+  ['Dieu nous a envoyés ici.','Deus nos enviou aqui.','DIÊ nu-za ã-vua-IÊ i-SÍ'],
+  ['Nous restons deux semaines.','Vamos ficar duas semanas.','nu res-TÕ dê se-MÉN']]],
+ ['Perguntar ao outro','Use "vous" (o senhor / você educado) com quem você não conhece.',[
+  ["Comment vous appelez-vous ?",'Como o senhor se chama?','ko-MÃ vu-za-PLÊ VU?'],
+  ["D'où venez-vous ?",'De onde o senhor é?','DU ve-nê-VU?'],
+  ["Vous allez à l'église ?",'O senhor vai à igreja?','vu-za-LÊ a le-GLÍZ?'],
+  ['Enchanté !','Muito prazer!','ã-xã-TÊ!']]]
+],
+voc:[
+ ['le missionnaire','o missionário','le mi-sio-NÉR','✈️'],['le voyage missionnaire','a viagem missionária','le vua-IÁJ mi-sio-NÉR','🧳'],["l'équipe",'a equipe','le-KÍP','👥'],["l'église",'a igreja','le-GLÍZ','⛪'],
+ ['le pasteur','o pastor','le pas-TÊR','🙏'],['le responsable','o líder','le res-põ-SÁBL','🧭'],['le bénévole','o voluntário','le be-ne-VÓL','🤝'],['servir','servir','ser-VÍR','🫶'],
+ ["l'appel",'o chamado','la-PÉL','📣'],['la nation','a nação','la na-SIÕ','🌍'],['local','local','lo-KÁL','📍'],['la semaine','a semana','la se-MÉN','📅'],
+ ['le frère','o irmão','le FRÉR','🧑'],['la sœur','a irmã','la SÊR','👩'],['Dieu','Deus','DIÊ','✨'],['Jésus','Jesus','je-ZÜ','✝️']],
+ph:[
+ ["Bonjour ! Je m'appelle Anderson.",'Olá! Meu nome é Anderson.','bõ-JUR! je ma-PÉL ã-der-SÓN'],
+ ['Je suis missionnaire, je viens du Brésil.','Sou missionário, venho do Brasil.','je sui mi-sio-NÉR, je viẽ dü bre-ZÍL'],
+ ['Comment vous appelez-vous ?','Como o senhor se chama?','ko-MÃ vu-za-PLÊ VU?'],
+ ["Je m'appelle Grâce.",'Eu me chamo Grace.','je ma-PÉL GRÁS'],
+ ["D'où venez-vous ?",'De onde o senhor é?','DU ve-nê-VU?'],
+ ['Je viens de Rio do Sul, au sud du Brésil.','Venho de Rio do Sul, no sul do Brasil.','je viẽ de RÍ-u du SÚL, ô SÜD dü bre-ZÍL'],
+ ['Pourquoi êtes-vous ici ?','Por que o senhor está aqui?','pur-KUÁ ét-vu-zi-SÍ?'],
+ ["Nous sommes ici pour servir l'église locale.",'Estamos aqui para servir a igreja local.','nu som-zi-SÍ pur ser-VÍR le-GLÍZ lo-KÁL'],
+ ['Vous restez combien de temps ?','Quanto tempo o senhor vai ficar?','vu res-TÊ kõ-biẽ de TÃ?'],
+ ['Nous restons deux semaines.','Vamos ficar duas semanas.','nu res-TÕ dê se-MÉN'],
+ ['Que Dieu vous bénisse, mon frère !','Deus te abençoe, meu irmão!','ke DIÊ vu be-NÍS, mõ FRÉR!'],
+ ['Enchanté !','Muito prazer!','ã-xã-TÊ!']],
+qa:[[2,3],[4,5],[6,7],[8,9]]},
+
+{id:'m2',n:2,mod:'m',e:'🛂',t:'Aeroporto e imigração',s:'Explicar a viagem, responder ao agente, achar o portão e o hotel',
+gram:[
+ ['Responder ao agente','Respostas curtas. "Je viens pour..." (venho para...) e "je loge à..." (fico hospedado em...).',[
+  ['Je viens pour un voyage missionnaire.','Venho para uma viagem missionária.','je viẽ pur ẽ vua-IÁJ mi-sio-NÉR'],
+  ['Je rends visite à une église.','Estou visitando uma igreja.','je rã vi-ZÍT a ün e-GLÍZ'],
+  ["Je loge dans un hôtel au centre-ville.",'Fico num hotel no centro.','je LÓJ dã-zẽ-nô-TÉL ô sãtr-VÍL'],
+  ['Je reste dix jours.','Fico dez dias.','je RÉST di JUR']]],
+ ['Pedir ajuda','"Où est...?" (onde fica) e "Pouvez-vous m\'aider ?" (pode me ajudar?).',[
+  ['Où est la porte douze ?','Onde fica o portão doze?','U é la port DUZ?'],
+  ['Où est-ce que je peux prendre un taxi ?','Onde posso pegar um táxi?','U és-ke je pê prãdr ẽ tak-SÍ?'],
+  ["Pouvez-vous m'aider, s'il vous plaît ?",'Pode me ajudar, por favor?','pu-vê-VU mê-DÊ, sil vu PLÉ?'],
+  ['Ma valise est perdue.','Minha mala sumiu.','ma va-LÍZ é per-DÜ']]],
+ ['Documentos','"Voici" é o jeito de entregar algo: aqui está.',[
+  ['Voici mon passeport.','Aqui está o meu passaporte.','vua-SÍ mõ pas-PÓR'],
+  ["Voici la lettre d'invitation.",'Aqui está a carta-convite.','vua-SÍ la létr dẽ-vi-ta-SIÕ'],
+  ['Voici mes documents.','Aqui estão os meus documentos.','vua-SÍ mê do-kü-MÃ'],
+  ["C'est l'adresse de l'église.",'Este é o endereço da igreja.','sé la-DRÉS de le-GLÍZ']]]
+],
+voc:[
+ ['le passeport','o passaporte','le pas-PÓR','🛂'],['le vol','o voo','le VÓL','✈️'],['la porte','o portão','la PÓRT','🚪'],['les bagages','a bagagem','lê ba-GÁJ','🧳'],
+ ['la douane','a alfândega','la DUÁN','🧾'],['le visa','o visto','le vi-ZÁ','📄'],['le billet','a passagem','le bi-IÊ',  '🎫'],["la carte d'embarquement",'o cartão de embarque',"la kart dã-bar-ke-MÃ",'🎟️'],
+ ["l'hôtel",'o hotel','lô-TÉL','🏨'],["l'adresse",'o endereço','la-DRÉS','📍'],['le taxi','o táxi','le tak-SÍ','🚕'],['le retard','o atraso','le re-TÁR','⏰'],
+ ['le motif','o motivo','le mo-TÍF','🎯'],["l'invitation",'o convite','lẽ-vi-ta-SIÕ','✉️'],["l'arrivée",'a chegada','la-ri-VÊ','🛬'],['le départ','a partida','le de-PÁR','🛫']],
+ph:[
+ ['Quel est le motif de votre visite ?','Qual é o motivo da sua visita?','kél é le mo-TÍF de votr vi-ZÍT?'],
+ ['Je viens pour un voyage missionnaire avec mon église.','Venho numa viagem missionária com a minha igreja.','je viẽ pur ẽ vua-IÁJ mi-sio-NÉR a-VÉK mõ-ne-GLÍZ'],
+ ['Vous restez combien de temps ?','Quanto tempo vai ficar?','vu res-TÊ kõ-biẽ de TÃ?'],
+ ['Je reste dix jours.','Fico dez dias.','je RÉST di JUR'],
+ ['Où logez-vous ?','Onde vai ficar hospedado?','U lo-jê-VU?'],
+ ["Dans un hôtel près de l'église.",'Num hotel perto da igreja.','dã-zẽ-nô-TÉL pré de le-GLÍZ'],
+ ['Voici mon passeport.','Aqui está o meu passaporte.','vua-SÍ mõ pas-PÓR'],
+ ['Où est la porte douze ?','Onde fica o portão doze?','U é la port DUZ?'],
+ ["Le vol est à l'heure ?",'O voo está no horário?','le VÓL é ta LÊR?'],
+ ["Non, il y a une heure de retard.",'Não, tem uma hora de atraso.','NÕ, i-li-a ü-NÊR de re-TÁR'],
+ ["Pouvez-vous m'aider, s'il vous plaît ?",'Pode me ajudar, por favor?','pu-vê-VU mê-DÊ, sil vu PLÉ?'],
+ ["Emmenez-moi à cette adresse, s'il vous plaît.",'Me leve a este endereço, por favor.','ã-me-nê-MUÁ a sé-ta-DRÉS, sil vu PLÉ']],
+qa:[[0,1],[2,3],[4,5],[8,9]]},
+
+{id:'m3',n:3,mod:'m',e:'🤗',t:'Acolher na igreja',s:'Receber visitantes, convidar e explicar o culto',
+gram:[
+ ['Dar boas-vindas','"Bienvenue" é bem-vindo. Para uma pessoa só, "Soyez le bienvenu".',[
+  ['Bienvenue dans notre église !','Bem-vindo à nossa igreja!','biẽ-ve-NÜ dã notr e-GLÍZ!'],
+  ['Nous sommes contents que vous soyez là.','Estamos felizes que o senhor esteja aqui.','nu som kõ-TÃ ke vu sua-IÊ LÁ'],
+  ["C'est votre première fois ici ?",'É a sua primeira vez aqui?','sé votr pre-MIÉR FUÁ i-SÍ?'],
+  ['Entrez, je vous en prie.','Entre, por favor.','ã-TRÊ, je vu-zã PRÍ']]],
+ ['Convidar','"Voulez-vous...?" (o senhor quer...?) é o convite educado.',[
+  ['Voulez-vous vous asseoir avec nous ?','Quer se sentar com a gente?','vu-lê-VU vu-za-SUÁR a-VÉK NU?'],
+  ['Voulez-vous un café ?','Aceita um café?','vu-lê-VU ẽ ka-FÊ?'],
+  ['Revenez dimanche prochain !','Volte no próximo domingo!','re-ve-NÊ di-MÃX pro-XẼ!'],
+  ['Vous êtes toujours le bienvenu.','O senhor é sempre bem-vindo.','vu-ZÉT tu-JUR le biẽ-ve-NÜ']]],
+ ['Horários e lugares','Hora com "à": à sept heures (às sete). Dia com "le": le dimanche.',[
+  ['Le culte commence à sept heures.','O culto começa às sete.','le KÜLT ko-MÃS a sé-TÊR'],
+  ['Nous nous réunissons le dimanche et le mercredi.','Nos reunimos aos domingos e quartas.','nu nu re-ü-ni-SÕ le di-MÃX ê le mér-kre-DÍ'],
+  ['Les toilettes sont par là.','O banheiro fica ali.','lê tua-LÉT sõ par LÁ'],
+  ['Les enfants vont dans une salle spéciale.','As crianças vão para uma sala especial.','lê-zã-FÃ võ dã-zün sal spe-SIÁL']]]
+],
+voc:[
+ ['bienvenue','bem-vindo','biẽ-ve-NÜ','🤗'],['le culte','o culto','le KÜLT','⛪'],["l'adoration",'a adoração','la-do-ra-SIÕ','🎶'],['la prédication','a pregação','la pre-di-ka-SIÕ','📖'],
+ ["l'offrande",'a oferta','lo-FRÃD','💝'],['la place','o lugar','la PLÁS','🪑'],['le visiteur','o visitante','le vi-zi-TÊR','🙋'],["l'accueil",'a recepção','la-KÊI','🤵'],
+ ['les enfants','as crianças','lê-zã-FÃ','🧸'],['le café','o café','le ka-FÊ','☕'],['dimanche','domingo','di-MÃX','📅'],['les toilettes','o banheiro','lê tua-LÉT','🚻'],
+ ['content','feliz','kõ-TÃ','😊'],['la première fois','a primeira vez','la pre-MIÉR FUÁ','1️⃣'],['inviter','convidar','ẽ-vi-TÊ','✉️'],['la famille','a família','la fa-MÍI','👨‍👩‍👧']],
+ph:[
+ ['Bienvenue dans notre église !','Bem-vindo à nossa igreja!','biẽ-ve-NÜ dã notr e-GLÍZ!'],
+ ["C'est votre première fois ici ?",'É a sua primeira vez aqui?','sé votr pre-MIÉR FUÁ i-SÍ?'],
+ ["Oui, un ami m'a invité.",'Sim, um amigo me convidou.','UÍ, ẽ-na-MÍ ma ẽ-vi-TÊ'],
+ ['Nous sommes contents que vous soyez là.','Estamos felizes que o senhor esteja aqui.','nu som kõ-TÃ ke vu sua-IÊ LÁ'],
+ ['Voulez-vous vous asseoir avec nous ?','Quer se sentar com a gente?','vu-lê-VU vu-za-SUÁR a-VÉK NU?'],
+ ['Oui, merci !','Sim, obrigado!','UÍ, mer-SÍ!'],
+ ['Le culte commence à quelle heure ?','A que horas começa o culto?','le KÜLT ko-MÃS a ké-LÊR?'],
+ ['Le culte commence à sept heures.','O culto começa às sete.','le KÜLT ko-MÃS a sé-TÊR'],
+ ['Où est-ce que je peux laisser mes enfants ?','Onde posso deixar meus filhos?','U és-ke je pê lé-SÊ mê-zã-FÃ?'],
+ ['Les enfants vont dans une salle spéciale.','As crianças vão para uma sala especial.','lê-zã-FÃ võ dã-zün sal spe-SIÁL'],
+ ['Voulez-vous un café ?','Aceita um café?','vu-lê-VU ẽ ka-FÊ?'],
+ ['Revenez dimanche prochain !','Volte no próximo domingo!','re-ve-NÊ di-MÃX pro-XẼ!']],
+qa:[[1,2],[4,5],[6,7],[8,9]]},
+
+{id:'m4',n:4,mod:'m',e:'💬',t:'Meu testemunho',s:'Contar a sua história no passado: passé composé e imparfait',
+gram:[
+ ['Como era (imparfait)','Para descrever como as coisas eram, use o imparfait: j\'étais (eu estava/era), j\'avais (eu tinha).',[
+  ["J'étais perdu.",'Eu estava perdido.','je-TÉ per-DÜ'],
+  ['Ma vie était vide.','Minha vida era vazia.','ma VÍ e-TÉ VÍD'],
+  ["Mes parents n'étaient pas chrétiens.",'Meus pais não eram cristãos.','mê pa-RÃ ne-TÉ pa kre-TIẼ'],
+  ["J'avais vingt ans.",'Eu tinha vinte anos.','ja-VÉ vẽ-TÃ']]],
+ ['O que aconteceu (passé composé)','Para fatos que aconteceram: "avoir" + particípio. J\'ai donné (eu dei), Jésus a changé (Jesus mudou).',[
+  ['Jésus a changé ma vie.','Jesus mudou a minha vida.','je-ZÜ a xã-JÊ ma VÍ'],
+  ["Un ami m'a invité à l'église.",'Um amigo me convidou para a igreja.','ẽ-na-MÍ ma ẽ-vi-TÊ a le-GLÍZ'],
+  ["J'ai accepté Jésus en 2005.",'Eu aceitei Jesus em 2005.','je ak-sep-TÊ je-ZÜ ã dê-MÍL-SẼK'],
+  ['Dieu a guéri ma famille.','Deus curou a minha família.','DIÊ a ge-RÍ ma fa-MÍI']]],
+ ['Frases do testemunho','Particípios para decorar: donné (dado), senti (sentido), trouvé (encontrado), eu (tido: pronuncia "ü").',[
+  ["J'ai donné ma vie à Jésus.",'Eu entreguei a minha vida a Jesus.','je do-NÊ ma VÍ a je-ZÜ'],
+  ["J'ai senti la paix pour la première fois.",'Eu senti paz pela primeira vez.','je sã-TÍ la PÉ pur la pre-MIÉR FUÁ'],
+  ["J'ai trouvé l'espérance en Dieu.",'Eu encontrei esperança em Deus.','je tru-VÊ les-pe-RÃS ã DIÊ'],
+  ["J'ai eu beaucoup de problèmes.",'Eu tive muitos problemas.','je Ü bô-KU de pro-BLÉM']]]
+],
+voc:[
+ ['le témoignage','o testemunho','le te-muã-NIÁJ','💬'],['la vie','a vida','la VÍ','🌱'],['perdu','perdido','per-DÜ','🧭'],['vide','vazio','VÍD','🫙'],
+ ['la paix','a paz','la PÉ','🕊️'],["l'espérance",'a esperança','les-pe-RÃS','🌅'],['la joie','a alegria','la JUÁ','😊'],['changer','mudar','xã-JÊ','🔄'],
+ ['guérir','curar','ge-RÍR','💚'],['sauver','salvar','sô-VÊ','🛟'],['pardonner','perdoar','par-do-NÊ','🤲'],['avant','antes','a-VÃ','⏪'],
+ ['après','depois','a-PRÉ','⏩'],["aujourd'hui",'hoje','ô-jur-DUÍ','📅'],['né de nouveau','nascido de novo','NÊ de nu-VÔ','✨'],['baptisé','batizado','ba-ti-ZÊ','💧']],
+ph:[
+ ['Je peux partager mon témoignage ?','Posso contar o meu testemunho?','je pê par-ta-JÊ mõ te-muã-NIÁJ?'],
+ ["Oui, s'il vous plaît !",'Sim, por favor!','UÍ, sil vu PLÉ!'],
+ ["Avant Jésus, j'étais perdu.",'Antes de Jesus, eu estava perdido.','a-VÃ je-ZÜ, je-TÉ per-DÜ'],
+ ["Un ami m'a invité à l'église.",'Um amigo me convidou para a igreja.','ẽ-na-MÍ ma ẽ-vi-TÊ a le-GLÍZ'],
+ ["J'ai donné ma vie à Jésus.",'Eu entreguei a minha vida a Jesus.','je do-NÊ ma VÍ a je-ZÜ'],
+ ["J'ai senti la paix pour la première fois.",'Eu senti paz pela primeira vez.','je sã-TÍ la PÉ pur la pre-MIÉR FUÁ'],
+ ['Jésus a changé ma vie.','Jesus mudou a minha vida.','je-ZÜ a xã-JÊ ma VÍ'],
+ ['Quand êtes-vous devenu chrétien ?','Quando o senhor se tornou cristão?','kã-tét-vu de-ve-NÜ kre-TIẼ?'],
+ ['Je suis devenu chrétien en 2005.','Eu me tornei cristão em 2005.','je sui de-ve-NÜ kre-TIẼ ã dê-MÍL-SẼK'],
+ ['Comment Dieu a-t-il changé votre vie ?','Como Deus mudou a sua vida?','ko-MÃ DIÊ a-TÍL xã-JÊ votr VÍ?'],
+ ["Il m'a donné la paix et l'espérance.",'Ele me deu paz e esperança.','il ma do-NÊ la PÉ ê les-pe-RÃS'],
+ ["Aujourd'hui, je sers Dieu avec joie.",'Hoje eu sirvo a Deus com alegria.','ô-jur-DUÍ, je SÉR DIÊ a-VÉK JUÁ']],
+qa:[[0,1],[7,8],[9,10]]},
+
+{id:'m5',n:5,mod:'m',e:'✝️',t:'Compartilhar o evangelho',s:'As boas-novas em frases simples: amor, pecado, cruz, fé',
+gram:[
+ ['Deus ama você','No presente: Dieu vous aime (Deus ama o senhor). Com amigos, "Dieu t\'aime".',[
+  ['Dieu vous aime.','Deus ama o senhor.','DIÊ vu-ZÉM'],
+  ['Dieu a un plan pour votre vie.','Deus tem um plano para a sua vida.','DIÊ a ẽ PLÃ pur votr VÍ'],
+  ['Jésus connaît votre nom.','Jesus sabe o seu nome.','je-ZÜ ko-NÉ votr NÕ'],
+  ['Il veut être votre ami.','Ele quer ser seu amigo.','il vê ÉTR vo-tra-MÍ']]],
+ ['O problema e a solução','"Mais" (mas) vira a história: o pecado nos separa, mas Jesus morreu por nós.',[
+  ['Nous avons tous péché.','Todos nós pecamos.','nu-za-VÕ TUS pe-XÊ'],
+  ['Le péché nous sépare de Dieu.','O pecado nos separa de Deus.','le pe-XÊ nu se-PÁR de DIÊ'],
+  ['Mais Jésus est mort pour nos péchés.','Mas Jesus morreu pelos nossos pecados.','mé je-ZÜ é MÓR pur nô pe-XÊ'],
+  ['Il est ressuscité le troisième jour.','Ele ressuscitou ao terceiro dia.','i-lé re-sü-si-TÊ le trua-ZIÉM JUR']]],
+ ['O convite','Pergunte com calma e espere a resposta. Nunca force.',[
+  ['Croyez-vous cela ?','O senhor crê nisso?','krua-iê-VU se-LÁ?'],
+  ['Voulez-vous recevoir Jésus ?','O senhor quer receber Jesus?','vu-lê-VU re-se-VUÁR je-ZÜ?'],
+  ['Vous pouvez prier avec moi.','O senhor pode orar comigo.','vu pu-VÊ pri-Ê a-VÉK MUÁ'],
+  ['Répétez après moi.','Repita depois de mim.','re-pe-TÊ a-PRÉ MUÁ']]]
+],
+voc:[
+ ["l'Évangile",'o evangelho','le-vã-JÍL','📜'],['la bonne nouvelle','a boa-nova','la bon nu-VÉL','📣'],["l'amour",'o amor','la-MUR','❤️'],['le péché','o pecado','le pe-XÊ','⛓️'],
+ ['la croix','a cruz','la KRUÁ','✝️'],['mourir','morrer','mu-RÍR','🕯️'],['ressusciter','ressuscitar','re-sü-si-TÊ','🌄'],['la grâce','a graça','la GRÁS','🎁'],
+ ['la foi','a fé','la FUÁ','🙌'],['croire','crer','KRUÁR','💡'],['recevoir','receber','re-se-VUÁR','🤲'],['la vie éternelle','a vida eterna','la VÍ e-ter-NÉL','♾️'],
+ ['le ciel','o céu','le SIÉL','☁️'],['le Sauveur','o Salvador','le sô-VÊR','🛟'],['le Seigneur','o Senhor','le se-NIÊR','👑'],['se repentir','arrepender-se','se re-pã-TÍR','↩️']],
+ph:[
+ ['Je peux vous dire une bonne nouvelle ?','Posso te contar uma boa notícia?','je pê vu DÍR ün bon nu-VÉL?'],
+ ['Bien sûr, allez-y.','Claro, pode falar.','biẽ SÜR, a-lê-ZÍ'],
+ ['Dieu vous aime et il a un plan pour votre vie.','Deus ama o senhor e tem um plano para a sua vida.','DIÊ vu-ZÉM ê i-la ẽ PLÃ pur votr VÍ'],
+ ['Nous avons tous péché.','Todos nós pecamos.','nu-za-VÕ TUS pe-XÊ'],
+ ['Le péché nous sépare de Dieu.','O pecado nos separa de Deus.','le pe-XÊ nu se-PÁR de DIÊ'],
+ ['Mais Jésus est mort sur la croix pour nos péchés.','Mas Jesus morreu na cruz pelos nossos pecados.','mé je-ZÜ é MÓR sür la KRUÁ pur nô pe-XÊ'],
+ ['Il est ressuscité le troisième jour.','Ele ressuscitou ao terceiro dia.','i-lé re-sü-si-TÊ le trua-ZIÉM JUR'],
+ ['Le salut est un cadeau de la grâce.','A salvação é um presente da graça.','le sa-LÜ é-tẽ ka-DÔ de la GRÁS'],
+ ['Croyez-vous cela ?','O senhor crê nisso?','krua-iê-VU se-LÁ?'],
+ ['Oui, je crois.','Sim, eu creio.','UÍ, je KRUÁ'],
+ ['Voulez-vous recevoir Jésus comme votre Seigneur ?','O senhor quer receber Jesus como seu Senhor?','vu-lê-VU re-se-VUÁR je-ZÜ kom votr se-NIÊR?'],
+ ['Oui, je veux.','Sim, eu quero.','UÍ, je VÊ']],
+qa:[[0,1],[8,9],[10,11]]},
+
+{id:'m6',n:6,mod:'m',e:'🙏',t:'Orar com alguém',s:'Oferecer oração, ouvir o pedido e orar em francês simples',
+gram:[
+ ['Oferecer oração','"Je peux...?" pede permissão: "Posso...?".',[
+  ['Je peux prier pour vous ?','Posso orar pelo senhor?','je pê pri-Ê pur VU?'],
+  ['Pour quoi est-ce que je peux prier ?','Pelo que posso orar?','pur KUÁ és-ke je pê pri-Ê?'],
+  ['Je peux mettre ma main sur votre épaule ?','Posso colocar a mão no seu ombro?','je pê métr ma MẼ sür vo-tre-PÔL?'],
+  ['Prions ensemble.','Vamos orar juntos.','pri-Õ ã-SÃBL']]],
+ ['Falar com Deus','Na oração, trate Deus por "tu": Seigneur, bénis... (Senhor, abençoa...).',[
+  ['Seigneur, merci pour cette journée.','Senhor, obrigado por este dia.','se-NIÊR, mer-SÍ pur sét jur-NÊ'],
+  ['Bénis cette famille.','Abençoa esta família.','be-NÍ sét fa-MÍI'],
+  ['Guéris son corps, Seigneur.','Cura o corpo dela, Senhor.','ge-RÍ sõ KÓR, se-NIÊR'],
+  ['Donne-lui la paix et la force.','Dá a ele paz e força.','don-LUÍ la PÉ ê la FÓRS']]],
+ ['Terminar a oração','Termine com "au nom de Jésus" (em nome de Jesus). Amém em francês é "amen" (a-MÉN).',[
+  ['Au nom de Jésus.','Em nome de Jesus.','ô NÕ de je-ZÜ'],
+  ['Amen.','Amém.','a-MÉN'],
+  ['Dieu est avec vous.','Deus está com o senhor.','DIÊ é-ta-VÉK VU'],
+  ['Je vais continuer à prier pour vous.','Vou continuar orando pelo senhor.','je vé kõ-ti-nü-Ê a pri-Ê pur VU']]]
+],
+voc:[
+ ['prier','orar','pri-Ê','🙏'],['la prière','a oração','la pri-ÉR','📿'],['bénir','abençoar','be-NÍR','🙌'],['guérir','curar','ge-RÍR','💚'],
+ ['la force','a força','la FÓRS','💪'],['la paix','a paz','la PÉ','🕊️'],['malade','doente','ma-LÁD','🤒'],['la douleur','a dor','la du-LÊR','🩹'],
+ ['le travail','o emprego','le tra-VÁI','💼'],['inquiet','preocupado','ẽ-KIÉ','😟'],['protéger','proteger','pro-te-JÊ','🛡️'],['guider','guiar','gi-DÊ','🧭'],
+ ['remercier','agradecer','re-mer-si-Ê','🙏'],['le besoin','a necessidade','le be-ZUẼ','📌'],['ensemble','juntos','ã-SÃBL','🤝'],['le nom','o nome','le NÕ','🏷️']],
+ph:[
+ ['Je peux prier pour vous ?','Posso orar pelo senhor?','je pê pri-Ê pur VU?'],
+ ["Oui, s'il vous plaît.",'Sim, por favor.','UÍ, sil vu PLÉ'],
+ ['Pour quoi est-ce que je peux prier ?','Pelo que posso orar?','pur KUÁ és-ke je pê pri-Ê?'],
+ ['Priez pour ma mère. Elle est malade.','Ore pela minha mãe. Ela está doente.','pri-Ê pur ma MÉR. é-lé ma-LÁD'],
+ ['Prions ensemble.','Vamos orar juntos.','pri-Õ ã-SÃBL'],
+ ['Seigneur, merci pour cette journée.','Senhor, obrigado por este dia.','se-NIÊR, mer-SÍ pur sét jur-NÊ'],
+ ['Guéris son corps et donne-lui la paix.','Cura o corpo dela e dá a ela paz.','ge-RÍ sõ KÓR ê don-LUÍ la PÉ'],
+ ['Protège cette famille.','Protege esta família.','pro-TÉJ sét fa-MÍI'],
+ ['Au nom de Jésus, amen.','Em nome de Jesus, amém.','ô NÕ de je-ZÜ, a-MÉN'],
+ ['Merci beaucoup.','Muito obrigado.','mer-SÍ bô-KU'],
+ ['Vous êtes inquiet pour quelque chose ?','O senhor está preocupado com alguma coisa?','vu-zé-tẽ-KIÉ pur kél-ke XÔZ?'],
+ ["Oui, j'ai besoin d'un travail.",'Sim, eu preciso de um emprego.','UÍ, je be-ZUẼ dẽ tra-VÁI']],
+qa:[[0,1],[2,3],[10,11]]},
+
+{id:'m7',n:7,mod:'m',e:'📖',t:'A Bíblia em francês',s:'Livros, capítulos e versículos; versos-chave (Louis Segond 1910)',
+gram:[
+ ['Achar o texto','"Ouvrez votre Bible à..." (abram a Bíblia em...). Jean 3.16 se lê "Jean trois, seize".',[
+  ['Ouvrez votre Bible à Jean chapitre trois.','Abra a Bíblia em João, capítulo três.','u-VRÊ votr BÍBL a JÃ xa-PÍTR TRUÁ'],
+  ['Regardez le verset seize.','Olhe o versículo dezesseis.','re-gar-DÊ le ver-SÉ SÉZ'],
+  ['Lisons Romains dix, neuf.','Vamos ler Romanos dez, nove.','li-ZÕ ro-MẼ DÍS, NÊF'],
+  ['Qui veut lire ?','Quem quer ler?','KÍ vê LÍR?']]],
+ ['Nomes dos livros','João = Jean (JÃ), Tiago = Jacques, Atos = Actes, Salmos = Psaumes (o P soa).',[
+  ['Genèse, Psaumes, Proverbes','Gênesis, Salmos, Provérbios','je-NÉZ, PSÔM, pro-VÉRB'],
+  ['Matthieu, Marc, Luc, Jean','Mateus, Marcos, Lucas, João','ma-TIÊ, MÁRK, LÜK, JÃ'],
+  ['Actes, Romains, Jacques','Atos, Romanos, Tiago','ÁKT, ro-MẼ, JÁK'],
+  ["l'Ancien Testament et le Nouveau Testament",'o Antigo e o Novo Testamento','lã-SIẼ tes-ta-MÃ ê le nu-VÔ tes-ta-MÃ']]],
+ ['Versículos-chave (Louis Segond 1910)','Tradução clássica, muito usada nas igrejas de língua francesa. Vale decorar.',[
+  ["Car Dieu a tant aimé le monde qu'il a donné son Fils unique.",'Porque Deus amou o mundo de tal maneira que deu o seu Filho unigênito.','kar DIÊ a tã-te-MÊ le MÕD ki-la do-NÊ sõ FIS ü-NÍK'],
+  ['Car tous ont péché et sont privés de la gloire de Dieu.','Pois todos pecaram e carecem da glória de Deus.','kar TUS õ pe-XÊ ê sõ pri-VÊ de la GLUÁR de DIÊ'],
+  ["L'Éternel est mon berger : je ne manquerai de rien.",'O Senhor é o meu pastor; nada me faltará.','le-ter-NÉL é mõ ber-JÊ: je ne mã-ke-RÉ de RIẼ'],
+  ['Je puis tout par celui qui me fortifie.','Posso todas as coisas naquele que me fortalece.','je PUÍ TU par se-LUÍ ki me for-ti-FÍ']]]
+],
+voc:[
+ ['la Bible','a Bíblia','la BÍBL','📖'],['le verset','o versículo','le ver-SÉ','🔢'],['le chapitre','o capítulo','le xa-PÍTR','📑'],['le livre','o livro','le LÍVR','📘'],
+ ['les Psaumes','os Salmos','lê PSÔM','🎵'],['les Proverbes','os Provérbios','lê pro-VÉRB','💡'],["l'Évangile de Jean",'o Evangelho de João','le-vã-JÍL de JÃ','✝️'],['les Actes','os Atos','lê-ZÁKT','🔥'],
+ ['les Romains','Romanos','lê ro-MẼ','📜'],['Jacques','Tiago','JÁK','🧑'],["l'Ancien Testament",'o Antigo Testamento','lã-SIẼ tes-ta-MÃ','📜'],['le Nouveau Testament','o Novo Testamento','le nu-VÔ tes-ta-MÃ','📗'],
+ ['la Parole de Dieu','a Palavra de Deus','la pa-RÓL de DIÊ','🗣️'],['lire','ler','LÍR','👓'],['apprendre par cœur','decorar','a-PRÃDR par KÊR','🧠'],['le sens','o sentido','le SÃS','❓']],
+ph:[
+ ['Ouvrez votre Bible à Jean chapitre trois.','Abra a Bíblia em João, capítulo três.','u-VRÊ votr BÍBL a JÃ xa-PÍTR TRUÁ'],
+ ['Quel verset ?','Qual versículo?','kél ver-SÉ?'],
+ ['Le verset seize.','O versículo dezesseis.','le ver-SÉ SÉZ'],
+ ["Car Dieu a tant aimé le monde qu'il a donné son Fils unique.",'Porque Deus amou o mundo de tal maneira que deu o seu Filho unigênito.','kar DIÊ a tã-te-MÊ le MÕD ki-la do-NÊ sõ FIS ü-NÍK'],
+ ['Qui veut lire ?','Quem quer ler?','KÍ vê LÍR?'],
+ ['Moi, je peux lire.','Eu posso ler.','MUÁ, je pê LÍR'],
+ ["L'Éternel est mon berger : je ne manquerai de rien.",'O Senhor é o meu pastor; nada me faltará.','le-ter-NÉL é mõ ber-JÊ: je ne mã-ke-RÉ de RIẼ'],
+ ['Car tous ont péché et sont privés de la gloire de Dieu.','Pois todos pecaram e carecem da glória de Deus.','kar TUS õ pe-XÊ ê sõ pri-VÊ de la GLUÁR de DIÊ'],
+ ['Que veut dire ce verset pour vous ?','O que este versículo significa para o senhor?','ke vê DÍR se ver-SÉ pur VU?'],
+ ["Il veut dire que Dieu m'aime.",'Significa que Deus me ama.','il vê DÍR ke DIÊ MÉM'],
+ ['Où est le livre de Jacques ?','Onde fica o livro de Tiago?','U é le LÍVR de JÁK?'],
+ ["Dans le Nouveau Testament, après Hébreux.",'No Novo Testamento, depois de Hebreus.','dã le nu-VÔ tes-ta-MÃ, a-PRÉ e-BRÊ']],
+qa:[[0,1],[4,5],[8,9],[10,11]]},
+
+{id:'m8',n:8,mod:'m',e:'🎤',t:'Pregar com intérprete',s:'Conduzir o culto e pregar em frases curtas, com pausas para o intérprete',
+gram:[
+ ['Comandos do culto','Para pedir algo à igreja use o imperativo com "vous": levez-vous (levantem-se). "Prions" = oremos.',[
+  ['Levez-vous, s\'il vous plaît.','Fiquem de pé, por favor.','le-vê-VU, sil vu PLÉ'],
+  ['Vous pouvez vous asseoir.','Podem se sentar.','vu pu-VÊ vu-za-SUÁR'],
+  ['Adorons le Seigneur.','Adoremos ao Senhor.','a-do-RÕ le se-NIÊR'],
+  ['Levez les mains.','Levantem as mãos.','le-VÊ lê MẼ']]],
+ ['Falar com o intérprete','Frases curtas, uma ideia por vez. Pare, espere a tradução e siga.',[
+  ['Mon interprète va m\'aider.','Meu intérprete vai me ajudar.','mõ-nẽ-ter-PRÉT va mê-DÊ'],
+  ['Je vais parler lentement.','Vou falar devagar.','je vé par-LÊ lãt-MÃ'],
+  ['Traduisez, s\'il vous plaît.','Traduza, por favor.','tra-dui-ZÊ, sil vu PLÉ'],
+  ['Merci, mon frère.','Obrigado, meu irmão.','mer-SÍ, mõ FRÉR']]],
+ ['Abrir e fechar a mensagem','Frases prontas para começar e terminar a pregação.',[
+  ["C'est une joie d'être ici.",'É uma alegria estar aqui.','sé-tün JUÁ détr i-SÍ'],
+  ['Je vous apporte les salutations du Brésil.','Trago as saudações do Brasil.','je vu-za-PÓRT lê sa-lü-ta-SIÕ dü bre-ZÍL'],
+  ["Aujourd'hui, je veux parler de la foi.",'Hoje quero falar sobre a fé.','ô-jur-DUÍ, je vê par-LÊ de la FUÁ'],
+  ['Inclinons la tête et prions.','Vamos inclinar a cabeça e orar.','ẽ-kli-NÕ la TÉT ê pri-Õ']]]
+],
+voc:[
+ ['prêcher','pregar','pre-XÊ','🎤'],['le message','a mensagem','le me-SÁJ','📩'],["l'interprète",'o intérprete','lẽ-ter-PRÉT','🗣️'],['traduire','traduzir','tra-DUÍR','🔁'],
+ ['se lever','ficar de pé','se le-VÊ','🧍'],["s'asseoir",'sentar','sa-SUÁR','🪑'],['adorer','adorar','a-do-RÊ','🎶'],['louer','louvar','lu-Ê','🙌'],
+ ["l'autel",'o altar','lô-TÉL','🕯️'],["l'appel",'o apelo','la-PÉL','📣'],['les salutations','as saudações','lê sa-lü-ta-SIÕ','👋'],['lentement','devagar','lãt-MÃ','🐢'],
+ ['la tête','a cabeça','la TÉT','🙇'],['les mains','as mãos','lê MẼ','🙌'],['amen','amém','a-MÉN','✅'],['alléluia','aleluia','a-le-lu-IÁ','🎉']],
+ph:[
+ ['Bonjour, église !','Bom dia, igreja!','bõ-JUR, e-GLÍZ!'],
+ ["C'est une joie d'être ici.",'É uma alegria estar aqui.','sé-tün JUÁ détr i-SÍ'],
+ ["Je vous apporte les salutations de l'Igreja Vida, au Brésil.",'Trago as saudações da Igreja Vida, do Brasil.','je vu-za-PÓRT lê sa-lü-ta-SIÕ de li-GRÊ-ja VÍ-da, ô bre-ZÍL'],
+ ["Mon interprète va m'aider.",'Meu intérprete vai me ajudar.','mõ-nẽ-ter-PRÉT va mê-DÊ'],
+ ['Levez-vous pour la lecture de la Parole.','Fiquem de pé para a leitura da Palavra.','le-vê-VU pur la lék-TÜR de la pa-RÓL'],
+ ['Vous pouvez vous asseoir.','Podem se sentar.','vu pu-VÊ vu-za-SUÁR'],
+ ["Aujourd'hui, je veux parler de la foi.",'Hoje quero falar sobre a fé.','ô-jur-DUÍ, je vê par-LÊ de la FUÁ'],
+ ['Dieu est fidèle.','Deus é fiel.','DIÊ é fi-DÉL'],
+ ['Qui dit amen ?','Quem diz amém?','KÍ di a-MÉN?'],
+ ['Amen !','Amém!','a-MÉN!'],
+ ['Inclinons la tête et prions.','Vamos inclinar a cabeça e orar.','ẽ-kli-NÕ la TÉT ê pri-Õ'],
+ ['Que Dieu vous bénisse tous !','Deus abençoe todos vocês!','ke DIÊ vu be-NÍS TUS!']],
+qa:[[0,1],[8,9]]},
+
+{id:'m9',n:9,mod:'m',e:'🏡',t:'Célula e discipulado',s:'Conduzir um pequeno grupo: ler, perguntar, ouvir e combinar o próximo encontro',
+gram:[
+ ['Conduzir o grupo','O imperativo com "nous" organiza o grupo: commençons (vamos começar), lisons (vamos ler).',[
+  ['Commençons par un chant.','Vamos começar com um cântico.','ko-mã-SÕ par ẽ XÃ'],
+  ['Lisons le texte ensemble.','Vamos ler o texto juntos.','li-ZÕ le TÉKST ã-SÃBL'],
+  ['Qui veut partager ?','Quem quer compartilhar?','KÍ vê par-ta-JÊ?'],
+  ['Terminons par la prière.','Vamos encerrar com oração.','ter-mi-NÕ par la pri-ÉR']]],
+ ['Perguntas para conversar','Perguntas abertas com "Qu\'est-ce que" (o que) e "Comment" (como).',[
+  ["Qu'est-ce que ce texte nous apprend ?",'O que este texto nos ensina?','kés-ke se TÉKST nu-za-PRÃ?'],
+  ["Comment vivre cela aujourd'hui ?",'Como viver isso hoje?','ko-MÃ VÍVR se-LÁ ô-jur-DUÍ?'],
+  ["Comment s'est passée votre semaine ?",'Como foi a sua semana?','ko-MÃ sé pa-SÊ votr se-MÉN?'],
+  ["Qu'est-ce que Dieu vous apprend ?",'O que Deus está te ensinando?','kés-ke DIÊ vu-za-PRÃ?']]],
+ ['Combinar o próximo encontro','"À la semaine prochaine" = até a semana que vem.',[
+  ['Nous nous retrouvons chaque jeudi.','Nos encontramos toda quinta-feira.','nu nu re-tru-VÕ xak je-DÍ'],
+  ['La semaine prochaine, on se retrouve chez moi.','Semana que vem, nos encontramos na minha casa.','la se-MÉN pro-XÉN, õ se re-TRUV xê MUÁ'],
+  ['Amenez un ami !','Tragam um amigo!','am-NÊ ẽ-na-MÍ!'],
+  ['À la semaine prochaine !','Até a semana que vem!','a la se-MÉN pro-XÉN!']]]
+],
+voc:[
+ ['la cellule','a célula','la se-LÜL','🏡'],['le disciple','o discípulo','le di-SÍPL','👣'],['le responsable','o líder','le res-põ-SÁBL','🧭'],["l'hôte",'o anfitrião','LÔT','🏠'],
+ ['partager','compartilhar','par-ta-JÊ','🗣️'],['enseigner','ensinar','ã-se-NIÊ','🧑‍🏫'],['apprendre','aprender','a-PRÃDR','📚'],['la question','a pergunta','la kés-TIÕ','❓'],
+ ['la réponse','a resposta','la re-PÕS','💬'],['le chant','o cântico','le XÃ','🎵'],['le goûter','o lanche','le gu-TÊ','🍪'],['jeudi','quinta-feira','je-DÍ','📅'],
+ ['grandir','crescer','grã-DÍR','🌱'],['suivre','seguir','SUÍVR','➡️'],['encourager','encorajar','ã-ku-ra-JÊ','💪'],["l'ami",'o amigo','la-MÍ','🤝']],
+ph:[
+ ['Bienvenue à tous !','Bem-vindos, todos!','biẽ-ve-NÜ a TUS!'],
+ ['Commençons par un chant.','Vamos começar com um cântico.','ko-mã-SÕ par ẽ XÃ'],
+ ["Comment s'est passée votre semaine ?",'Como foi a sua semana?','ko-MÃ sé pa-SÊ votr se-MÉN?'],
+ ["C'était difficile, mais Dieu m'a aidé.",'Foi difícil, mas Deus me ajudou.','se-TÉ di-fi-SÍL, mé DIÊ ma e-DÊ'],
+ ['Lisons le texte ensemble.','Vamos ler o texto juntos.','li-ZÕ le TÉKST ã-SÃBL'],
+ ["Qu'est-ce que ce texte nous apprend ?",'O que este texto nos ensina?','kés-ke se TÉKST nu-za-PRÃ?'],
+ ['Il nous apprend à faire confiance à Dieu.','Ele nos ensina a confiar em Deus.','il nu-za-PRÃ a fér kõ-FIÃS a DIÊ'],
+ ["Comment vivre cela aujourd'hui ?",'Como viver isso hoje?','ko-MÃ VÍVR se-LÁ ô-jur-DUÍ?'],
+ ['Nous pouvons pardonner et aider les autres.','Podemos perdoar e ajudar os outros.','nu pu-VÕ par-do-NÊ ê e-DÊ lê-ZÔTR'],
+ ['Terminons par la prière.','Vamos encerrar com oração.','ter-mi-NÕ par la pri-ÉR'],
+ ['On se retrouve où la semaine prochaine ?','Onde nos encontramos semana que vem?','õ se re-TRUV U la se-MÉN pro-XÉN?'],
+ ['Chez moi. Amenez un ami !','Na minha casa. Tragam um amigo!','xê MUÁ. am-NÊ ẽ-na-MÍ!']],
+qa:[[2,3],[5,6],[7,8],[10,11]]},
+
+{id:'m10',n:10,mod:'m',e:'🤲',t:'Ação social e cuidado',s:'Servir com amor: crianças, doações, visitas e emergências',
+gram:[
+ ['Oferecer ajuda','"Vous avez besoin de...?" (o senhor precisa de...?) e "Nous avons apporté..." (trouxemos...).',[
+  ["Vous avez besoin d'aide ?",'O senhor precisa de ajuda?','vu-za-VÊ be-ZUẼ DÉD?'],
+  ['Nous avons apporté de la nourriture pour votre famille.','Trouxemos comida para a sua família.','nu-za-VÕ a-por-TÊ de la nu-ri-TÜR pur votr fa-MÍI'],
+  ["C'est un cadeau de notre église.",'É um presente da nossa igreja.','sé-tẽ ka-DÔ de notr e-GLÍZ'],
+  ['Comment pouvons-nous vous aider ?','Como podemos ajudar o senhor?','ko-MÃ pu-võ-NU vu-ze-DÊ?']]],
+ ['Com as crianças','Com crianças use "tu" e frases animadas.',[
+  ["Salut, les enfants ! Comment tu t'appelles ?",'Oi, crianças! Como você se chama?','sa-LÜ, lê-zã-FÃ! ko-MÃ tü ta-PÉL?'],
+  ['Chantons ensemble !','Vamos cantar juntos!','xã-TÕ ã-SÃBL!'],
+  ["Jésus t'aime !",'Jesus te ama!','je-ZÜ TÉM!'],
+  ['Lavez-vous les mains, s\'il vous plaît.','Lavem as mãos, por favor.','la-vê-VU lê MẼ, sil vu PLÉ']]],
+ ['Visitar e emergência','"Comment vous sentez-vous ?" = como o senhor se sente? Em emergência, frases curtas.',[
+  ["Comment vous sentez-vous aujourd'hui ?",'Como o senhor se sente hoje?','ko-MÃ vu sã-tê-VU ô-jur-DUÍ?'],
+  ['Je me sens mieux, merci.','Estou me sentindo melhor, obrigado.','je me sã MIÊ, mer-SÍ'],
+  ['Appelez une ambulance !','Chamem uma ambulância!','a-plê ü-nã-bü-LÃS!'],
+  ["Où est l'hôpital le plus proche ?",'Onde fica o hospital mais perto?','U é lô-pi-TÁL le plü PRÓX?']]]
+],
+voc:[
+ ["l'aide",'a ajuda','LÉD','🤝'],['la nourriture','a comida','la nu-ri-TÜR','🍲'],['les vêtements','as roupas','lê vét-MÃ','👕'],['le cadeau','o presente','le ka-DÔ','🎁'],
+ ["l'eau",'a água','LÔ','💧'],['le médicament','o remédio','le me-di-ka-MÃ','💊'],['le médecin','o médico','le med-SẼ','🩺'],["l'hôpital",'o hospital','lô-pi-TÁL','🏥'],
+ ["l'ambulance",'a ambulância','lã-bü-LÃS','🚑'],['les enfants','as crianças','lê-zã-FÃ','🧒'],['le jeu','a brincadeira','le JÊ','⚽'],['rendre visite','visitar','rãdr vi-ZÍT','🚪'],
+ ['se sentir','sentir-se','se sã-TÍR','💭'],['mieux','melhor','MIÊ','📈'],['le quartier','o bairro','le kar-TIÊ','🏘️'],['donner','doar','do-NÊ','💝']],
+ph:[
+ ["Bonjour ! Nous sommes de l'église d'à côté.",'Olá! Somos da igreja aqui ao lado.','bõ-JUR! nu SOM de le-GLÍZ da ko-TÊ'],
+ ["Vous avez besoin d'aide ?",'O senhor precisa de ajuda?','vu-za-VÊ be-ZUẼ DÉD?'],
+ ['Oui, nous avons besoin de nourriture et de vêtements.','Sim, precisamos de comida e roupas.','UÍ, nu-za-VÕ be-ZUẼ de nu-ri-TÜR ê de vét-MÃ'],
+ ['Nous avons apporté de la nourriture pour votre famille.','Trouxemos comida para a sua família.','nu-za-VÕ a-por-TÊ de la nu-ri-TÜR pur votr fa-MÍI'],
+ ['Merci ! Que Dieu vous bénisse.','Obrigado! Deus te abençoe.','mer-SÍ! ke DIÊ vu be-NÍS'],
+ ["Salut, les enfants ! Comment tu t'appelles ?",'Oi, crianças! Como você se chama?','sa-LÜ, lê-zã-FÃ! ko-MÃ tü ta-PÉL?'],
+ ["Je m'appelle Daniel.",'Eu me chamo Daniel.','je ma-PÉL da-NIÉL'],
+ ["Jésus t'aime !",'Jesus te ama!','je-ZÜ TÉM!'],
+ ["Comment vous sentez-vous aujourd'hui ?",'Como o senhor se sente hoje?','ko-MÃ vu sã-tê-VU ô-jur-DUÍ?'],
+ ['Je me sens mieux, merci.','Estou me sentindo melhor, obrigado.','je me sã MIÊ, mer-SÍ'],
+ ["Où est l'hôpital le plus proche ?",'Onde fica o hospital mais perto?','U é lô-pi-TÁL le plü PRÓX?'],
+ ["C'est à deux rues d'ici.",'Fica a duas ruas daqui.','sé-ta dê RÜ di-SÍ']],
+qa:[[1,2],[5,6],[8,9],[10,11]]}
+];
+
+MI_TX.fr={
+ m1:{e:'🙋',t:'Missão 1 · Je suis missionnaire',ln:[
+  ['',"Bonjour ! Je m'appelle Anderson.",'Olá! Meu nome é Anderson.'],
+  ['','Je suis pasteur et missionnaire. Je viens du Brésil.','Sou pastor e missionário. Venho do Brasil.'],
+  ['',"Je fais partie d'une équipe missionnaire de l'Igreja Vida.",'Faço parte de uma equipe missionária da Igreja Vida.'],
+  ['','Nous restons deux semaines.','Vamos ficar duas semanas.'],
+  ['',"Nous sommes ici pour servir l'église locale.",'Estamos aqui para servir a igreja local.'],
+  ['','Dieu nous a envoyés ici, et nous sommes très heureux.','Deus nos enviou aqui, e estamos muito felizes.'],
+  ['',"Comment vous appelez-vous ? D'où venez-vous ?",'Como o senhor se chama? De onde o senhor é?'],
+  ['','Enchanté ! Que Dieu vous bénisse !','Muito prazer! Deus te abençoe!']]},
+ m2:{e:'🛂',t:"Missão 2 · À l'aéroport",ln:[
+  ['Agent','Bonjour. Votre passeport, s\'il vous plaît.','Bom dia. Seu passaporte, por favor.'],
+  ['Eu','Bonjour. Voici mon passeport.','Bom dia. Aqui está o meu passaporte.'],
+  ['Agent','Quel est le motif de votre visite ?','Qual é o motivo da sua visita?'],
+  ['Eu','Je viens pour un voyage missionnaire avec mon église.','Venho numa viagem missionária com a minha igreja.'],
+  ['Agent','Vous restez combien de temps ?','Quanto tempo vai ficar?'],
+  ['Eu','Je reste dix jours.','Fico dez dias.'],
+  ['Agent','Où logez-vous ?','Onde vai ficar hospedado?'],
+  ['Eu',"Dans un hôtel près de l'église. Voici l'adresse.",'Num hotel perto da igreja. Aqui está o endereço.'],
+  ['Agent','Merci. Bon séjour.','Obrigado. Boa estadia.'],
+  ['Eu','Merci beaucoup !','Muito obrigado!']]},
+ m3:{e:'🤗',t:'Missão 3 · Accueillir un visiteur',ln:[
+  ['Eu','Bienvenue dans notre église !','Bem-vindo à nossa igreja!'],
+  ['Visiteur','Merci !','Obrigado!'],
+  ['Eu',"C'est votre première fois ici ?",'É a sua primeira vez aqui?'],
+  ['Visiteur',"Oui, un ami m'a invité.",'Sim, um amigo me convidou.'],
+  ['Eu','Nous sommes contents que vous soyez là. Voulez-vous un café ?','Estamos felizes que o senhor esteja aqui. Aceita um café?'],
+  ['Visiteur',"Oui, merci. Le culte commence à quelle heure ?",'Sim, obrigado. A que horas começa o culto?'],
+  ['Eu','À sept heures. Voulez-vous vous asseoir avec nous ?','Às sete. Quer se sentar com a gente?'],
+  ['Visiteur','Oui, avec plaisir !','Sim, com prazer!'],
+  ['Eu','Revenez dimanche prochain ! Vous êtes toujours le bienvenu.','Volte no próximo domingo! O senhor é sempre bem-vindo.']]},
+ m4:{e:'💬',t:'Missão 4 · Mon témoignage',ln:[
+  ['','Avant Jésus, ma vie était vide.','Antes de Jesus, minha vida era vazia.'],
+  ["",  "J'avais beaucoup de problèmes et j'étais perdu.",'Eu tinha muitos problemas e estava perdido.'],
+  ['',"Un jour, un ami m'a invité à l'église.",'Um dia, um amigo me convidou para a igreja.'],
+  ['',"J'ai entendu parler de l'amour de Dieu.",'Eu ouvi falar do amor de Deus.'],
+  ['',"J'ai donné ma vie à Jésus.",'Eu entreguei a minha vida a Jesus.'],
+  ['',"J'ai senti la paix pour la première fois.",'Eu senti paz pela primeira vez.'],
+  ['','Jésus a changé ma vie et ma famille.','Jesus mudou a minha vida e a minha família.'],
+  ['',"Aujourd'hui, je sers Dieu avec joie.",'Hoje eu sirvo a Deus com alegria.']]},
+ m5:{e:'✝️',t:'Missão 5 · La bonne nouvelle',ln:[
+  ['','Dieu vous aime et il a un plan pour votre vie.','Deus ama o senhor e tem um plano para a sua vida.'],
+  ['','Mais nous avons tous péché.','Mas todos nós pecamos.'],
+  ['','Le péché nous sépare de Dieu.','O pecado nos separa de Deus.'],
+  ['','Jésus est mort sur la croix pour nos péchés.','Jesus morreu na cruz pelos nossos pecados.'],
+  ['','Il est ressuscité le troisième jour.','Ele ressuscitou ao terceiro dia.'],
+  ['','Le salut est un cadeau de la grâce. Nous le recevons par la foi.','A salvação é um presente da graça. Nós a recebemos pela fé.'],
+  ['','Si vous croyez en Jésus, vous avez la vie éternelle.','Se o senhor crê em Jesus, tem a vida eterna.'],
+  ['','Voulez-vous recevoir Jésus comme votre Seigneur ?','O senhor quer receber Jesus como seu Senhor?']]},
+ m6:{e:'🙏',t:'Missão 6 · Une prière',ln:[
+  ['','Seigneur, merci pour cette journée.','Senhor, obrigado por este dia.'],
+  ['','Merci pour mon frère et pour sa famille.','Obrigado pelo meu irmão e pela família dele.'],
+  ['','Bénis cette maison.','Abençoa este lar.'],
+  ['','Guéris son corps et donne-lui la force.','Cura o corpo dele e dá a ele força.'],
+  ['','Donne-lui un nouveau travail, Seigneur.','Dá a ele um novo emprego, Senhor.'],
+  ['','Protège cette famille et guide-la.','Protege esta família e guia-a.'],
+  ['','Remplis-les de ta paix.','Enche-os da tua paz.'],
+  ['','Au nom de Jésus, amen.','Em nome de Jesus, amém.']]},
+ m7:{e:'📖',t:'Missão 7 · Versets à retenir',ln:[
+  ['',"Car Dieu a tant aimé le monde qu'il a donné son Fils unique,",'Porque Deus amou o mundo de tal maneira que deu o seu Filho unigênito,'],
+  ['',"afin que quiconque croit en lui ne périsse point, mais qu'il ait la vie éternelle.",'para que todo aquele que nele crê não pereça, mas tenha a vida eterna.'],
+  ['','Jean trois, seize.','João três, dezesseis.'],
+  ['','Car tous ont péché et sont privés de la gloire de Dieu.','Pois todos pecaram e carecem da glória de Deus.'],
+  ['','Romains trois, vingt-trois.','Romanos três, vinte e três.'],
+  ['',"L'Éternel est mon berger : je ne manquerai de rien.",'O Senhor é o meu pastor; nada me faltará.'],
+  ['','Psaume vingt-trois, un.','Salmo vinte e três, um.'],
+  ['','Je puis tout par celui qui me fortifie.','Posso todas as coisas naquele que me fortalece.'],
+  ['','Philippiens quatre, treize.','Filipenses quatro, treze.']]},
+ m8:{e:'🎤',t:'Missão 8 · Ouvrir la prédication',ln:[
+  ['','Bonjour, église !','Bom dia, igreja!'],
+  ['',"C'est une joie d'être ici.",'É uma alegria estar aqui.'],
+  ['',"Je vous apporte les salutations de l'Igreja Vida, au Brésil.",'Trago as saudações da Igreja Vida, do Brasil.'],
+  ['',"Mon interprète va m'aider. Merci, mon frère.",'Meu intérprete vai me ajudar. Obrigado, meu irmão.'],
+  ['','Levez-vous pour la lecture de la Parole.','Fiquem de pé para a leitura da Palavra.'],
+  ['','Vous pouvez vous asseoir.','Podem se sentar.'],
+  ['',"Aujourd'hui, je veux parler de la foi.",'Hoje quero falar sobre a fé.'],
+  ['','Dieu est fidèle. Il tient ses promesses.','Deus é fiel. Ele cumpre as suas promessas.'],
+  ['','Inclinons la tête et prions.','Vamos inclinar a cabeça e orar.']]},
+ m9:{e:'🏡',t:'Missão 9 · Dans la cellule',ln:[
+  ['Eu',"Bienvenue à tous ! Comment s'est passée votre semaine ?",'Bem-vindos, todos! Como foi a semana de vocês?'],
+  ['Marie',"C'était difficile, mais Dieu m'a aidée.",'Foi difícil, mas Deus me ajudou.'],
+  ['Eu','Gloire à Dieu ! Lisons le texte ensemble.','Glória a Deus! Vamos ler o texto juntos.'],
+  ['Eu',"Qu'est-ce que ce texte nous apprend ?",'O que este texto nos ensina?'],
+  ['Jean','Il nous apprend à faire confiance à Dieu.','Ele nos ensina a confiar em Deus.'],
+  ['Eu',"Comment vivre cela aujourd'hui ?",'Como viver isso hoje?'],
+  ['Marie','Nous pouvons pardonner et aider les autres.','Podemos perdoar e ajudar os outros.'],
+  ['Eu','Amen ! Terminons par la prière. La semaine prochaine, on se retrouve chez moi.','Amém! Vamos encerrar com oração. Semana que vem, nos encontramos na minha casa.'],
+  ['Eu','Amenez un ami ! À la semaine prochaine !','Tragam um amigo! Até a semana que vem!']]},
+ m10:{e:'🤲',t:'Missão 10 · Visiter une famille',ln:[
+  ['Eu',"Bonjour ! Nous sommes de l'église d'à côté.",'Olá! Somos da igreja aqui ao lado.'],
+  ['Femme',"Bonjour ! Entrez, s'il vous plaît.",'Olá! Entrem, por favor.'],
+  ['Eu',"Comment vous sentez-vous aujourd'hui ?",'Como a senhora se sente hoje?'],
+  ['Femme','Je me sens mieux, merci.','Estou me sentindo melhor, obrigada.'],
+  ['Eu','Nous avons apporté de la nourriture pour votre famille.','Trouxemos comida para a sua família.'],
+  ['Femme','Merci beaucoup ! Que Dieu vous bénisse.','Muito obrigada! Deus os abençoe.'],
+  ['Eu',"Vous avez besoin d'autre chose ?",'Precisa de mais alguma coisa?'],
+  ['Femme',"Mes enfants ont besoin de vêtements pour l'école.",'Meus filhos precisam de roupas para a escola.'],
+  ['Eu','Nous allons vous aider. Je peux prier pour vous ?','Vamos ajudar a senhora. Posso orar pela senhora?'],
+  ['Femme',"Oui, s'il vous plaît.",'Sim, por favor.']]}
+};
+
+/* ---------- ALEMÃO MISSIONÁRIO (versículos: Lutherbibel 1912, domínio público) ---------- */
+MI.de=[
+{id:'m1',n:1,mod:'m',e:'🙋',t:'Eu sou missionário',s:'Apresentar-se: quem sou, de onde venho, por que estou aqui',
+gram:[
+ ['Quem eu sou','"Ich bin" é "eu sou / eu estou". Profissão vai sem artigo: Ich bin Pastor.',[
+  ['Ich bin Missionar.','Eu sou missionário.','ix bin mi-sio-NÁR'],
+  ['Ich bin Pastor.','Eu sou pastor.','ix bin PAS-tor'],
+  ['Ich bin Teil eines Missionsteams.','Eu faço parte de uma equipe missionária.','ix bin TÁIL ái-nes mi-SIÔNS-tims'],
+  ['Wir kommen von einer Kirche in Brasilien.','Nós viemos de uma igreja no Brasil.','vir KÓ-men fon ái-ner KIR-xe in bra-ZÍ-li-en']]],
+ ['Por que estou aqui','"Ich bin hier, um ... zu ..." (estou aqui para...). O verbo vai no fim.',[
+  ['Ich bin hier, um zu dienen.','Estou aqui para servir.','ix bin RÍR, um tsu DÍ-nen'],
+  ['Wir sind hier, um der Gemeinde zu helfen.','Estamos aqui para ajudar a igreja.','vir zint RÍR, um der ge-MÁIN-de tsu RÉL-fen'],
+  ['Gott hat uns hierher gesandt.','Deus nos enviou para cá.','GÓT rat uns rír-RÊR ge-ZANT'],
+  ['Wir bleiben zwei Wochen.','Vamos ficar duas semanas.','vir BLÁI-ben tsvái VÓ-xen']]],
+ ['Perguntar ao outro','Com quem você não conhece, use "Sie" (o senhor), sempre com S maiúsculo.',[
+  ['Wie heißen Sie?','Como o senhor se chama?','vi RÁI-sen zi?'],
+  ['Woher kommen Sie?','De onde o senhor vem?','vo-RÊR KÓ-men zi?'],
+  ['Gehen Sie in die Kirche?','O senhor vai à igreja?','GUÊ-en zi in di KIR-xe?'],
+  ['Freut mich!','Muito prazer!','FRÓIT mix!']]]
+],
+voc:[
+ ['der Missionar','o missionário','der mi-sio-NÁR','✈️'],['die Missionsreise','a viagem missionária','di mi-SIÔNS-rái-ze','🧳'],['das Team','a equipe','das TIM','👥'],['die Kirche','a igreja','di KIR-xe','⛪'],
+ ['der Pastor','o pastor','der PAS-tor','🙏'],['der Leiter','o líder','der LÁI-ter','🧭'],['der Helfer','o voluntário','der RÉL-fer','🤝'],['dienen','servir','DÍ-nen','🫶'],
+ ['die Berufung','o chamado','di be-RÚ-fung','📣'],['das Volk','o povo, a nação','das FÓLK','🌍'],['die Gemeinde','a igreja local','di ge-MÁIN-de','📍'],['die Woche','a semana','di VÓ-xe','📅'],
+ ['der Bruder','o irmão','der BRU-der','🧑'],['die Schwester','a irmã','di XVÉS-ter','👩'],['Gott','Deus','GÓT','✨'],['Jesus','Jesus','IÊ-zus','✝️']],
+ph:[
+ ['Hallo! Ich heiße Anderson.','Olá! Meu nome é Anderson.','RA-lo! ix RÁI-se AN-der-son'],
+ ['Ich bin Missionar aus Brasilien.','Sou missionário do Brasil.','ix bin mi-sio-NÁR aus bra-ZÍ-li-en'],
+ ['Wie heißen Sie?','Como o senhor se chama?','vi RÁI-sen zi?'],
+ ['Ich heiße Grace.','Eu me chamo Grace.','ix RÁI-se GRÊIS'],
+ ['Woher kommen Sie?','De onde o senhor vem?','vo-RÊR KÓ-men zi?'],
+ ['Ich komme aus Rio do Sul, im Süden Brasiliens.','Venho de Rio do Sul, no sul do Brasil.','ix KÓ-me aus RÍ-u du SÚL, im ZÜ-den bra-ZÍ-li-ens'],
+ ['Warum sind Sie hier?','Por que o senhor está aqui?','va-RUM zint zi RÍR?'],
+ ['Wir sind hier, um der Gemeinde zu dienen.','Estamos aqui para servir a igreja.','vir zint RÍR, um der ge-MÁIN-de tsu DÍ-nen'],
+ ['Wie lange bleiben Sie?','Quanto tempo o senhor vai ficar?','vi LAN-ge BLÁI-ben zi?'],
+ ['Wir bleiben zwei Wochen.','Vamos ficar duas semanas.','vir BLÁI-ben tsvái VÓ-xen'],
+ ['Gott segne Sie, mein Bruder!','Deus te abençoe, meu irmão!','GÓT ZÉG-ne zi, máin BRU-der!'],
+ ['Freut mich!','Muito prazer!','FRÓIT mix!']],
+qa:[[2,3],[4,5],[6,7],[8,9]]},
+
+{id:'m2',n:2,mod:'m',e:'🛂',t:'Aeroporto e imigração',s:'Explicar a viagem, responder ao agente, achar o portão e o hotel',
+gram:[
+ ['Responder ao agente','Respostas curtas e claras: o motivo, quanto tempo e onde vai ficar.',[
+  ['Ich bin auf einer Missionsreise.','Estou numa viagem missionária.','ix bin auf ái-ner mi-SIÔNS-rái-ze'],
+  ['Ich besuche eine Kirche.','Estou visitando uma igreja.','ix be-ZU-xe ái-ne KIR-xe'],
+  ['Ich wohne in einem Hotel im Zentrum.','Fico num hotel no centro.','ix VÔ-ne in ái-nem ro-TÉL im TSÉN-trum'],
+  ['Ich bleibe zehn Tage.','Fico dez dias.','ix BLÁI-be tsên TÁ-gue']]],
+ ['Pedir ajuda','"Wo ist...?" (onde fica) e "Können Sie mir helfen?" (pode me ajudar?).',[
+  ['Wo ist Gate zwölf?','Onde fica o portão doze?','vô ist GUÊIT tsvölf?'],
+  ['Wo bekomme ich ein Taxi?','Onde pego um táxi?','vô be-KÓ-me ix áin TAK-si?'],
+  ['Können Sie mir bitte helfen?','O senhor pode me ajudar, por favor?','KÖ-nen zi mir BI-te RÉL-fen?'],
+  ['Mein Koffer ist weg.','Minha mala sumiu.','máin KÓ-fer ist VÉK']]],
+ ['Documentos','"Hier ist..." (aqui está) para entregar algo.',[
+  ['Hier ist mein Pass.','Aqui está o meu passaporte.','rír ist máin PÁS'],
+  ['Hier ist die Einladung.','Aqui está a carta-convite.','rír ist di ÁIN-la-dung'],
+  ['Hier sind meine Dokumente.','Aqui estão os meus documentos.','rír zint MÁI-ne do-ku-MÉN-te'],
+  ['Das ist die Adresse der Kirche.','Este é o endereço da igreja.','das ist di a-DRÉ-se der KIR-xe']]]
+],
+voc:[
+ ['der Pass','o passaporte','der PÁS','🛂'],['der Flug','o voo','der FLUK','✈️'],['das Gate','o portão','das GUÊIT','🚪'],['das Gepäck','a bagagem','das ge-PÉK','🧳'],
+ ['der Zoll','a alfândega','der TSÓL','🧾'],['das Visum','o visto','das VÍ-zum','📄'],['das Ticket','a passagem','das TI-ket','🎫'],['die Bordkarte','o cartão de embarque','di BÓRT-kar-te','🎟️'],
+ ['das Hotel','o hotel','das ro-TÉL','🏨'],['die Adresse','o endereço','di a-DRÉ-se','📍'],['das Taxi','o táxi','das TAK-si','🚕'],['die Verspätung','o atraso','di fer-XPÉ-tung','⏰'],
+ ['der Zweck','o motivo','der TSVÉK','🎯'],['die Einladung','o convite','di ÁIN-la-dung','✉️'],['die Ankunft','a chegada','di AN-kunft','🛬'],['der Abflug','a partida','der AP-fluk','🛫']],
+ph:[
+ ['Was ist der Zweck Ihrer Reise?','Qual é o motivo da sua viagem?','vas ist der TSVÉK Í-rer RÁI-ze?'],
+ ['Ich bin mit meiner Kirche auf einer Missionsreise.','Estou numa viagem missionária com a minha igreja.','ix bin mit MÁI-ner KIR-xe auf ái-ner mi-SIÔNS-rái-ze'],
+ ['Wie lange bleiben Sie?','Quanto tempo vai ficar?','vi LAN-ge BLÁI-ben zi?'],
+ ['Ich bleibe zehn Tage.','Fico dez dias.','ix BLÁI-be tsên TÁ-gue'],
+ ['Wo wohnen Sie?','Onde vai ficar?','vô VÔ-nen zi?'],
+ ['In einem Hotel nahe der Kirche.','Num hotel perto da igreja.','in ái-nem ro-TÉL NÁ-e der KIR-xe'],
+ ['Hier ist mein Pass.','Aqui está o meu passaporte.','rír ist máin PÁS'],
+ ['Wo ist Gate zwölf?','Onde fica o portão doze?','vô ist GUÊIT tsvölf?'],
+ ['Ist der Flug pünktlich?','O voo está no horário?','ist der FLUK PÜNKT-lix?'],
+ ['Nein, er hat eine Stunde Verspätung.','Não, tem uma hora de atraso.','NÁIN, er rat ái-ne XTUN-de fer-XPÉ-tung'],
+ ['Können Sie mir bitte helfen?','O senhor pode me ajudar, por favor?','KÖ-nen zi mir BI-te RÉL-fen?'],
+ ['Bitte bringen Sie mich zu dieser Adresse.','Por favor, me leve a este endereço.','BI-te BRIN-guen zi mix tsu DÍ-zer a-DRÉ-se']],
+qa:[[0,1],[2,3],[4,5],[8,9]]},
+
+{id:'m3',n:3,mod:'m',e:'🤗',t:'Acolher na igreja',s:'Receber visitantes, convidar e explicar o culto',
+gram:[
+ ['Dar boas-vindas','"Willkommen" é bem-vindo. "Schön, dass Sie da sind" = que bom que o senhor veio.',[
+  ['Willkommen in unserer Kirche!','Bem-vindo à nossa igreja!','vil-KÓ-men in UN-ze-rer KIR-xe!'],
+  ['Schön, dass Sie da sind.','Que bom que o senhor está aqui.','XÖN, das zi DÁ zint'],
+  ['Sind Sie zum ersten Mal hier?','É a sua primeira vez aqui?','zint zi tsum ÉRS-ten MÁL rír?'],
+  ['Kommen Sie herein.','Entre, por favor.','KÓ-men zi re-RÁIN']]],
+ ['Convidar','"Möchten Sie...?" (o senhor gostaria de...?) é o convite educado.',[
+  ['Möchten Sie bei uns sitzen?','Quer se sentar com a gente?','MÖX-ten zi bái uns ZI-tsen?'],
+  ['Möchten Sie einen Kaffee?','Aceita um café?','MÖX-ten zi ái-nen KA-fe?'],
+  ['Kommen Sie nächsten Sonntag wieder!','Volte no próximo domingo!','KÓ-men zi NÉKS-ten ZÓN-tak VÍ-der!'],
+  ['Sie sind immer willkommen.','O senhor é sempre bem-vindo.','zi zint I-mer vil-KÓ-men']]],
+ ['Horários e lugares','Hora com "um": um sieben Uhr (às sete). Dia com "am": am Sonntag.',[
+  ['Der Gottesdienst beginnt um sieben Uhr.','O culto começa às sete.','der GÓ-tes-dinst be-GUINT um ZÍ-ben UR'],
+  ['Wir treffen uns sonntags und mittwochs.','Nos reunimos aos domingos e quartas.','vir TRÉ-fen uns ZÓN-taks unt MIT-vóxs'],
+  ['Die Toiletten sind dort drüben.','O banheiro fica ali.','di toi-LÉ-ten zint DÓRT DRÜ-ben'],
+  ['Die Kinder gehen in einen eigenen Raum.','As crianças vão para uma sala própria.','di KIN-der GUÊ-en in ái-nen ÁI-gue-nen RÁUM']]]
+],
+voc:[
+ ['willkommen','bem-vindo','vil-KÓ-men','🤗'],['der Gottesdienst','o culto','der GÓ-tes-dinst','⛪'],['der Lobpreis','o louvor','der LÔP-práis','🎶'],['die Predigt','a pregação','di PRÊ-dixt','📖'],
+ ['das Opfer','a oferta','das ÓP-fer','💝'],['der Platz','o lugar','der PLÁTS','🪑'],['der Besucher','o visitante','der be-ZU-xer','🙋'],['der Empfang','a recepção','der emp-FÁNG','🤵'],
+ ['die Kinder','as crianças','di KIN-der','🧸'],['der Kaffee','o café','der KA-fe','☕'],['der Sonntag','o domingo','der ZÓN-tak','📅'],['die Toilette','o banheiro','di toi-LÉ-te','🚻'],
+ ['froh','feliz','FRÔ','😊'],['zum ersten Mal','pela primeira vez','tsum ÉRS-ten MÁL','1️⃣'],['einladen','convidar','ÁIN-la-den','✉️'],['die Familie','a família','di fa-MÍ-li-e','👨‍👩‍👧']],
+ph:[
+ ['Willkommen in unserer Kirche!','Bem-vindo à nossa igreja!','vil-KÓ-men in UN-ze-rer KIR-xe!'],
+ ['Sind Sie zum ersten Mal hier?','É a sua primeira vez aqui?','zint zi tsum ÉRS-ten MÁL rír?'],
+ ['Ja, ein Freund hat mich eingeladen.','Sim, um amigo me convidou.','IÁ, áin FRÓINT rat mix ÁIN-ge-la-den'],
+ ['Schön, dass Sie da sind.','Que bom que o senhor está aqui.','XÖN, das zi DÁ zint'],
+ ['Möchten Sie bei uns sitzen?','Quer se sentar com a gente?','MÖX-ten zi bái uns ZI-tsen?'],
+ ['Ja, danke!','Sim, obrigado!','IÁ, DAN-ke!'],
+ ['Wann beginnt der Gottesdienst?','Quando começa o culto?','VAN be-GUINT der GÓ-tes-dinst?'],
+ ['Der Gottesdienst beginnt um sieben Uhr.','O culto começa às sete.','der GÓ-tes-dinst be-GUINT um ZÍ-ben UR'],
+ ['Wo kann ich meine Kinder lassen?','Onde posso deixar meus filhos?','vô kan ix MÁI-ne KIN-der LA-sen?'],
+ ['Die Kinder gehen in einen eigenen Raum.','As crianças vão para uma sala própria.','di KIN-der GUÊ-en in ái-nen ÁI-gue-nen RÁUM'],
+ ['Möchten Sie einen Kaffee?','Aceita um café?','MÖX-ten zi ái-nen KA-fe?'],
+ ['Kommen Sie nächsten Sonntag wieder!','Volte no próximo domingo!','KÓ-men zi NÉKS-ten ZÓN-tak VÍ-der!']],
+qa:[[1,2],[4,5],[6,7],[8,9]]},
+
+{id:'m4',n:4,mod:'m',e:'💬',t:'Meu testemunho',s:'Contar a sua história no passado: war, hatte e o Perfekt',
+gram:[
+ ['Como era','Para ser e ter no passado, o alemão usa "war" (era/estava) e "hatte" (tinha).',[
+  ['Ich war verloren.','Eu estava perdido.','ix VAR fer-LÔ-ren'],
+  ['Mein Leben war leer.','Minha vida era vazia.','máin LÊ-ben var LÊR'],
+  ['Meine Eltern waren keine Christen.','Meus pais não eram cristãos.','MÁI-ne ÉL-tern VA-ren KÁI-ne KRÍS-ten'],
+  ['Ich war zwanzig Jahre alt.','Eu tinha vinte anos.','ix var TSVAN-tsix IÁ-re ALT']]],
+ ['O que aconteceu (Perfekt)','"haben" + particípio no fim da frase: Jesus hat mein Leben verändert (Jesus mudou a minha vida).',[
+  ['Jesus hat mein Leben verändert.','Jesus mudou a minha vida.','IÊ-zus rat máin LÊ-ben fer-ÉN-dert'],
+  ['Ein Freund hat mich in die Kirche eingeladen.','Um amigo me convidou para a igreja.','áin FRÓINT rat mix in di KIR-xe ÁIN-ge-la-den'],
+  ['Ich habe Jesus 2005 angenommen.','Eu aceitei Jesus em 2005.','ix RA-be IÊ-zus tsvái-TÁU-zent-FÜNF AN-ge-nó-men'],
+  ['Gott hat meine Familie geheilt.','Deus curou a minha família.','GÓT rat MÁI-ne fa-MÍ-li-e ge-RÁILT']]],
+ ['Frases do testemunho','Particípios para decorar: gegeben (dado), gespürt (sentido), gefunden (encontrado).',[
+  ['Ich habe Jesus mein Leben gegeben.','Eu entreguei a minha vida a Jesus.','ix RA-be IÊ-zus máin LÊ-ben ge-GUÊ-ben'],
+  ['Ich habe zum ersten Mal Frieden gespürt.','Eu senti paz pela primeira vez.','ix RA-be tsum ÉRS-ten MÁL FRÍ-den ge-XPÜRT'],
+  ['Ich habe Hoffnung in Gott gefunden.','Eu encontrei esperança em Deus.','ix RA-be RÓF-nung in GÓT ge-FUN-den'],
+  ['Ich hatte viele Probleme.','Eu tinha muitos problemas.','ix RA-te FÍ-le pro-BLÊ-me']]]
+],
+voc:[
+ ['das Zeugnis','o testemunho','das TSÓIG-nis','💬'],['das Leben','a vida','das LÊ-ben','🌱'],['verloren','perdido','fer-LÔ-ren','🧭'],['leer','vazio','LÊR','🫙'],
+ ['der Frieden','a paz','der FRÍ-den','🕊️'],['die Hoffnung','a esperança','di RÓF-nung','🌅'],['die Freude','a alegria','di FRÓI-de','😊'],['verändern','mudar','fer-ÉN-dern','🔄'],
+ ['heilen','curar','RÁI-len','💚'],['retten','salvar','RÉ-ten','🛟'],['vergeben','perdoar','fer-GUÊ-ben','🤲'],['vorher','antes','FÔR-rer','⏪'],
+ ['danach','depois','da-NÁX','⏩'],['heute','hoje','RÓI-te','📅'],['wiedergeboren','nascido de novo','VÍ-der-ge-bô-ren','✨'],['getauft','batizado','ge-TÁUFT','💧']],
+ph:[
+ ['Darf ich Ihnen mein Zeugnis erzählen?','Posso contar o meu testemunho ao senhor?','DARF ix Í-nen máin TSÓIG-nis er-TSÉ-len?'],
+ ['Ja, gern!','Sim, com prazer!','IÁ, GUÉRN!'],
+ ['Vor Jesus war ich verloren.','Antes de Jesus, eu estava perdido.','fôr IÊ-zus VAR ix fer-LÔ-ren'],
+ ['Ein Freund hat mich in die Kirche eingeladen.','Um amigo me convidou para a igreja.','áin FRÓINT rat mix in di KIR-xe ÁIN-ge-la-den'],
+ ['Ich habe Jesus mein Leben gegeben.','Eu entreguei a minha vida a Jesus.','ix RA-be IÊ-zus máin LÊ-ben ge-GUÊ-ben'],
+ ['Ich habe zum ersten Mal Frieden gespürt.','Eu senti paz pela primeira vez.','ix RA-be tsum ÉRS-ten MÁL FRÍ-den ge-XPÜRT'],
+ ['Jesus hat mein Leben verändert.','Jesus mudou a minha vida.','IÊ-zus rat máin LÊ-ben fer-ÉN-dert'],
+ ['Wann sind Sie Christ geworden?','Quando o senhor se tornou cristão?','VAN zint zi KRÍST ge-VÓR-den?'],
+ ['Ich bin 2005 Christ geworden.','Eu me tornei cristão em 2005.','ix bin tsvái-TÁU-zent-FÜNF KRÍST ge-VÓR-den'],
+ ['Wie hat Gott Ihr Leben verändert?','Como Deus mudou a sua vida?','vi rat GÓT ír LÊ-ben fer-ÉN-dert?'],
+ ['Er hat mir Frieden und Hoffnung gegeben.','Ele me deu paz e esperança.','er rat mir FRÍ-den unt RÓF-nung ge-GUÊ-ben'],
+ ['Heute diene ich Gott mit Freude.','Hoje eu sirvo a Deus com alegria.','RÓI-te DÍ-ne ix GÓT mit FRÓI-de']],
+qa:[[0,1],[7,8],[9,10]]},
+
+{id:'m5',n:5,mod:'m',e:'✝️',t:'Compartilhar o evangelho',s:'As boas-novas em frases simples: amor, pecado, cruz, fé',
+gram:[
+ ['Deus ama você','No presente: Gott liebt Sie (Deus ama o senhor). Com amigos: Gott liebt dich.',[
+  ['Gott liebt Sie.','Deus ama o senhor.','GÓT LÍPT zi'],
+  ['Gott hat einen Plan für Ihr Leben.','Deus tem um plano para a sua vida.','GÓT rat ái-nen PLÁN für ír LÊ-ben'],
+  ['Jesus kennt Ihren Namen.','Jesus conhece o seu nome.','IÊ-zus KÉNT Í-ren NÁ-men'],
+  ['Er möchte Ihr Freund sein.','Ele quer ser seu amigo.','er MÖX-te ír FRÓINT záin']]],
+ ['O problema e a solução','"Aber" (mas) vira a história: o pecado nos separa, mas Jesus morreu por nós.',[
+  ['Wir alle haben gesündigt.','Todos nós pecamos.','vir A-le RA-ben ge-ZÜN-dixt'],
+  ['Die Sünde trennt uns von Gott.','O pecado nos separa de Deus.','di ZÜN-de TRÉNT uns fon GÓT'],
+  ['Aber Jesus ist für unsere Sünden gestorben.','Mas Jesus morreu pelos nossos pecados.','A-ber IÊ-zus ist für UN-ze-re ZÜN-den ge-XTÓR-ben'],
+  ['Er ist am dritten Tag auferstanden.','Ele ressuscitou ao terceiro dia.','er ist am DRI-ten TÁK AUF-er-xtan-den']]],
+ ['O convite','Pergunte com calma e espere a resposta. Nunca force.',[
+  ['Glauben Sie das?','O senhor crê nisso?','GLÁU-ben zi DAS?'],
+  ['Möchten Sie Jesus annehmen?','O senhor quer receber Jesus?','MÖX-ten zi IÊ-zus AN-nê-men?'],
+  ['Sie können mit mir beten.','O senhor pode orar comigo.','zi KÖ-nen mit mir BÊ-ten'],
+  ['Sprechen Sie mir nach.','Repita depois de mim.','XPRÉ-xen zi mir NÁX']]]
+],
+voc:[
+ ['das Evangelium','o evangelho','das ê-van-GUÊ-li-um','📜'],['die gute Nachricht','a boa-nova','di GU-te NÁX-rixt','📣'],['die Liebe','o amor','di LÍ-be','❤️'],['die Sünde','o pecado','di ZÜN-de','⛓️'],
+ ['das Kreuz','a cruz','das KRÓITS','✝️'],['sterben','morrer','XTÉR-ben','🕯️'],['auferstehen','ressuscitar','AUF-er-xtê-en','🌄'],['die Gnade','a graça','di GNÁ-de','🎁'],
+ ['der Glaube','a fé','der GLÁU-be','🙌'],['glauben','crer','GLÁU-ben','💡'],['annehmen','receber, aceitar','AN-nê-men','🤲'],['das ewige Leben','a vida eterna','das Ê-vi-gue LÊ-ben','♾️'],
+ ['der Himmel','o céu','der RI-mel','☁️'],['der Retter','o Salvador','der RÉ-ter','🛟'],['der Herr','o Senhor','der RÉR','👑'],['umkehren','arrepender-se','UM-kê-ren','↩️']],
+ph:[
+ ['Darf ich Ihnen eine gute Nachricht erzählen?','Posso te contar uma boa notícia?','DARF ix Í-nen ái-ne GU-te NÁX-rixt er-TSÉ-len?'],
+ ['Ja, gern.','Sim, com prazer.','IÁ, GUÉRN'],
+ ['Gott liebt Sie und hat einen Plan für Ihr Leben.','Deus ama o senhor e tem um plano para a sua vida.','GÓT LÍPT zi unt rat ái-nen PLÁN für ír LÊ-ben'],
+ ['Wir alle haben gesündigt.','Todos nós pecamos.','vir A-le RA-ben ge-ZÜN-dixt'],
+ ['Die Sünde trennt uns von Gott.','O pecado nos separa de Deus.','di ZÜN-de TRÉNT uns fon GÓT'],
+ ['Aber Jesus ist am Kreuz für unsere Sünden gestorben.','Mas Jesus morreu na cruz pelos nossos pecados.','A-ber IÊ-zus ist am KRÓITS für UN-ze-re ZÜN-den ge-XTÓR-ben'],
+ ['Er ist am dritten Tag auferstanden.','Ele ressuscitou ao terceiro dia.','er ist am DRI-ten TÁK AUF-er-xtan-den'],
+ ['Die Rettung ist ein Geschenk der Gnade.','A salvação é um presente da graça.','di RÉ-tung ist áin ge-XÉNK der GNÁ-de'],
+ ['Glauben Sie das?','O senhor crê nisso?','GLÁU-ben zi DAS?'],
+ ['Ja, ich glaube.','Sim, eu creio.','IÁ, ix GLÁU-be'],
+ ['Möchten Sie Jesus als Ihren Herrn annehmen?','O senhor quer receber Jesus como seu Senhor?','MÖX-ten zi IÊ-zus als Í-ren RÉRN AN-nê-men?'],
+ ['Ja, das möchte ich.','Sim, eu quero.','IÁ, das MÖX-te ix']],
+qa:[[0,1],[8,9],[10,11]]},
+
+{id:'m6',n:6,mod:'m',e:'🙏',t:'Orar com alguém',s:'Oferecer oração, ouvir o pedido e orar em alemão simples',
+gram:[
+ ['Oferecer oração','"Darf ich...?" pede permissão: "Posso...?". O verbo principal vai para o fim.',[
+  ['Darf ich für Sie beten?','Posso orar pelo senhor?','DARF ix für zi BÊ-ten?'],
+  ['Wofür darf ich beten?','Pelo que posso orar?','vo-FÜR darf ix BÊ-ten?'],
+  ['Darf ich meine Hand auf Ihre Schulter legen?','Posso colocar a mão no seu ombro?','DARF ix MÁI-ne RANT auf Í-re XUL-ter LÊ-guen?'],
+  ['Lasst uns zusammen beten.','Vamos orar juntos.','LAST uns tsu-ZA-men BÊ-ten']]],
+ ['Falar com Deus','Na oração, trate Deus por "du": Herr, segne... (Senhor, abençoa...).',[
+  ['Herr, danke für diesen Tag.','Senhor, obrigado por este dia.','RÉR, DAN-ke für DÍ-zen TÁK'],
+  ['Segne diese Familie.','Abençoa esta família.','ZÉG-ne DÍ-ze fa-MÍ-li-e'],
+  ['Heile ihren Körper, Herr.','Cura o corpo dela, Senhor.','RÁI-le Í-ren KÖR-per, RÉR'],
+  ['Gib ihm Frieden und Kraft.','Dá a ele paz e força.','GUIP im FRÍ-den unt KRAFT']]],
+ ['Terminar a oração','Termine com "im Namen Jesu" (em nome de Jesus). Amém em alemão é "Amen" (Á-men).',[
+  ['Im Namen Jesu.','Em nome de Jesus.','im NÁ-men IÊ-zu'],
+  ['Amen.','Amém.','Á-men'],
+  ['Gott ist mit Ihnen.','Deus está com o senhor.','GÓT ist mit Í-nen'],
+  ['Ich bete weiter für Sie.','Vou continuar orando pelo senhor.','ix BÊ-te VÁI-ter für zi']]]
+],
+voc:[
+ ['beten','orar','BÊ-ten','🙏'],['das Gebet','a oração','das ge-BÊT','📿'],['segnen','abençoar','ZÉG-nen','🙌'],['heilen','curar','RÁI-len','💚'],
+ ['die Kraft','a força','di KRAFT','💪'],['der Frieden','a paz','der FRÍ-den','🕊️'],['krank','doente','KRANK','🤒'],['der Schmerz','a dor','der XMÉRTS','🩹'],
+ ['die Arbeit','o trabalho, o emprego','di AR-báit','💼'],['besorgt','preocupado','be-ZÓRKT','😟'],['beschützen','proteger','be-XÜ-tsen','🛡️'],['führen','guiar','FÜ-ren','🧭'],
+ ['danken','agradecer','DAN-ken','🙏'],['das Anliegen','o pedido','das AN-li-guen','📌'],['zusammen','juntos','tsu-ZA-men','🤝'],['der Name','o nome','der NÁ-me','🏷️']],
+ph:[
+ ['Darf ich für Sie beten?','Posso orar pelo senhor?','DARF ix für zi BÊ-ten?'],
+ ['Ja, bitte.','Sim, por favor.','IÁ, BI-te'],
+ ['Wofür darf ich beten?','Pelo que posso orar?','vo-FÜR darf ix BÊ-ten?'],
+ ['Beten Sie für meine Mutter. Sie ist krank.','Ore pela minha mãe. Ela está doente.','BÊ-ten zi für MÁI-ne MU-ter. zi ist KRANK'],
+ ['Lasst uns zusammen beten.','Vamos orar juntos.','LAST uns tsu-ZA-men BÊ-ten'],
+ ['Herr, danke für diesen Tag.','Senhor, obrigado por este dia.','RÉR, DAN-ke für DÍ-zen TÁK'],
+ ['Heile ihren Körper und gib ihr Frieden.','Cura o corpo dela e dá a ela paz.','RÁI-le Í-ren KÖR-per unt GUIP ír FRÍ-den'],
+ ['Beschütze diese Familie.','Protege esta família.','be-XÜ-tse DÍ-ze fa-MÍ-li-e'],
+ ['Im Namen Jesu, Amen.','Em nome de Jesus, amém.','im NÁ-men IÊ-zu, Á-men'],
+ ['Vielen Dank.','Muito obrigado.','FÍ-len DANK'],
+ ['Machen Sie sich Sorgen um etwas?','O senhor está preocupado com alguma coisa?','MA-xen zi zix ZÓR-guen um ÉT-vas?'],
+ ['Ja, ich brauche Arbeit.','Sim, eu preciso de um emprego.','IÁ, ix BRÁU-xe AR-báit']],
+qa:[[0,1],[2,3],[10,11]]},
+
+{id:'m7',n:7,mod:'m',e:'📖',t:'A Bíblia em alemão',s:'Livros, capítulos e versículos; versos-chave (Lutherbibel 1912)',
+gram:[
+ ['Achar o texto','"Schlagt eure Bibel auf bei..." (abram a Bíblia em...). Johannes 3,16 se lê "Johannes drei, sechzehn".',[
+  ['Schlagt eure Bibel bei Johannes Kapitel drei auf.','Abram a Bíblia em João, capítulo três.','XLAKT ÓI-re BÍ-bel bái io-RA-nes ka-PÍ-tel DRÁI AUF'],
+  ['Seht euch Vers sechzehn an.','Olhem o versículo dezesseis.','ZÊT óix FÉRS ZÉX-tsên AN'],
+  ['Lesen wir Römer zehn, neun.','Vamos ler Romanos dez, nove.','LÊ-zen vir RÖ-mer TSÊN, NÓIN'],
+  ['Wer möchte lesen?','Quem quer ler?','VÊR MÖX-te LÊ-zen?']]],
+ ['Nomes dos livros','João = Johannes, Tiago = Jakobus, Atos = Apostelgeschichte, Salmos = Psalmen.',[
+  ['Genesis, Psalmen, Sprüche','Gênesis, Salmos, Provérbios','GUÊ-ne-zis, PSAL-men, XPRÜ-xe'],
+  ['Matthäus, Markus, Lukas, Johannes','Mateus, Marcos, Lucas, João','ma-TÉ-us, MAR-kus, LU-kas, io-RA-nes'],
+  ['Apostelgeschichte, Römer, Jakobus','Atos, Romanos, Tiago','a-PÓS-tel-ge-xix-te, RÖ-mer, ia-KÔ-bus'],
+  ['das Alte Testament und das Neue Testament','o Antigo e o Novo Testamento','das AL-te tes-ta-MÉNT unt das NÓI-e tes-ta-MÉNT']]],
+ ['Versículos-chave (Lutherbibel 1912)','A tradução de Lutero marcou a língua alemã. A ortografia é antiga: "daß" hoje se escreve "dass".',[
+  ['Also hat Gott die Welt geliebt, daß er seinen eingeborenen Sohn gab.','Porque Deus amou o mundo de tal maneira que deu o seu Filho unigênito.','AL-zo rat GÓT di VÉLT ge-LÍPT, das er ZÁI-nen ÁIN-ge-bô-re-nen ZÔN GÁP'],
+  ['Sie sind allzumal Sünder und mangeln des Ruhmes, den sie bei Gott haben sollten.','Todos pecaram e carecem da glória de Deus.','zi zint al-tsu-MÁL ZÜN-der unt MAN-geln des RU-mes, dên zi bái GÓT RA-ben ZÓL-ten'],
+  ['Der HERR ist mein Hirte; mir wird nichts mangeln.','O Senhor é o meu pastor; nada me faltará.','der RÉR ist máin RÍR-te; mir virt NIXTS MAN-geln'],
+  ['Ich vermag alles durch den, der mich mächtig macht, Christus.','Posso todas as coisas naquele que me fortalece, Cristo.','ix fer-MÁK A-les durx dên, der mix MÉX-tix MAXT, KRÍS-tus']]]
+],
+voc:[
+ ['die Bibel','a Bíblia','di BÍ-bel','📖'],['der Vers','o versículo','der FÉRS','🔢'],['das Kapitel','o capítulo','das ka-PÍ-tel','📑'],['das Buch','o livro','das BUX','📘'],
+ ['die Psalmen','os Salmos','di PSAL-men','🎵'],['die Sprüche','os Provérbios','di XPRÜ-xe','💡'],['das Johannesevangelium','o Evangelho de João','das io-RA-nes-ê-van-guê-li-um','✝️'],['die Apostelgeschichte','os Atos','di a-PÓS-tel-ge-xix-te','🔥'],
+ ['der Römerbrief','Romanos','der RÖ-mer-brif','📜'],['Jakobus','Tiago','ia-KÔ-bus','🧑'],['das Alte Testament','o Antigo Testamento','das AL-te tes-ta-MÉNT','📜'],['das Neue Testament','o Novo Testamento','das NÓI-e tes-ta-MÉNT','📗'],
+ ['das Wort Gottes','a Palavra de Deus','das VÓRT GÓ-tes','🗣️'],['lesen','ler','LÊ-zen','👓'],['auswendig lernen','decorar','AUS-vén-dix LÉR-nen','🧠'],['die Bedeutung','o significado','di be-DÓI-tung','❓']],
+ph:[
+ ['Schlagt eure Bibel bei Johannes Kapitel drei auf.','Abram a Bíblia em João, capítulo três.','XLAKT ÓI-re BÍ-bel bái io-RA-nes ka-PÍ-tel DRÁI AUF'],
+ ['Welcher Vers?','Qual versículo?','VÉL-xer FÉRS?'],
+ ['Vers sechzehn.','Versículo dezesseis.','FÉRS ZÉX-tsên'],
+ ['Also hat Gott die Welt geliebt, daß er seinen eingeborenen Sohn gab.','Porque Deus amou o mundo de tal maneira que deu o seu Filho unigênito.','AL-zo rat GÓT di VÉLT ge-LÍPT, das er ZÁI-nen ÁIN-ge-bô-re-nen ZÔN GÁP'],
+ ['Wer möchte lesen?','Quem quer ler?','VÊR MÖX-te LÊ-zen?'],
+ ['Ich kann lesen.','Eu posso ler.','ix kan LÊ-zen'],
+ ['Der HERR ist mein Hirte; mir wird nichts mangeln.','O Senhor é o meu pastor; nada me faltará.','der RÉR ist máin RÍR-te; mir virt NIXTS MAN-geln'],
+ ['Ich vermag alles durch den, der mich mächtig macht, Christus.','Posso todas as coisas naquele que me fortalece, Cristo.','ix fer-MÁK A-les durx dên, der mix MÉX-tix MAXT, KRÍS-tus'],
+ ['Was bedeutet dieser Vers für Sie?','O que este versículo significa para o senhor?','vas be-DÓI-tet DÍ-zer FÉRS für zi?'],
+ ['Er bedeutet, dass Gott mich liebt.','Significa que Deus me ama.','er be-DÓI-tet, das GÓT mix LÍPT'],
+ ['Wo steht der Jakobusbrief?','Onde fica a carta de Tiago?','vô XTÊT der ia-KÔ-bus-brif?'],
+ ['Im Neuen Testament, nach dem Hebräerbrief.','No Novo Testamento, depois de Hebreus.','im NÓI-en tes-ta-MÉNT, nax dêm re-BRÉ-er-brif']],
+qa:[[0,1],[4,5],[8,9],[10,11]]},
+
+{id:'m8',n:8,mod:'m',e:'🎤',t:'Pregar com intérprete',s:'Conduzir o culto e pregar em frases curtas, com pausas para o intérprete',
+gram:[
+ ['Comandos do culto','Para a igreja toda use "Sie" ou "ihr": Bitte stehen Sie auf (fiquem de pé). "Lasst uns" = vamos.',[
+  ['Bitte stehen Sie auf.','Por favor, fiquem de pé.','BI-te XTÊ-en zi AUF'],
+  ['Sie dürfen sich setzen.','Podem se sentar.','zi DÜR-fen zix ZÉ-tsen'],
+  ['Lasst uns den Herrn anbeten.','Vamos adorar ao Senhor.','LAST uns dên RÉRN AN-bê-ten'],
+  ['Hebt eure Hände.','Levantem as mãos.','RÊPT ÓI-re RÉN-de']]],
+ ['Falar com o intérprete','Frases curtas, uma ideia por vez. Pare, espere a tradução e siga.',[
+  ['Mein Dolmetscher hilft mir.','Meu intérprete vai me ajudar.','máin DÓL-me-tcher RILFT mir'],
+  ['Ich spreche langsam.','Vou falar devagar.','ix XPRÉ-xe LANG-zam'],
+  ['Bitte übersetzen Sie das.','Por favor, traduza isso.','BI-te ü-ber-ZÉ-tsen zi das'],
+  ['Danke, mein Bruder.','Obrigado, meu irmão.','DAN-ke, máin BRU-der']]],
+ ['Abrir e fechar a mensagem','Frases prontas para começar e terminar a pregação.',[
+  ['Es ist eine Freude, hier zu sein.','É uma alegria estar aqui.','és ist ái-ne FRÓI-de, RÍR tsu záin'],
+  ['Ich bringe Grüße aus Brasilien.','Trago saudações do Brasil.','ix BRIN-gue GRÜ-se aus bra-ZÍ-li-en'],
+  ['Heute möchte ich über den Glauben sprechen.','Hoje quero falar sobre a fé.','RÓI-te MÖX-te ix Ü-ber dên GLÁU-ben XPRÉ-xen'],
+  ['Lasst uns die Köpfe neigen und beten.','Vamos abaixar a cabeça e orar.','LAST uns di KÖP-fe NÁI-guen unt BÊ-ten']]]
+],
+voc:[
+ ['predigen','pregar','PRÊ-di-guen','🎤'],['die Botschaft','a mensagem','di BÔT-xaft','📩'],['der Dolmetscher','o intérprete','der DÓL-me-tcher','🗣️'],['übersetzen','traduzir','ü-ber-ZÉ-tsen','🔁'],
+ ['aufstehen','ficar de pé','AUF-xtê-en','🧍'],['sich setzen','sentar-se','zix ZÉ-tsen','🪑'],['anbeten','adorar','AN-bê-ten','🎶'],['loben','louvar','LÔ-ben','🙌'],
+ ['der Altar','o altar','der al-TÁR','🕯️'],['der Aufruf','o apelo','der AUF-ruf','📣'],['die Grüße','as saudações','di GRÜ-se','👋'],['langsam','devagar','LANG-zam','🐢'],
+ ['der Kopf','a cabeça','der KÓPF','🙇'],['die Hände','as mãos','di RÉN-de','🙌'],['Amen','amém','Á-men','✅'],['Halleluja','aleluia','ra-le-LU-ia','🎉']],
+ph:[
+ ['Guten Morgen, liebe Gemeinde!','Bom dia, querida igreja!','GU-ten MÓR-guen, LÍ-be ge-MÁIN-de!'],
+ ['Es ist eine Freude, hier zu sein.','É uma alegria estar aqui.','és ist ái-ne FRÓI-de, RÍR tsu záin'],
+ ['Ich bringe Grüße von der Igreja Vida aus Brasilien.','Trago saudações da Igreja Vida, do Brasil.','ix BRIN-gue GRÜ-se fon der i-GRÊ-ja VÍ-da aus bra-ZÍ-li-en'],
+ ['Mein Dolmetscher hilft mir.','Meu intérprete vai me ajudar.','máin DÓL-me-tcher RILFT mir'],
+ ['Bitte stehen Sie auf zur Lesung des Wortes.','Fiquem de pé para a leitura da Palavra.','BI-te XTÊ-en zi AUF tsur LÊ-zung des VÓR-tes'],
+ ['Sie dürfen sich setzen.','Podem se sentar.','zi DÜR-fen zix ZÉ-tsen'],
+ ['Heute möchte ich über den Glauben sprechen.','Hoje quero falar sobre a fé.','RÓI-te MÖX-te ix Ü-ber dên GLÁU-ben XPRÉ-xen'],
+ ['Gott ist treu.','Deus é fiel.','GÓT ist TRÓI'],
+ ['Kann ich ein Amen hören?','Posso ouvir um amém?','KAN ix áin Á-men RÖ-ren?'],
+ ['Amen!','Amém!','Á-men!'],
+ ['Lasst uns die Köpfe neigen und beten.','Vamos abaixar a cabeça e orar.','LAST uns di KÖP-fe NÁI-guen unt BÊ-ten'],
+ ['Gott segne euch alle!','Deus abençoe todos vocês!','GÓT ZÉG-ne óix A-le!']],
+qa:[[0,1],[8,9]]},
+
+{id:'m9',n:9,mod:'m',e:'🏡',t:'Célula e discipulado',s:'Conduzir um pequeno grupo: ler, perguntar, ouvir e combinar o próximo encontro',
+gram:[
+ ['Conduzir o grupo','"Lasst uns..." (vamos...) organiza o grupo, com o verbo no fim.',[
+  ['Lasst uns mit einem Lied beginnen.','Vamos começar com uma música.','LAST uns mit ái-nem LÍT be-GUI-nen'],
+  ['Lasst uns den Text zusammen lesen.','Vamos ler o texto juntos.','LAST uns dên TÉKST tsu-ZA-men LÊ-zen'],
+  ['Wer möchte etwas teilen?','Quem quer compartilhar algo?','VÊR MÖX-te ÉT-vas TÁI-len?'],
+  ['Lasst uns mit einem Gebet schließen.','Vamos encerrar com uma oração.','LAST uns mit ái-nem ge-BÊT XLÍ-sen']]],
+ ['Perguntas para conversar','Perguntas abertas com "Was" (o que) e "Wie" (como).',[
+  ['Was lehrt uns dieser Text?','O que este texto nos ensina?','vas LÊRT uns DÍ-zer TÉKST?'],
+  ['Wie können wir das heute leben?','Como podemos viver isso hoje?','vi KÖ-nen vir das RÓI-te LÊ-ben?'],
+  ['Wie war Ihre Woche?','Como foi a sua semana?','vi VAR Í-re VÓ-xe?'],
+  ['Was lehrt Gott Sie gerade?','O que Deus está te ensinando agora?','vas LÊRT GÓT zi ge-RÁ-de?']]],
+ ['Combinar o próximo encontro','"Bis nächste Woche" = até a semana que vem.',[
+  ['Wir treffen uns jeden Donnerstag.','Nos encontramos toda quinta-feira.','vir TRÉ-fen uns IÊ-den DÓ-ners-tak'],
+  ['Nächste Woche treffen wir uns bei mir.','Semana que vem nos encontramos na minha casa.','NÉKS-te VÓ-xe TRÉ-fen vir uns bái MIR'],
+  ['Bringt einen Freund mit!','Tragam um amigo!','BRINKT ái-nen FRÓINT MIT!'],
+  ['Bis nächste Woche!','Até a semana que vem!','bis NÉKS-te VÓ-xe!']]]
+],
+voc:[
+ ['der Hauskreis','a célula','der RÁUS-kráis','🏡'],['der Jünger','o discípulo','der IÜN-guer','👣'],['der Leiter','o líder','der LÁI-ter','🧭'],['der Gastgeber','o anfitrião','der GAST-guê-ber','🏠'],
+ ['teilen','compartilhar','TÁI-len','🗣️'],['lehren','ensinar','LÊ-ren','🧑‍🏫'],['lernen','aprender','LÉR-nen','📚'],['die Frage','a pergunta','di FRÁ-gue','❓'],
+ ['die Antwort','a resposta','di ANT-vort','💬'],['das Lied','a música, o cântico','das LÍT','🎵'],['der Snack','o lanche','der SNÉK','🍪'],['der Donnerstag','a quinta-feira','der DÓ-ners-tak','📅'],
+ ['wachsen','crescer','VA-ksen','🌱'],['nachfolgen','seguir','NÁX-fól-guen','➡️'],['ermutigen','encorajar','er-MU-ti-guen','💪'],['der Freund','o amigo','der FRÓINT','🤝']],
+ph:[
+ ['Herzlich willkommen, alle zusammen!','Bem-vindos, todos!','RÉRTS-lix vil-KÓ-men, A-le tsu-ZA-men!'],
+ ['Lasst uns mit einem Lied beginnen.','Vamos começar com uma música.','LAST uns mit ái-nem LÍT be-GUI-nen'],
+ ['Wie war Ihre Woche?','Como foi a sua semana?','vi VAR Í-re VÓ-xe?'],
+ ['Sie war schwer, aber Gott hat mir geholfen.','Foi difícil, mas Deus me ajudou.','zi var XVÊR, A-ber GÓT rat mir ge-RÓL-fen'],
+ ['Lasst uns den Text zusammen lesen.','Vamos ler o texto juntos.','LAST uns dên TÉKST tsu-ZA-men LÊ-zen'],
+ ['Was lehrt uns dieser Text?','O que este texto nos ensina?','vas LÊRT uns DÍ-zer TÉKST?'],
+ ['Er lehrt uns, Gott zu vertrauen.','Ele nos ensina a confiar em Deus.','er LÊRT uns, GÓT tsu fer-TRÁU-en'],
+ ['Wie können wir das heute leben?','Como podemos viver isso hoje?','vi KÖ-nen vir das RÓI-te LÊ-ben?'],
+ ['Wir können vergeben und anderen helfen.','Podemos perdoar e ajudar os outros.','vir KÖ-nen fer-GUÊ-ben unt AN-de-ren RÉL-fen'],
+ ['Lasst uns mit einem Gebet schließen.','Vamos encerrar com uma oração.','LAST uns mit ái-nem ge-BÊT XLÍ-sen'],
+ ['Wo treffen wir uns nächste Woche?','Onde nos encontramos semana que vem?','vô TRÉ-fen vir uns NÉKS-te VÓ-xe?'],
+ ['Bei mir. Bringt einen Freund mit!','Na minha casa. Tragam um amigo!','bái MIR. BRINKT ái-nen FRÓINT MIT!']],
+qa:[[2,3],[5,6],[7,8],[10,11]]},
+
+{id:'m10',n:10,mod:'m',e:'🤲',t:'Ação social e cuidado',s:'Servir com amor: crianças, doações, visitas e emergências',
+gram:[
+ ['Oferecer ajuda','"Brauchen Sie...?" (o senhor precisa de...?) e "Wir haben ... mitgebracht" (trouxemos...).',[
+  ['Brauchen Sie Hilfe?','O senhor precisa de ajuda?','BRÁU-xen zi RÍL-fe?'],
+  ['Wir haben Essen für Ihre Familie mitgebracht.','Trouxemos comida para a sua família.','vir RA-ben É-sen für Í-re fa-MÍ-li-e MIT-ge-braxt'],
+  ['Das ist ein Geschenk unserer Kirche.','É um presente da nossa igreja.','das ist áin ge-XÉNK UN-ze-rer KIR-xe'],
+  ['Wie können wir Ihnen helfen?','Como podemos ajudar o senhor?','vi KÖ-nen vir Í-nen RÉL-fen?']]],
+ ['Com as crianças','Com crianças use "du" e frases animadas.',[
+  ['Hallo, Kinder! Wie heißt du?','Oi, crianças! Como você se chama?','RA-lo, KIN-der! vi RÁIST du?'],
+  ['Lasst uns zusammen singen!','Vamos cantar juntos!','LAST uns tsu-ZA-men ZIN-guen!'],
+  ['Jesus liebt dich!','Jesus te ama!','IÊ-zus LÍPT dix!'],
+  ['Wascht euch bitte die Hände.','Lavem as mãos, por favor.','VAXT óix BI-te di RÉN-de']]],
+ ['Visitar e emergência','"Wie geht es Ihnen?" = como o senhor está? Em emergência, frases curtas.',[
+  ['Wie geht es Ihnen heute?','Como o senhor está hoje?','vi GUÊT es Í-nen RÓI-te?'],
+  ['Es geht mir besser, danke.','Estou melhor, obrigado.','és GUÊT mir BÉ-ser, DAN-ke'],
+  ['Rufen Sie einen Krankenwagen!','Chame uma ambulância!','RU-fen zi ái-nen KRAN-ken-vá-guen!'],
+  ['Wo ist das nächste Krankenhaus?','Onde fica o hospital mais perto?','vô ist das NÉKS-te KRAN-ken-raus?']]]
+],
+voc:[
+ ['die Hilfe','a ajuda','di RÍL-fe','🤝'],['das Essen','a comida','das É-sen','🍲'],['die Kleidung','as roupas','di KLÁI-dung','👕'],['das Geschenk','o presente','das ge-XÉNK','🎁'],
+ ['das Wasser','a água','das VA-ser','💧'],['das Medikament','o remédio','das me-di-ka-MÉNT','💊'],['der Arzt','o médico','der ARTST','🩺'],['das Krankenhaus','o hospital','das KRAN-ken-raus','🏥'],
+ ['der Krankenwagen','a ambulância','der KRAN-ken-vá-guen','🚑'],['die Kinder','as crianças','di KIN-der','🧒'],['das Spiel','a brincadeira','das XPÍL','⚽'],['besuchen','visitar','be-ZU-xen','🚪'],
+ ['sich fühlen','sentir-se','zix FÜ-len','💭'],['besser','melhor','BÉ-ser','📈'],['das Viertel','o bairro','das FÍR-tel','🏘️'],['spenden','doar','XPÉN-den','💝']],
+ph:[
+ ['Hallo! Wir sind von der Kirche nebenan.','Olá! Somos da igreja aqui ao lado.','RA-lo! vir zint fon der KIR-xe nê-be-NAN'],
+ ['Brauchen Sie Hilfe?','O senhor precisa de ajuda?','BRÁU-xen zi RÍL-fe?'],
+ ['Ja, wir brauchen Essen und Kleidung.','Sim, precisamos de comida e roupas.','IÁ, vir BRÁU-xen É-sen unt KLÁI-dung'],
+ ['Wir haben Essen für Ihre Familie mitgebracht.','Trouxemos comida para a sua família.','vir RA-ben É-sen für Í-re fa-MÍ-li-e MIT-ge-braxt'],
+ ['Danke! Gott segne Sie.','Obrigado! Deus te abençoe.','DAN-ke! GÓT ZÉG-ne zi'],
+ ['Hallo, Kinder! Wie heißt du?','Oi, crianças! Como você se chama?','RA-lo, KIN-der! vi RÁIST du?'],
+ ['Ich heiße Daniel.','Eu me chamo Daniel.','ix RÁI-se DÁ-ni-el'],
+ ['Jesus liebt dich!','Jesus te ama!','IÊ-zus LÍPT dix!'],
+ ['Wie geht es Ihnen heute?','Como o senhor está hoje?','vi GUÊT es Í-nen RÓI-te?'],
+ ['Es geht mir besser, danke.','Estou melhor, obrigado.','és GUÊT mir BÉ-ser, DAN-ke'],
+ ['Wo ist das nächste Krankenhaus?','Onde fica o hospital mais perto?','vô ist das NÉKS-te KRAN-ken-raus?'],
+ ['Zwei Straßen von hier.','A duas ruas daqui.','TSVÁI XTRÁ-sen fon RÍR']],
+qa:[[1,2],[5,6],[8,9],[10,11]]}
+];
+
+MI_TX.de={
+ m1:{e:'🙋',t:'Missão 1 · Ich bin Missionar',ln:[
+  ['','Hallo! Ich heiße Anderson.','Olá! Meu nome é Anderson.'],
+  ['','Ich bin Pastor und Missionar aus Brasilien.','Sou pastor e missionário do Brasil.'],
+  ['','Ich bin Teil eines Missionsteams der Igreja Vida.','Faço parte de uma equipe missionária da Igreja Vida.'],
+  ['','Wir bleiben zwei Wochen.','Vamos ficar duas semanas.'],
+  ['','Wir sind hier, um der Gemeinde zu dienen.','Estamos aqui para servir a igreja.'],
+  ['','Gott hat uns hierher gesandt, und wir sind sehr froh.','Deus nos enviou para cá, e estamos muito felizes.'],
+  ['','Wie heißen Sie? Woher kommen Sie?','Como o senhor se chama? De onde o senhor vem?'],
+  ['','Freut mich! Gott segne Sie!','Muito prazer! Deus te abençoe!']]},
+ m2:{e:'🛂',t:'Missão 2 · Am Flughafen',ln:[
+  ['Beamter','Guten Tag. Ihren Pass, bitte.','Bom dia. Seu passaporte, por favor.'],
+  ['Eu','Guten Tag. Hier ist mein Pass.','Bom dia. Aqui está o meu passaporte.'],
+  ['Beamter','Was ist der Zweck Ihrer Reise?','Qual é o motivo da sua viagem?'],
+  ['Eu','Ich bin mit meiner Kirche auf einer Missionsreise.','Estou numa viagem missionária com a minha igreja.'],
+  ['Beamter','Wie lange bleiben Sie?','Quanto tempo vai ficar?'],
+  ['Eu','Ich bleibe zehn Tage.','Fico dez dias.'],
+  ['Beamter','Wo wohnen Sie?','Onde vai ficar?'],
+  ['Eu','In einem Hotel nahe der Kirche. Hier ist die Adresse.','Num hotel perto da igreja. Aqui está o endereço.'],
+  ['Beamter','Danke. Einen schönen Aufenthalt.','Obrigado. Boa estadia.'],
+  ['Eu','Vielen Dank!','Muito obrigado!']]},
+ m3:{e:'🤗',t:'Missão 3 · Einen Besucher empfangen',ln:[
+  ['Eu','Willkommen in unserer Kirche!','Bem-vindo à nossa igreja!'],
+  ['Besucher','Danke!','Obrigado!'],
+  ['Eu','Sind Sie zum ersten Mal hier?','É a sua primeira vez aqui?'],
+  ['Besucher','Ja, ein Freund hat mich eingeladen.','Sim, um amigo me convidou.'],
+  ['Eu','Schön, dass Sie da sind. Möchten Sie einen Kaffee?','Que bom que o senhor veio. Aceita um café?'],
+  ['Besucher','Ja, gern. Wann beginnt der Gottesdienst?','Sim, com prazer. Quando começa o culto?'],
+  ['Eu','Um sieben Uhr. Möchten Sie bei uns sitzen?','Às sete. Quer se sentar com a gente?'],
+  ['Besucher','Ja, sehr gern!','Sim, com muito prazer!'],
+  ['Eu','Kommen Sie nächsten Sonntag wieder! Sie sind immer willkommen.','Volte no próximo domingo! O senhor é sempre bem-vindo.']]},
+ m4:{e:'💬',t:'Missão 4 · Mein Zeugnis',ln:[
+  ['','Vor Jesus war mein Leben leer.','Antes de Jesus, minha vida era vazia.'],
+  ['','Ich hatte viele Probleme und war verloren.','Eu tinha muitos problemas e estava perdido.'],
+  ['','Eines Tages hat mich ein Freund in die Kirche eingeladen.','Um dia, um amigo me convidou para a igreja.'],
+  ['','Ich habe von der Liebe Gottes gehört.','Eu ouvi sobre o amor de Deus.'],
+  ['','Ich habe Jesus mein Leben gegeben.','Eu entreguei a minha vida a Jesus.'],
+  ['','Ich habe zum ersten Mal Frieden gespürt.','Eu senti paz pela primeira vez.'],
+  ['','Jesus hat mein Leben und meine Familie verändert.','Jesus mudou a minha vida e a minha família.'],
+  ['','Heute diene ich Gott mit Freude.','Hoje eu sirvo a Deus com alegria.']]},
+ m5:{e:'✝️',t:'Missão 5 · Die gute Nachricht',ln:[
+  ['','Gott liebt Sie und hat einen Plan für Ihr Leben.','Deus ama o senhor e tem um plano para a sua vida.'],
+  ['','Aber wir alle haben gesündigt.','Mas todos nós pecamos.'],
+  ['','Die Sünde trennt uns von Gott.','O pecado nos separa de Deus.'],
+  ['','Jesus ist am Kreuz für unsere Sünden gestorben.','Jesus morreu na cruz pelos nossos pecados.'],
+  ['','Er ist am dritten Tag auferstanden.','Ele ressuscitou ao terceiro dia.'],
+  ['','Die Rettung ist ein Geschenk der Gnade. Wir empfangen sie durch den Glauben.','A salvação é um presente da graça. Nós a recebemos pela fé.'],
+  ['','Wer an Jesus glaubt, hat das ewige Leben.','Quem crê em Jesus tem a vida eterna.'],
+  ['','Möchten Sie Jesus als Ihren Herrn annehmen?','O senhor quer receber Jesus como seu Senhor?']]},
+ m6:{e:'🙏',t:'Missão 6 · Ein Gebet',ln:[
+  ['','Herr, danke für diesen Tag.','Senhor, obrigado por este dia.'],
+  ['','Danke für meinen Bruder und seine Familie.','Obrigado pelo meu irmão e pela família dele.'],
+  ['','Segne dieses Haus.','Abençoa esta casa.'],
+  ['','Heile seinen Körper und gib ihm Kraft.','Cura o corpo dele e dá a ele força.'],
+  ['','Gib ihm eine neue Arbeit, Herr.','Dá a ele um novo emprego, Senhor.'],
+  ['','Beschütze diese Familie und führe sie.','Protege esta família e guia-a.'],
+  ['','Erfülle sie mit deinem Frieden.','Enche-os da tua paz.'],
+  ['','Im Namen Jesu, Amen.','Em nome de Jesus, amém.']]},
+ m7:{e:'📖',t:'Missão 7 · Verse zum Auswendiglernen',ln:[
+  ['','Also hat Gott die Welt geliebt, daß er seinen eingeborenen Sohn gab,','Porque Deus amou o mundo de tal maneira que deu o seu Filho unigênito,'],
+  ['','auf daß alle, die an ihn glauben, nicht verloren werden, sondern das ewige Leben haben.','para que todo aquele que nele crê não pereça, mas tenha a vida eterna.'],
+  ['','Johannes drei, sechzehn.','João três, dezesseis.'],
+  ['','Sie sind allzumal Sünder und mangeln des Ruhmes, den sie bei Gott haben sollten.','Todos pecaram e carecem da glória de Deus.'],
+  ['','Römer drei, dreiundzwanzig.','Romanos três, vinte e três.'],
+  ['','Der HERR ist mein Hirte; mir wird nichts mangeln.','O Senhor é o meu pastor; nada me faltará.'],
+  ['','Psalm dreiundzwanzig, eins.','Salmo vinte e três, um.'],
+  ['','Ich vermag alles durch den, der mich mächtig macht, Christus.','Posso todas as coisas naquele que me fortalece, Cristo.'],
+  ['','Philipper vier, dreizehn.','Filipenses quatro, treze.']]},
+ m8:{e:'🎤',t:'Missão 8 · Die Predigt eröffnen',ln:[
+  ['','Guten Morgen, liebe Gemeinde!','Bom dia, querida igreja!'],
+  ['','Es ist eine Freude, hier zu sein.','É uma alegria estar aqui.'],
+  ['','Ich bringe Grüße von der Igreja Vida aus Brasilien.','Trago saudações da Igreja Vida, do Brasil.'],
+  ['','Mein Dolmetscher hilft mir. Danke, mein Bruder.','Meu intérprete vai me ajudar. Obrigado, meu irmão.'],
+  ['','Bitte stehen Sie auf zur Lesung des Wortes.','Fiquem de pé para a leitura da Palavra.'],
+  ['','Sie dürfen sich setzen.','Podem se sentar.'],
+  ['','Heute möchte ich über den Glauben sprechen.','Hoje quero falar sobre a fé.'],
+  ['','Gott ist treu. Er hält seine Versprechen.','Deus é fiel. Ele cumpre as suas promessas.'],
+  ['','Lasst uns die Köpfe neigen und beten.','Vamos abaixar a cabeça e orar.']]},
+ m9:{e:'🏡',t:'Missão 9 · Im Hauskreis',ln:[
+  ['Eu','Herzlich willkommen! Wie war eure Woche?','Bem-vindos! Como foi a semana de vocês?'],
+  ['Maria','Sie war schwer, aber Gott hat mir geholfen.','Foi difícil, mas Deus me ajudou.'],
+  ['Eu','Gott sei Dank! Lasst uns den Text zusammen lesen.','Graças a Deus! Vamos ler o texto juntos.'],
+  ['Eu','Was lehrt uns dieser Text?','O que este texto nos ensina?'],
+  ['Johann','Er lehrt uns, Gott zu vertrauen.','Ele nos ensina a confiar em Deus.'],
+  ['Eu','Wie können wir das heute leben?','Como podemos viver isso hoje?'],
+  ['Maria','Wir können vergeben und anderen helfen.','Podemos perdoar e ajudar os outros.'],
+  ['Eu','Amen! Lasst uns mit einem Gebet schließen. Nächste Woche treffen wir uns bei mir.','Amém! Vamos encerrar com oração. Semana que vem nos encontramos na minha casa.'],
+  ['Eu','Bringt einen Freund mit! Bis nächste Woche!','Tragam um amigo! Até a semana que vem!']]},
+ m10:{e:'🤲',t:'Missão 10 · Eine Familie besuchen',ln:[
+  ['Eu','Hallo! Wir sind von der Kirche nebenan.','Olá! Somos da igreja aqui ao lado.'],
+  ['Frau','Hallo! Kommen Sie herein.','Olá! Entrem.'],
+  ['Eu','Wie geht es Ihnen heute?','Como a senhora está hoje?'],
+  ['Frau','Es geht mir besser, danke.','Estou melhor, obrigada.'],
+  ['Eu','Wir haben Essen für Ihre Familie mitgebracht.','Trouxemos comida para a sua família.'],
+  ['Frau','Vielen Dank! Gott segne Sie.','Muito obrigada! Deus os abençoe.'],
+  ['Eu','Brauchen Sie noch etwas?','Precisa de mais alguma coisa?'],
+  ['Frau','Meine Kinder brauchen Kleidung für die Schule.','Meus filhos precisam de roupas para a escola.'],
+  ['Eu','Wir helfen Ihnen. Darf ich für Sie beten?','Vamos ajudar a senhora. Posso orar pela senhora?'],
+  ['Frau','Ja, bitte.','Sim, por favor.']]}
+};
+
+/* ---------- MÓDULOS: Básico (b) e Missionário (m) ---------- */
 (function(){for(var L in MI_TX){TX[L]=TX[L]||{};for(var k in MI_TX[L])TX[L][k]=MI_TX[L][k];}})();
 var JB=JOURNEY.slice(),JM=['m1','m2','m3','m4','m5','m6','m7','m8','m9','m10'];
 function jHasMi(){return !!(MI[state.lang]&&MI[state.lang].length);}
-function jMod(){return (LS.get('mod','b')==='m'&&jHasMi())?'m':'b';}
+function jMod(){return jHasMi()&&(state.tab==='missao'||(state.tab!=='hoje'&&J.home==='missao'))?'m':'b';}
+function miName(){return ({en:'Inglês',fr:'Francês',de:'Alemão'}[state.lang]||'Idioma')+' Missionário';}
+function viewMissao(){if(!jHasMi())return '<div class="stack"><h2>✝️ Missão</h2><p class="lead">O módulo missionário deste idioma chega em breve.</p></div>';J.home='missao';return viewHojeJ();}
 function jSync(){var want=jMod()==='m'?JM:JB;if(JOURNEY!==want){JOURNEY=want;if(J.view&&JOURNEY.indexOf(J.view)<0)J.view=null;}}
-function jModName(){return jMod()==='m'?'Inglês Missionário':'Nível Básico';}
-function jModChips(){
-  if(!jHasMi())return '';
-  var m=jMod();
-  return '<div class="chips" role="group" aria-label="Módulo" style="margin:4px 0 6px"><button type="button" class="chip" data-act="jmod" data-v="b" aria-pressed="'+(m==='b')+'">🟢 Básico</button><button type="button" class="chip" data-act="jmod" data-v="m" aria-pressed="'+(m==='m')+'">✝️ Missionário</button></div>';
-}
+function jModName(){return jMod()==='m'?miName():'Nível Básico';}
+function jModChips(){return '';}
 function miHomeHtml(){
   if(!jHasMi())return '';
-  return '<div class="card stack"><div><p class="eyebrow">Módulo especial</p><h3>✝️ Inglês Missionário · 10 aulas</h3></div><p class="lead">Para viagens missionárias e para servir na igreja: apresentar-se, passar pela imigração, acolher visitantes, contar o testemunho, compartilhar o evangelho, orar com alguém, ler a Bíblia, pregar com intérprete, conduzir uma célula e servir na ação social.</p><div class="row"><button type="button" class="btn" data-act="jmod" data-v="m">'+(jMod()==='m'?'✔ Este é o seu módulo no Hoje':'Estudar este módulo no Hoje')+'</button></div></div>'+
+  return '<div class="card stack"><div><p class="eyebrow">Módulo especial</p><h3>✝️ '+miName()+' · 10 aulas</h3></div><p class="lead">Separado do curso normal, na aba Missão. Para viagens missionárias e para servir na igreja: apresentar-se, passar pela imigração, acolher visitantes, contar o testemunho, compartilhar o evangelho, orar com alguém, ler a Bíblia, pregar com intérprete, conduzir uma célula e servir na ação social.</p><div class="row"><button type="button" class="btn" data-act="tab" data-v="missao">✝️ Abrir a aba Missão</button></div></div>'+
     '<div class="stack">'+MI[state.lang].map(function(u){var d=cuDay(u.id),done=d>=CU_PLAN.length;
       return '<button type="button" class="card lvl" data-act="ddth" data-v="'+u.id+'"><span class="dot'+(done?' ok':'')+'">'+(done?'✓':u.e)+'</span><span class="lt"><b>Missão '+u.n+' · '+esc(u.t)+'</b><span class="pt">'+esc(u.s)+'</span><span class="pt">'+(done?'Concluída':'Dia '+(d+1)+' de 7')+'</span></span></button>';}).join('')+'</div>';
 }
 function miAct(a,el){
   var v=el.dataset?el.dataset.v:'';
-  if(a==='jmod'){stopAll();LS.set('mod',v==='m'?'m':'b');J.view=null;jSync();if(v==='m'&&!jHasMi())toast('O Inglês Missionário está disponível no inglês.');state.tab='hoje';render();window.scrollTo(0,0);toast(v==='m'?'✝️ Módulo Inglês Missionário no Hoje.':'🟢 Módulo Nível Básico no Hoje.');return true;}
+  if(a==='jmod'){act('tab',{dataset:{v:v==='m'?'missao':'hoje'}});window.scrollTo(0,0);return true;}
   if(a==='ddtrad'){stopAll();dd.th='';dd.page='trad';render();return true;}
   return false;
 }
@@ -6852,7 +7819,7 @@ function viewHojeJ(){
   }
   var th=ddTheme(k);dd.th=k;dd.page='';
   var d=Math.min(cuDay(k),7);
-  var h='<div class="stack"><p class="eyebrow">'+(th.mod?'Missão ':'Aula ')+th.n+' · '+esc(th.t)+'</p><h2>Hoje</h2><p class="lead">'+(d>=7?'Aula concluída! Siga para a próxima.':'Dia '+(d+1)+' de 7. Faça as tarefas abaixo na ordem: cada uma abre no lugar certo.')+'</p>'+jStrip(k)+'</div>';
+  var h='<div class="stack"><p class="eyebrow">'+(th.mod?'Missão ':'Aula ')+th.n+' · '+esc(th.t)+'</p><h2>'+(th.mod?'✝️ '+esc(miName()):'Hoje')+'</h2><p class="lead">'+(d>=7?(th.mod?'Missão concluída! Siga para a próxima.':'Aula concluída! Siga para a próxima.'):'Dia '+(d+1)+' de 7. Faça as tarefas abaixo na ordem: cada uma abre no lugar certo.')+'</p>'+jStrip(k)+'</div>';
   h=h.replace('<!--jend--></div>','</div>'+pNudge()+drCardHtml());
   h+=cuPlanHtml(th);
   h+=tip('Como estudar','Faça só o Hoje: ele mostra a aula e o dia em que você está, na ordem certa. Quando terminar as tarefas do dia, volte amanhã para o dia seguinte. Ao terminar os 7 dias, a próxima aula aparece aqui sozinha.');
@@ -7110,16 +8077,16 @@ function viewPratica(){
     (ZR?'<div class="fb bad"><b>Tem certeza? Isso não pode ser desfeito.</b><div class="row"><button type="button" class="btn" data-act="zerook">Sim, apagar tudo</button><button type="button" class="btn ghost" data-act="zerono">Cancelar</button></div></div>':'<div class="row"><button type="button" class="btn ghost" data-act="zeroask">Zerar meu progresso</button></div>')+'</div>';
 }
 /* ---------- render e eventos ---------- */
-var VIEWS={pratica:viewPratica,hoje:viewHojeJ,trilha:viewTrilha,aula:viewAula,treinar:viewTreinar,falar:viewFalar,diaadia:viewDia,numeros:viewNumeros};
+var VIEWS={missao:viewMissao,pratica:viewPratica,hoje:viewHojeJ,trilha:viewTrilha,aula:viewAula,treinar:viewTreinar,falar:viewFalar,diaadia:viewDia,numeros:viewNumeros};
 var TOOLS=['aula','treinar','falar','numeros'];
 function renderTabs(){
   var curT=TOOLS.indexOf(state.tab)>-1?'pratica':state.tab;
-  $('#tabs').innerHTML=TABS.filter(function(t){return ['hoje','trilha','diaadia','pratica'].indexOf(t[0])>-1;}).map(function(t){return '<button type="button" data-act="tab" data-v="'+t[0]+'" style="--t:var(--'+t[0]+'-text)"'+(curT===t[0]?' aria-current="page"':'')+'><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+t[2]+'</svg><span>'+t[1]+'</span></button>';}).join('');
+  $('#tabs').innerHTML=TABS.filter(function(t){return ['hoje','trilha','diaadia','missao','pratica'].indexOf(t[0])>-1;}).map(function(t){return '<button type="button" data-act="tab" data-v="'+t[0]+'" style="--t:var(--'+t[0]+'-text)"'+(curT===t[0]?' aria-current="page"':'')+'><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+t[2]+'</svg><span>'+t[1]+'</span></button>';}).join('');
   $('#sp0').setAttribute('aria-pressed',String(!state.slow));$('#sp1').setAttribute('aria-pressed',String(state.slow));
 }
 function render(keepScroll){
   var ab=$('#aulabar');if(!ab){ab=document.createElement('div');ab.id='aulabar';ab.className='wrap';ab.style.cssText='padding-top:10px;padding-bottom:0';$('#view').parentNode.parentNode.insertBefore(ab,$('#view').parentNode);}
-  ab.innerHTML=(TOOLS.indexOf(state.tab)>-1?'<div class="row" style="margin-bottom:8px"><button type="button" class="btn ghost" data-act="tab" data-v="hoje">← Voltar ao Hoje</button><button type="button" class="btn ghost" data-act="tab" data-v="pratica">Praticar</button></div>':'')+((AULAS[state.lang].length>1&&TOOLS.indexOf(state.tab)>-1&&!(state.tab==='treinar'&&quiz))?aulaBar():'');
+  ab.innerHTML=(TOOLS.indexOf(state.tab)>-1?'<div class="row" style="margin-bottom:8px">'+(J.home==='missao'?'<button type="button" class="btn ghost" data-act="tab" data-v="missao">← Voltar à Missão</button>':'<button type="button" class="btn ghost" data-act="tab" data-v="hoje">← Voltar ao Hoje</button>')+'<button type="button" class="btn ghost" data-act="tab" data-v="pratica">Praticar</button></div>':'')+((AULAS[state.lang].length>1&&TOOLS.indexOf(state.tab)>-1&&!(state.tab==='treinar'&&quiz))?aulaBar():'');
   $('#view').innerHTML=PX(VIEWS[state.tab]());
   $('#app').setAttribute('data-tab',state.tab);
   var first=$('#view').firstElementChild;
@@ -7175,7 +8142,7 @@ function act(a,el){
     case 'talksend':(function(){var tv=(tr.tval||'').trim();if(!tv){toast('Escreva ou dite a sua resposta primeiro.');return;}tr.tval='';talkTurn(tv);})();break;
     case 'mic':if(Date.now()-micPtr<900)break;startRec(v,false);break;
     case 'apostila':baixarApostila();break;
-    case 'tab':if(v==='diaadia'&&!dd.fromHoje){dd.page='';dd.th='';dd.deck=null;}if(v==='trilha')trFocus=true;stopAll();quiz=quiz&&quiz.finished?null:quiz;state.tab=v;LS.set('tab',v);render();break;
+    case 'tab':if(v==='hoje'||v==='missao')J.home=v;else if(!dd.fromHoje&&TOOLS.indexOf(v)<0)J.home='hoje';if(v==='diaadia'&&!dd.fromHoje){dd.page='';dd.th='';dd.deck=null;}if(v==='trilha')trFocus=true;stopAll();quiz=quiz&&quiz.finished?null:quiz;state.tab=v;LS.set('tab',v);render();break;
     case 'sub':stopAll();state.sub[el.dataset.k]=v;LS.set('sub',state.sub);render();break;
     case 'speed':state.slow=v==='1';LS.set('slow',state.slow);renderTabs();toast(state.slow?'Voz lenta ligada':'Voz normal ligada');break;
     case 'day':if(parseInt(v,10)>unlockedDay()){toast('Termine todas as tarefas do Dia '+unlockedDay()+' para abrir este dia.');break;}state.day=parseInt(v,10);LS.set(dayLS(),state.day);render(true);break;
@@ -7357,7 +8324,7 @@ function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){retur
 function $(s){return document.querySelector(s);}
 function rpc(fn,args,keep){
   return fetch(SB+'/rest/v1/rpc/'+fn,{method:'POST',keepalive:!!keep,headers:{'apikey':KEY,'Authorization':'Bearer '+KEY,'Content-Type':'application/json'},body:JSON.stringify(args||{})})
-    .then(function(r){return r.text().then(function(t){var j=null;try{j=t?JSON.parse(t):null;}catch(e){}if(!r.ok){var m=(j&&j.message)||('erro '+r.status);throw new Error(m);}return j;});});
+    .then(function(r){return r.text().then(function(t){var j=null;try{j=t?JSON.parse(t):null;}catch(e){}if(!r.ok){var m=(j&&j.message)||('erro '+r.status);throw new Error(m);}if(j&&typeof j==='object'&&j.erro)throw new Error(j.erro);return j;});});
 }
 function msgOf(e){var m=(e&&e.message)||String(e);return ERR[m]||(/Failed to fetch|NetworkError|Load failed/i.test(m)?'Sem conexão com a internet. Tente de novo.':'Algo deu errado: '+m);}
 function tok(){try{return localStorage.getItem('mi_token');}catch(e){return null;}}
