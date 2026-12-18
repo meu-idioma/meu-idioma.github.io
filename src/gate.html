@@ -68,20 +68,21 @@ setInterval(function(){sync(false);},20000);
 document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')sync(true);});
 window.addEventListener('pagehide',function(){sync(true);});
 /* idiomas liberados */
-function allowLangs(){var L=(me&&me.langs)||['en'];['en','fr','de'].forEach(function(l){var b=document.getElementById('lg-'+l);if(b)b.hidden=L.indexOf(l)<0;});}
+function allowLangs(){var L=(me&&me.langs)||['en'];window.__langs=L.slice();['en','fr','de'].forEach(function(l){var b=document.getElementById('lg-'+l);if(b)b.hidden=L.indexOf(l)<0;});}
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-act="lang"]');if(b&&me&&(me.langs||[]).indexOf(b.dataset.v)<0){e.stopPropagation();e.preventDefault();}},true);
 function fixLang(){var L=me.langs||['en'],cur=null;try{cur=JSON.parse(localStorage.getItem('ipp_lang')||'null');}catch(e){}if(L.indexOf(cur)<0){try{localStorage.setItem('ipp_lang',JSON.stringify(L[0]));}catch(e){}}}
 /* entrada */
 function gateHtml(err,ok){
-  return '<div class="mi-hero"><div class="mi-brand">'+LOGO.replace('#0A6C9B','#1C8BC4')+'<div><b>Meu Idioma</b><p style="margin:6px 0 0;opacity:.9">Inglês, francês e alemão para ouvir, entender e falar.</p></div></div></div>'+
+  return '<div class="mi-hero"><div class="mi-brand">'+LOGO.replace('#0A6C9B','#1C8BC4')+'<div><b>Meu Idioma</b><p style="margin:6px 0 0;opacity:.9">Aprenda um novo idioma para ouvir, entender e falar.</p></div></div></div>'+
   '<form class="mi-card" id="mi-login" novalidate><h2>Entrar</h2><label class="mi-f">E-mail liberado pelo professor<input id="mi-email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" required></label>'+
   '<label class="mi-f">Seu PIN (4 a 8 números)<input id="mi-pin" type="password" inputmode="numeric" pattern="[0-9]*" autocomplete="current-password" maxlength="8" required></label>'+
   (err?'<div class="mi-err" role="alert">'+esc(err)+'</div>':'')+(ok?'<div class="mi-ok">'+esc(ok)+'</div>':'')+
   '<button class="mi-btn" type="submit"'+(busy?' disabled':'')+'>'+(busy?'Entrando…':'Entrar')+'</button>'+
   '<p class="mi-muted"><b>Primeiro acesso?</b> Digite o mesmo e-mail que você passou para o professor e invente um PIN de 4 a 8 números. Esse PIN vira a sua senha: anote e use sempre o mesmo.</p>'+
-  '<p class="mi-muted"><b>Ainda não tem acesso?</b> Peça ao professor para liberar o seu e-mail.</p></form>';
+  '<p class="mi-muted"><b>Ainda não tem acesso?</b> Peça ao professor para liberar o seu e-mail.</p></form>'+
+  '<div class="mi-card" id="mi-video"><h2>▶ Veja como usar</h2><video controls playsinline preload="none" poster="video/capa.jpg" src="video/tutorial.mp4" style="width:100%;max-height:70vh;border-radius:14px;background:#0F1B2D"></video><p class="mi-muted">2 minutos: como entrar, criar o PIN, escolher o idioma e fazer cada dia.</p></div>';
 }
-function showGate(err,ok){var g=$('#gate');g.hidden=false;$('#gate-in').innerHTML=gateHtml(err,ok);$('#mi-acct').hidden=true;var em=$('#mi-email');if(em)em.focus();}
+function showGate(err,ok){var g=$('#gate');g.hidden=false;$('#gate-in').innerHTML=gateHtml(err,ok);$('#mi-acct').hidden=true;var em=$('#mi-email');if(em&&!ok&&!err)try{em.focus({preventScroll:true});}catch(e){}else if(em)em.focus();}
 document.addEventListener('submit',function(e){if(e.target.id!=='mi-login')return;e.preventDefault();if(busy)return;
   var em=$('#mi-email').value.trim(),pin=$('#mi-pin').value.trim();
   if(!/^\S+@\S+\.\S+$/.test(em)){showGate('Digite um e-mail válido.');$('#mi-email').value=em;return;}
