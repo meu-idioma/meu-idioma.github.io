@@ -5932,6 +5932,52 @@ var DIA=[
  ['Tenha um bom dia!','Have a nice day!','rév a NÁIS DÊI!','Bonne journée !','bon jur-NÊ!','Einen schönen Tag!','ÁI-nen XÖ-nen TÁK!'],
  ['Até amanhã!','See you tomorrow!','SII iu tu-MÓ-rôu!','À demain !','a de-MẼ!','Bis morgen!','bis MÓR-guen!'],
  ['Seja bem-vindo à nossa casa!','Welcome to our home!','UÉL-com tu áuar RÔUM!','Bienvenue chez nous !','biẽ-ve-NÜ xê NU!','Willkommen bei uns!','vil-KÓ-men bái UNS!']];
+/* ---------- PALAVRINHAS QUE MONTAM FRASES (a partir do dia 3, 4 por dia) ---------- */
+/* [português, en, pron, exemplo en, fr, pron, exemplo fr, de, pron, exemplo de, exemplo em português] */
+var LIG=[
+ ['quem','who','RU','Who is your pastor?','qui','KI','Qui est votre pasteur ?','wer','VÊR','Wer ist Ihr Pastor?','Quem é o seu pastor?'],
+ ['o que','what','UÓT','What do you want?',"qu'est-ce que",'KÉS-ke','Qu\'est-ce que vous voulez ?','was','VAS','Was möchten Sie?','O que você quer?'],
+ ['onde','where','UÉR','Where is the church?','où','U',"Où est l'église ?",'wo','VÔ','Wo ist die Kirche?','Onde fica a igreja?'],
+ ['quando','when','UÉN','When is the service?','quand','KÃ','Quand est le culte ?','wann','VAN','Wann ist der Gottesdienst?','Quando é o culto?'],
+ ['por que','why','UÁI','Why are you here?','pourquoi','pur-KUÁ','Pourquoi êtes-vous ici ?','warum','va-RUM','Warum sind Sie hier?','Por que você está aqui?'],
+ ['porque','because','bi-KÓZ','I am here because God sent me.','parce que','PARS-ke',"Je suis ici parce que Dieu m'a envoyé.",'weil','VÁIL','Ich bin hier, weil Gott mich gesandt hat.','Estou aqui porque Deus me enviou.'],
+ ['como','how','RÁU','How do you say this?','comment','ko-MÃ','Comment dit-on ça ?','wie','VI','Wie sagt man das?','Como se diz isso?'],
+ ['quanto','how much','RÁU MÂTCH','How much is it?','combien','kõ-BIẼ',"C'est combien ?",'wie viel','vi FÍL','Wie viel kostet das?','Quanto custa?'],
+ ['e','and','END','Bread and coffee.','et','Ê','Du pain et du café.','und','UNT','Brot und Kaffee.','Pão e café.'],
+ ['mas','but','BÂT','I am tired, but happy.','mais','MÉ','Je suis fatigué, mais content.','aber','A-ber','Ich bin müde, aber froh.','Estou cansado, mas feliz.'],
+ ['também','too','TÚ','I love Jesus too.','aussi','ô-SÍ',"J'aime Jésus aussi.",'auch','ÁUX','Ich liebe Jesus auch.','Eu também amo Jesus.'],
+ ['ou','or','ÓR','Coffee or tea?','ou','U','Café ou thé ?','oder','Ô-der','Kaffee oder Tee?','Café ou chá?'],
+ ['então','so','SÔU','It is late, so I am going home.','alors','a-LÓR','Il est tard, alors je rentre.','also','AL-zo','Es ist spät, also gehe ich nach Hause.','Está tarde, então vou para casa.'],
+ ['na / no (em)','at','ÉT','I am at church.','à','A',"Je suis à l'église.",'in','IN','Ich bin in der Kirche.','Estou na igreja.'],
+ ['de / do / da','from','FRÓM','I am from Brazil.','de','DE','Je viens du Brésil.','aus','ÁUS','Ich komme aus Brasilien.','Eu sou do Brasil.'],
+ ['para','for','FÓR','This is for you.','pour','PUR',"C'est pour vous.",'für','FÜR','Das ist für Sie.','Isto é para você.'],
+ ['com','with','UÍDH','Come with me.','avec','a-VÉK','Venez avec moi.','mit','MIT','Kommen Sie mit mir.','Venha comigo.'],
+ ['sem','without','uí-DHÁUT','Coffee without sugar.','sans','SÃ','Café sans sucre.','ohne','Ô-ne','Kaffee ohne Zucker.','Café sem açúcar.'],
+ ['antes','before','bi-FÓR','Pray before eating.','avant','a-VÃ','Priez avant de manger.','vor','FÔR','Beten Sie vor dem Essen.','Ore antes de comer.'],
+ ['depois','after','ÉF-ter','We eat after the service.','après','a-PRÉ','On mange après le culte.','nach','NÁX','Wir essen nach dem Gottesdienst.','Comemos depois do culto.'],
+ ['eu fui','I went','ái UÉNT','I went to church yesterday.','je suis allé','je sui-za-LÊ',"Je suis allé à l'église hier.",'ich ging','ix GUING','Ich ging gestern in die Kirche.','Eu fui à igreja ontem.'],
+ ['foi','was','UÓZ','It was a good day.',"c'était",'se-TÉ',"C'était une bonne journée.",'war','VAR','Es war ein guter Tag.','Foi um bom dia.'],
+ ['eu tenho','I have','ái RÉV','I have two daughters.',"j'ai",'JÊ',"J'ai deux filles.",'ich habe','ix RA-be','Ich habe zwei Töchter.','Eu tenho duas filhas.'],
+ ['eu quero','I want','ái UÓNT','I want to learn.','je veux','je VÊ','Je veux apprendre.','ich will','ix VIL','Ich will lernen.','Eu quero aprender.'],
+ ['posso…?','can I…?','kén ÁI','Can I help you?','je peux…?','je PÊ','Je peux vous aider ?','kann ich…?','KAN ix','Kann ich Ihnen helfen?','Posso te ajudar?'],
+ ['eu preciso','I need','ái NIID','I need water.',"j'ai besoin",'je be-ZUẼ',"J'ai besoin d'eau.",'ich brauche','ix BRÁU-xe','Ich brauche Wasser.','Eu preciso de água.'],
+ ['eu vou (fazer)','I am going to','ái em GÔU-in tu','I am going to pray.','je vais','je VÉ','Je vais prier.','ich werde','ix VÉR-de','Ich werde beten.','Eu vou orar.'],
+ ['este / esta','this','DHÍS','This is my wife.',"c'est",'SÉ',"C'est ma femme.",'das ist','DAS ist','Das ist meine Frau.','Esta é a minha esposa.'],
+ ['aqui','here','RÍAR','Come here.','ici','i-SÍ','Venez ici.','hierher','rír-RÊR','Kommen Sie hierher.','Venha aqui.'],
+ ['ali / lá','there','DHÉR','The church is there.','là','LÁ',"L'église est là.",'dort','DÓRT','Die Kirche ist dort.','A igreja fica ali.'],
+ ['muito','very','VÉ-ri','It is very good.','très','TRÉ',"C'est très bon.",'sehr','ZÊR','Das ist sehr gut.','Está muito bom.'],
+ ['sempre','always','ÓL-uêiz','God is always with you.','toujours','tu-JUR','Dieu est toujours avec vous.','immer','I-mer','Gott ist immer bei Ihnen.','Deus está sempre com você.']];
+var LIG_INI=3;
+function ligItem(r){var L=state.lang,i={en:1,fr:4,de:7}[L]||1;return {pt:r[0],w:r[i],pr:r[i+1],ex:r[i+2],ept:r[10]};}
+function ligDoDia(g){if(g<LIG_INI)return [];var o=[],b=(g-LIG_INI)*4;for(var k=0;k<4;k++)o.push(ligItem(LIG[(b+k)%LIG.length]));return o;}
+function ligSecHtml(g){
+  var P=ligDoDia(g);
+  if(!P.length)return '<div class="card stack"><h3>🔗 Palavrinhas que montam frases</h3><p class="lead">A partir do dia '+LIG_INI+', o treino traz 4 palavrinhas por dia: quem, o que, onde, quando, porque, mas, com, para, fui, foi… Elas ligam as palavras e ajudam a montar frases.</p></div>';
+  return '<div class="card stack"><h3>🔗 Palavrinhas que montam frases</h3><p class="lead">4 por dia. Ouça a palavra, depois a frase de exemplo, e crie uma frase sua com ela.</p><div>'+
+    P.map(function(p){return '<div class="line">'+sayBtn(p.w)+'<div style="flex:1"><p class="en" style="margin:0"><b>'+esc(p.w)+'</b> = '+esc(p.pt)+'</p><p class="ph">'+esc(p.pr)+'</p></div></div>'+
+      '<div class="line" style="padding-left:18px">'+sayBtn(p.ex)+ddSlowBtn(p.ex)+'<div><p class="en">'+esc(p.ex)+'</p><p class="pt">'+esc(p.ept)+'</p></div></div>';}).join('')+
+    '</div><div class="row"><button type="button" class="btn ghost" data-act="mfplaylig">▶ Ouvir as 4 com exemplos</button></div></div>';
+}
 function diaPh(p){var L=state.lang,i={en:1,fr:3,de:5}[L]||1;return {f:p[i],pr:p[i+1],pt:p[0]};}
 function diaDoDia(g,n){var o=[];for(var k=0;k<n;k++)o.push(diaPh(DIA[((g-1)*n+k)%DIA.length]));return o;}
 function diaSecHtml(g){
@@ -5981,6 +6027,7 @@ function mfAct(a,el){
     case 'mfdel':var L2=mfList();L2.splice(+v,1);mfSave(L2);render(true);return true;
     case 'mfplay':mfPlay(mfList().map(function(m){return {f:m[0],pt:m[1]};}));return true;
     case 'mfplaydia':mfPlay(diaDoDia(dd.dr?dd.dr.g:drG(),5));return true;
+    case 'mfplaylig':mfPlay(ligDoDia(dd.dr?dd.dr.g:drG()).map(function(p){return {f:p.w+'. '+p.ex,pt:p.pt+'. '+p.ept};}));return true;
   }
   return false;
 }
@@ -6000,6 +6047,7 @@ function carProgram(){
   var mine=mfList();if(mine.length)segs.push({t:'Minhas frases',e:'✍️',kind:'ph',ln:mine.slice(-8).map(function(m){return ['',m[0],m[1]];})});
   var pres=[['eu','Quem sou eu'],['familia','Minha família'],['rotina','Minha rotina']][(g-1)%3],xp=T(pres[0]);if(xp)segs.push({t:pres[1],e:xp.e,kind:'tx',ln:xp.ln});
   segs.push({t:'Frases do dia a dia',e:'💬',kind:'ph',ln:diaDoDia(g,6).map(function(p){return ['',p.f,p.pt];})});
+  var lg=ligDoDia(g);if(lg.length)segs.push({t:'Palavrinhas do dia',e:'🔗',kind:'ph',ln:lg.map(function(p){return [p.w+' = '+p.pt,p.ex,p.ept];})});
   carConv(g).forEach(function(k,i){var x=T(k);if(x)segs.push({t:(i?'Conversa extra · ':'Conversa do dia · ')+x.t,e:x.e,kind:'tx',ln:x.ln});});
   var ph=ddListenList().slice(0,8);if(ph.length)segs.push({t:'Frases para revisar',e:'🃏',kind:'ph',ln:ph.map(function(p){return ['',p[0],p[1].replace(/ \(.*\)$/,'')];})});
   segs.push({t:'Versículos do dia',e:'📖',kind:'tx',ln:versDia(g,2).map(function(v){return [v.ref,v.f,v.pt];})});
@@ -6233,7 +6281,7 @@ function drillHtml(){
   else if(dr.kq.i>=5)h+='<div class="fb '+(dr.kq.ok>=4?'good':'bad')+'"><b>'+dr.kq.ok+' de 5 certas</b><div class="row"><button type="button" class="btn ghost" data-act="drkq">Fazer de novo</button></div></div>';
   else h+='<div class="fb"><b>Teste '+(dr.kq.i+1)+' de 5: o que significa?</b><div class="row">'+sayBtn(K[dr.kq.q[dr.kq.i]][0],true)+'</div><div class="opts">'+dr.kq.opts.map(function(o,j){return '<button type="button" class="opt" data-act="drkans" data-v="'+j+'">'+esc(o)+'</button>';}).join('')+'</div>'+(dr.kq.last?'<p class="pt">'+dr.kq.last+'</p>':'')+'</div>';
   h+='</div>';
-  h+=diaSecHtml(g);
+  h+=diaSecHtml(g)+ligSecHtml(g);
   /* números */
   h+='<div class="card stack"><h3>'+(x.n?'✔ ':'')+'🔢 Números do dia</h3><p class="lead">Toque para ouvir. Depois faça o teste: ouça e toque no número certo.</p><div class="chips">'+
     nums.map(function(n){return '<button type="button" class="chip" data-act="drsay" data-v="'+esc(numWord(n))+'" style="display:inline-flex;flex-direction:column;gap:2px;align-items:flex-start;padding:10px 14px"><b style="font-size:1.5rem">'+n+'</b><span>'+esc(numWord(n))+'</span></button>';}).join('')+'</div>';
