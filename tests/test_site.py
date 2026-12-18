@@ -39,9 +39,11 @@ def call(fn, p):
 async def route(r):
     fn = r.request.url.rsplit('/', 1)[1]; st, body = call(fn, json.loads(r.request.post_data or '{}'))
     await r.fulfill(status=st, content_type='application/json', body=json.dumps(body) if body is not None else '')
+# O vídeo "Como usar" abre sozinho na primeira entrada; aqui marcamos como já visto.
+PULA_VIDEO = "localStorage.setItem('mi_video_visto','1')"
 async def main():
     async with async_playwright() as p:
-        b = await p.chromium.launch(); ctx = await b.new_context(viewport={'width': 390, 'height': 844}); pg = await ctx.new_page(); errs = []
+        b = await p.chromium.launch(); ctx = await b.new_context(viewport={'width': 390, 'height': 844}); await ctx.add_init_script(PULA_VIDEO); pg = await ctx.new_page(); errs = []
         pg.on('pageerror', lambda e: errs.append(str(e)))
         await pg.route('https://ysiywprgyixxuqhdxzjb.supabase.co/**', route)
         await pg.goto(SITE); await pg.wait_for_timeout(500)
@@ -75,7 +77,7 @@ async def main():
         await pg.evaluate('window.__syncNow()'); await pg.wait_for_timeout(300)
         assert 'ipp_perfil2' in DB['dados']['aluno@x.com'], 'sync'
         # outro aparelho: progresso volta
-        pg2 = await (await b.new_context(viewport={'width': 390, 'height': 844})).new_page(); pg2.on('pageerror', lambda e: errs.append(str(e)))
+        ctx2 = await b.new_context(viewport={'width': 390, 'height': 844}); await ctx2.add_init_script(PULA_VIDEO); pg2 = await ctx2.new_page(); pg2.on('pageerror', lambda e: errs.append(str(e)))
         await pg2.route('https://ysiywprgyixxuqhdxzjb.supabase.co/**', route)
         await pg2.goto(SITE); await pg2.wait_for_timeout(300)
         await pg2.fill('#mi-email', 'aluno@x.com'); await pg2.fill('#mi-pin', '0000'); await pg2.click('#mi-login button[type=submit]'); await pg2.wait_for_timeout(300)

@@ -28,6 +28,15 @@ async def main():
         await pg.fill('#mi-email', ALUNO['email']); await pg.fill('#mi-pin', '1234')
         await pg.click('#mi-login button[type=submit]'); await pg.wait_for_timeout(700)
         await pg.click('[data-pick=en]'); await pg.wait_for_timeout(600)
+        # primeira entrada: o vídeo "Como usar" abre sozinho
+        assert await pg.locator('#mi-sheet:not([hidden]) video').count() == 1, 'vídeo depois do login'
+        await pg.click('#mi-sheet [data-mi=fechar] >> nth=0'); await pg.wait_for_timeout(300)
+        # atalhos no Hoje
+        assert await pg.locator('main [data-act=howto]').count() == 1
+        assert await pg.locator('main [data-act=pgo][data-v="dd:ddtrad"]').count() == 1
+        await pg.click('main [data-act=howto]'); await pg.wait_for_timeout(300)
+        assert await pg.locator('#mi-sheet:not([hidden]) video').count() == 1
+        await pg.click('#mi-sheet [data-mi=fechar] >> nth=0'); await pg.wait_for_timeout(300)
         # módulo missionário no Curso
         await pg.click('[data-act=tab][data-v=diaadia]'); await pg.wait_for_timeout(300)
         assert await pg.locator('text=Inglês Missionário · 10 aulas').count() == 1, 'card do módulo'
