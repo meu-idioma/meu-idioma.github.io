@@ -101,7 +101,10 @@ function begin(r){
   if(r.primeiro)setTimeout(function(){alertBox('PIN criado! Guarde bem: ele é a sua senha. Agora faça o seu cadastro em Praticar → Meu cadastro.');},400);
   var dl=daysLeft();if(dl!=null&&dl<=7&&!r.admin)setTimeout(function(){alertBox('Seu acesso termina em '+dl+(dl===1?' dia':' dias')+'.');},1200);
 }
-function enterApp(){if(!started){started=true;window.__startApp&&window.__startApp();}allowLangs();$('#mi-acct').hidden=false;$('#mi-pick').hidden=true;}
+window.__showVideo=function(){openSheet('video');};
+function enterApp(){if(!started){started=true;window.__startApp&&window.__startApp();}allowLangs();$('#mi-acct').hidden=false;$('#mi-pick').hidden=true;
+  var seen=null;try{seen=localStorage.getItem('mi_video_visto');}catch(e){}
+  if(!seen){try{localStorage.setItem('mi_video_visto','1');}catch(e){}openSheet('video');}}
 function showPick(first){var L=me.langs||['en'],cur=null;try{cur=JSON.parse(localStorage.getItem('ipp_lang')||'null');}catch(e){}
   $('#mi-pick-in').innerHTML='<div class="mi-hero"><div class="mi-brand">'+LOGO.replace('#0A6C9B','#1C8BC4')+'<div><b>Olá'+(me.nome&&me.nome!=='Professor'?', '+esc(me.nome.split(' ')[0]):'')+'!</b><p style="margin:6px 0 0;opacity:.9">Qual idioma você quer estudar agora?</p></div></div></div>'+
     L.map(function(l){return '<button type="button" class="mi-lang" data-pick="'+l+'"><span class="fl" aria-hidden="true">'+FL[l]+'</span><span style="flex:1"><b>'+LN[l]+'</b><span>'+HI[l]+'</span></span>'+(l===cur?'<span class="mi-tag">continuar</span>':'')+'</button>';}).join('')+
@@ -124,7 +127,14 @@ function drawSheet(){var k=$('#mi-sheet').dataset.kind,h='';
       '<p>Idiomas liberados: '+(me.langs||[]).map(function(l){return '<span class="mi-tag">'+LN[l]+'</span>';}).join('')+'</p>'+
       '<p>Acesso até: <b>'+fmtDate(me.expira)+'</b>'+(dl!=null?' ('+dl+(dl===1?' dia':' dias')+')':'')+'</p>'+
       '<p class="mi-muted">Seu cadastro e o seu progresso ficam salvos na nuvem e aparecem em qualquer celular ou computador onde você entrar.</p>'+
-      '<div class="mi-row">'+((me.langs||[]).length>1?'<button class="mi-btn" data-mi="idioma">🌍 Trocar de idioma</button>':'')+(me.admin?'<button class="mi-btn" data-mi="painel">👨‍🏫 Painel do professor</button>':'')+'<button class="mi-btn ghost" data-mi="sair">Sair</button></div></div>';
+      '<div class="mi-row"><button class="mi-btn" data-mi="video">▶ Como usar (vídeo)</button>'+((me.langs||[]).length>1?'<button class="mi-btn" data-mi="idioma">🌍 Trocar de idioma</button>':'')+(me.admin?'<button class="mi-btn" data-mi="painel">👨‍🏫 Painel do professor</button>':'')+'<button class="mi-btn ghost" data-mi="sair">Sair</button></div></div>';
+  }else if(k==='video'){
+    h='<div class="mi-row"><button class="mi-btn ghost" data-mi="fechar">← Voltar ao curso</button></div><div class="mi-card"><h2>▶ Como usar o Meu Idioma</h2>'+
+      '<video controls playsinline autoplay preload="auto" poster="video/capa.jpg" src="video/tutorial.mp4" style="width:100%;max-height:70vh;border-radius:14px;background:#0F1B2D"></video>'+
+      '<p><b>Resumo:</b> abra o <b>Hoje</b> todo dia e faça as tarefas de cima para baixo. Em cada tarefa toque em <b>Abrir agora</b> e depois em <b>Já fiz</b>. Quando todas estiverem feitas, o dia seguinte é liberado.</p>'+
+      '<p><b>✝️ Missão:</b> o módulo missionário, separado do curso normal.</p>'+
+      '<p><b>🌐 Tradutor:</b> em <b>Praticar → Tradutor de conversa</b> (ou no botão do Hoje). Segure o botão, a pessoa fala, solte: o app traduz e fala a tradução.</p>'+
+      '<div class="mi-row"><button class="mi-btn" data-mi="fechar">Começar a estudar</button></div></div>';
   }else if(k==='painel')h=painelHtml();
   $('#mi-sheet-in').innerHTML=h;
 }
@@ -162,7 +172,8 @@ document.addEventListener('submit',function(ev){if(ev.target.id!=='mi-aform')ret
   rpc('admin_salvar',{p_token:tok(),p_email:e.email,p_nome:e.nome,p_langs:e.langs,p_expira:e.expira,p_admin:e.admin,p_nota:e.nota}).then(function(){adm.msg=(e.novo?'Acesso liberado para ':'Acesso atualizado: ')+e.email.toLowerCase()+'. Mande o link do site para a pessoa.';adm.edit=null;return loadList();}).catch(function(x){adm.err=msgOf(x);drawSheet();});
 });
 document.addEventListener('click',function(ev){var b=ev.target.closest&&ev.target.closest('[data-mi]');if(!b)return;var a=b.dataset.mi,v=b.dataset.v;
-  if(a==='fechar'){closeSheet();return;}
+  if(a==='fechar'){var vv=document.querySelector('#mi-sheet video');if(vv)try{vv.pause();}catch(e){}closeSheet();return;}
+  if(a==='video'){openSheet('video');return;}
   if(a==='idioma'){closeSheet();showPick(false);return;}
   if(a==='conta'){adm.edit=null;adm.msg='';adm.err='';openSheet('conta');return;}
   if(a==='painel'){adm.msg='';adm.err='';openSheet('painel');loadList();return;}
