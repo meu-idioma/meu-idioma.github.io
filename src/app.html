@@ -1,4 +1,21 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
+@media (max-width:560px){header.top .wrap{flex-wrap:wrap;row-gap:6px}header.top .brand{flex:1 1 100%}}
+/* Cores da bandeira de cada idioma */
+.ring-row{display:flex;gap:14px;align-items:center;margin:12px 0 6px}
+.ring{flex:none;transform:rotate(-90deg)}
+.ring-bg{fill:none;stroke:currentColor;opacity:.22;stroke-width:9}
+.ring-fg{fill:none;stroke:var(--ring,currentColor);stroke-width:9;stroke-linecap:round;animation:ringgrow 1s ease-out}
+@keyframes ringgrow{from{stroke-dashoffset:var(--o0)}}
+.ring-t{transform:rotate(90deg);transform-origin:42px 42px;font:800 17px var(--f-display);fill:currentColor}
+.hero{--ring:#FFD84D}
+header.top::after{content:'';display:block;height:4px;background:var(--flag,transparent)}
+:root[data-lang="en"]{--hoje:#1F3A93;--hoje-ink:#FFFFFF;--hoje-soft:#E3E8F7;--hoje-text:#1F3A93;--g:#B22234;--g2:#8A1A28;--flag:linear-gradient(90deg,#B22234 0 33.3%,#FFFFFF 33.3% 66.6%,#1F3A93 66.6%)}
+:root[data-lang="fr"]{--hoje:#0055A4;--hoje-ink:#FFFFFF;--hoje-soft:#E0ECF8;--hoje-text:#0055A4;--g:#EF4135;--g2:#B8282A;--flag:linear-gradient(90deg,#0055A4 0 33.3%,#FFFFFF 33.3% 66.6%,#EF4135 66.6%)}
+:root[data-lang="de"]{--hoje:#1A1A1A;--hoje-ink:#FFCE00;--hoje-soft:#F6F1DA;--hoje-text:#B00000;--g:#DD0000;--g2:#A30000;--flag:linear-gradient(90deg,#000000 0 33.3%,#DD0000 33.3% 66.6%,#FFCE00 66.6%)}
+:root[data-lang="de"] .hero{--ring:#DD0000}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"])[data-lang="en"]{--hoje-text:#9DB4FF}:root:not([data-theme="light"])[data-lang="fr"]{--hoje-text:#7FB2F0}:root:not([data-theme="light"])[data-lang="de"]{--hoje-text:#FFCE00;--hoje:#000000}}
+:root[data-theme="dark"][data-lang="en"]{--hoje-text:#9DB4FF}:root[data-theme="dark"][data-lang="fr"]{--hoje-text:#7FB2F0}:root[data-theme="dark"][data-lang="de"]{--hoje-text:#FFCE00;--hoje:#000000}
+</style></head><body>
 <title>Inglês Passo a Passo</title>
 <meta name="claude:search" content="App de estudo de inglês, francês e alemão para iniciantes, com aulas narradas, trilha diária, exercícios, prática de fala e números. Inclui as aulas 3 a 10 do curso com plano de 7 dias, frases do dia a dia com cartões de revisão espaçada, escuta contínua estilo podcast e um guia de como as letras soam em cada idioma. Interface colorida com abas na parte de baixo, como um app de idiomas para celular.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&display=swap">
@@ -280,6 +297,7 @@ nav.tabs button[aria-current="page"] svg{color:#1899D6}
     <div class="speed" role="group" aria-label="Velocidade da voz">
       <button type="button" data-act="speed" data-v="0" id="sp0" aria-pressed="true">Normal</button>
       <button type="button" data-act="speed" data-v="1" id="sp1" aria-pressed="false">Lenta</button>
+      <button type="button" data-act="speed" data-v="2" id="sp2" aria-pressed="false">Rápida</button>
     </div></div>
   </div></header>
   <div class="wrap"><main id="view"></main></div>
@@ -344,7 +362,7 @@ function loadVoice(){
 if(canSpeak){try{speechSynthesis.onvoiceschanged=loadVoice;}catch(e){}}
 var state={
   tab:LS.get('tab','hoje'),hm:'',sub:LS.get('sub',{aula:'professor',falar:'frases',numeros:'aprender'}),
-  slow:LS.get('slow',false),day:LS.get('day',1),done:LS.get('done',{}),reps:LS.get('reps',{}),
+  slow:LS.get('slow',false),fast:LS.get('fast',false),day:LS.get('day',1),done:LS.get('done',{}),reps:LS.get('reps',{}),
   stats:LS.get('stats',{}),notes:LS.get('notes',''),repText:LS.get('repText','anderson'),lang:LS.get('lang','en'),
   pres:LS.get('pres',{name:'',job:'student',age:'',country:'Brazil',q1:'funny',q2:'smart'}),
   slowRate:LS.get('slowRate',0.6),normRate:LS.get('normRate',0.85)
@@ -352,7 +370,8 @@ var state={
 if(canSpeak){loadVoice();}
 var toastT=null;
 function toast(msg){var t=$('#toast');t.textContent=msg;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(function(){t.hidden=true;},3200);}
-function rateFor(lx){
+function rateFor(lx){var r0=rateBase(lx);return state.fast&&!state.slow?Math.min(1.35,+(r0*1.22).toFixed(2)):r0;}
+function rateBase(lx){
   var sl=state.slow,r=state.slowRate||0.6,n=state.normRate||0.85,k=n/0.9;
   if(lx==='pt-BR')return sl?Math.min(0.92,r+0.14):Math.min(0.98,0.98*Math.min(1,k+0.08));
   if(lx==='fr-FR'||lx==='de-DE')return sl?r:+(0.88*k).toFixed(2);
@@ -403,7 +422,8 @@ function buildPTM(){
   [['He is.','Ele é.'],['She is.','Ela é.'],['It is.','Ele ou ela é (coisa ou animal).'],['We are.','Nós somos.'],['They are.','Eles são.'],['I am.','Eu sou, eu estou.'],['You are.','Você é.']].forEach(function(p){var q=nrm(p[0]);if(!PTM[q])PTM[q]=p[1];});
   try{walk(TRAIL,0);walk(EN,0);walk(FRD,0);walk(DED,0);walk(TEXTS,0);walk(DIALOGS,0);walk(PH,0);}catch(e){}
 }
-function ptOf(t){if(!PTM)buildPTM();return PTM[nrm(t)]||'';}
+var PT_PROF={"I'm.": "Eu sou / Eu estou.", "You're.": "Você é / Você está.", "He's.": "Ele é / Ele está.", "She's.": "Ela é / Ela está.", "It's.": "É / Está (coisa ou animal).", "We're.": "Nós somos / Nós estamos.", "I'm not a doctor.": "Eu não sou médico.", "He isn't a singer.": "Ele não é cantor.", "Isn't. Is not.": "Não é / não está.", "Aren't. Are not.": "Não são / não estão.", "No, I'm not.": "Não, não sou.", "Is he an actor?": "Ele é ator?", "Yes, he is.": "Sim, ele é.", "No, he isn't.": "Não, ele não é.", "My daughter is 18 years old.": "Minha filha tem 18 anos.", "She is an architect.": "Ela é arquiteta.", "She is from Germany.": "Ela é da Alemanha.", "She is German.": "Ela é alemã.", "He is Japanese.": "Ele é japonês.", "He is tall and funny.": "Ele é alto e engraçado."};
+function ptOf(t){if(!PTM)buildPTM();return PTM[nrm(t)]||PT_PROF[t]||PT_PROF[String(t).trim()]||'';}
 var PTX=LS.get('ptx',{}),ptBusy=false;
 function ptTxt(t){return ptOf(t)||PTX[nrm(t)]||'';}
 async function fetchPT(list){
@@ -924,27 +944,28 @@ function voiceSel(key,label,pref,cur){
   return '<div class="vsel"><label class="f" for="vsel_'+key+'">'+label+'<select id="vsel_'+key+'" data-vkey="'+key+'">'+vs.map(function(v){return '<option value="'+esc(v.name)+'"'+(cur&&cur.name===v.name?' selected':'')+'>'+esc(v.name)+' ('+esc(v.lang)+')</option>';}).join('')+'</select></label><button type="button" class="btn ghost" data-act="vtest" data-v="'+key+'">Testar</button></div>';
 }
 function viewHoje(){
-  var total=0,done=0;DAYS.forEach(function(d,di){d.tasks.forEach(function(t,ti){total++;if(state.done[dk(di+1,ti)])done++;});});
+  var total=0,done=0;DAYS.forEach(function(d,di){d.tasks.forEach(function(t,ti){total++;if(state.done[tk(di+1,ti)])done++;});});
   var uD=unlockedDay();if(state.day>uD||state.day>DAYS.length)state.day=Math.min(uD,DAYS.length);if(state.day<1)state.day=1;var d=DAYS[state.day-1],di=state.day,reps=Math.min(state.reps[rk()]||0,5);
   var qp=qpool('all'),masteredN=qp.filter(function(q){return mastered(q.id);}).length;
   var sk=streak(),stdy=state.days.indexOf(dayStr(0))>-1;
   var h0='<div class="card stack"><div class="row sp"><div><p class="eyebrow">Sua sequência</p><h3>'+sk+' dia'+(sk===1?'':'s')+' seguido'+(sk===1?'':'s')+'</h3></div><p class="pt">'+(stdy?'Hoje já está feito!':'Hoje ainda falta estudar.')+'</p></div><div class="row"><button type="button" class="btn" data-act="go" data-v="trilha">Continuar a trilha</button></div></div>';
-  var h='<div class="stack"><p class="eyebrow">Aula '+state.aula+' · Plano de 7 dias</p><h2>Hoje</h2>'+
+  var dN=d.tasks.filter(function(t,ti){return state.done[tk(di,ti)];}).length;
+  var h='<div class="stack"><p class="eyebrow">Aula '+state.aula+' · Plano de 7 dias</p><h2>Hoje</h2>'+ringHtml(dN,d.tasks.length,'Dia '+di+' · '+d.t)+
     '<div class="bar" aria-hidden="true"><i style="width:'+Math.round(done/total*100)+'%"></i></div>'+
     '<div class="stat"><div><b>'+done+'/'+total+'</b><span>tarefas feitas</span></div><div><b>'+sk+'</b><span>dia'+(sk===1?'':'s')+' seguido'+(sk===1?'':'s')+'</span></div><div><b>'+masteredN+'/'+qp.length+'</b><span>dominadas</span></div></div>'+jStrip(state.aula)+'</div>';
   var allOk=isFree()?DAYS.every(function(_,i){return dayDone(i+1);}):uD>DAYS.length,AL=AULAS[state.lang],lastA=AL.indexOf(state.aula)===AL.length-1;
   if(allOk)h+='<div class="card stack approved"><div><p class="eyebrow">Plano completo</p><h3>🎉 '+(state.aula==='1A'?'Aprovado na primeira aula!':'Aprovado na Aula '+state.aula+'!')+'</h3></div><p class="lead">Parabéns, Anderson! Você realizou os 7 dias, com todas as tarefas. Você está aprovado na Aula '+state.aula+' de '+LN[state.lang]+'. '+(lastA?'Envie a próxima aula do curso e eu monto os próximos 7 dias.':'A próxima aula já está liberada.')+'</p><div class="row"><button type="button" class="btn" data-act="go" data-v="trilha">Ir para a trilha</button></div></div>';
   h+=freeChip();
   h+='<div class="stack"><div class="chips" role="group" aria-label="Dia do plano">'+DAYS.map(function(x,i){var dn=dayDone(i+1),lk=(i+1)>uD;return '<button type="button" class="chip" data-act="day" data-v="'+(i+1)+'" aria-pressed="'+(state.day===i+1)+'"'+(lk?' aria-disabled="true" style="opacity:.55"':'')+'>'+(dn?'✔ ':lk?'🔒 ':'')+'Dia '+(i+1)+'</button>';}).join('')+'</div>';
-  var dd=d.tasks.filter(function(t,ti){return state.done[dk(di,ti)];}).length,dayOk=dd===d.tasks.length;
-  var rem=[],fin=[];d.tasks.forEach(function(t,ti){(state.done[dk(di,ti)]?fin:rem).push(ti);});
+  var dd=d.tasks.filter(function(t,ti){return state.done[tk(di,ti)];}).length,dayOk=dd===d.tasks.length;
+  var rem=[],fin=[];d.tasks.forEach(function(t,ti){(state.done[tk(di,ti)]?fin:rem).push(ti);});
   var dd=fin.length,dayOk=dd===d.tasks.length;
-  function trow(ti){var t=d.tasks[ti],key=dk(di,ti),on=!!state.done[key];
+  function trow(ti){var t=d.tasks[ti],key=tk(di,ti),on=!!state.done[key];
     return '<div class="task'+(on?' done':'')+'"><button type="button" class="check" role="checkbox" aria-checked="'+on+'" aria-label="Marcar como feita: '+esc(t[0])+'" data-act="task" data-v="'+key+'">'+(on?'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>':'')+'</button>'+
       '<div class="ttxt"><span class="pt">'+(t[2]||'')+'</span><br>'+esc(t[0])+'<br><button type="button" class="linkbtn" data-act="go" data-v="'+t[1].join('|')+'">Abrir'+(on?' de novo':'')+'</button>'+'</div></div>';}
   if(!dayOk){var nt=d.tasks[rem[0]];
     h+='<div class="card stack"><div><p class="eyebrow">Dia '+di+' de '+DAYS.length+' · '+d.t+'</p><h3>Agora: '+esc(nt[0])+'</h3></div><p class="pt">'+(nt[2]||'')+' · tarefa '+(dd+1)+' de '+d.tasks.length+'</p><div class="bar" aria-hidden="true"><i style="width:'+Math.round(dd/d.tasks.length*100)+'%"></i></div>'+
-      '<div class="row"><button type="button" class="btn" data-act="go" data-v="'+nt[1].join('|')+'">Abrir agora</button><button type="button" class="btn ghost" data-act="task" data-v="'+dk(di,rem[0])+'">Já fiz ✔</button></div></div>';
+      '<div class="row"><button type="button" class="btn" data-act="go" data-v="'+nt[1].join('|')+'">Abrir agora</button><button type="button" class="btn ghost" data-act="task" data-v="'+tk(di,rem[0])+'">Já fiz ✔</button></div></div>';
     if(rem.length>1)h+='<div class="card stack"><p class="eyebrow">Depois, neste dia · faltam '+(rem.length-1)+'</p><div>'+rem.slice(1).map(trow).join('')+'</div></div>';
   }else{
     h+='<div class="card stack"><div><p class="eyebrow">Dia '+di+' de '+DAYS.length+'</p><h3>Dia '+di+' realizado! ✔</h3></div>'+
@@ -957,7 +978,7 @@ function viewHoje(){
   MS.lembrete='<div class="card stack"><div><p class="eyebrow">Lembrete</p><h3>Estudar todos os dias</h3></div><p class="lead">Escolha a hora do seu estudo. O botão abre o Google Agenda com um evento que se repete todo dia e avisa no celular.</p><label class="f" for="remtime">Hora do estudo<input type="time" id="remtime" value="'+esc(state.remtime)+'"></label><div class="row"><a class="btn" id="remlink" href="'+remUrl()+'" target="_blank" rel="noopener">Colocar no Google Agenda</a></div><p class="pt">Se preferir, crie um alarme no relógio do celular com o nome "Inglês e francês". O app não consegue tocar alarme sozinho.</p></div>';
   MS.voz='<div class="card stack"><div><p class="eyebrow">Voz</p><h3>Voz do professor</h3></div><div class="chips" role="group" aria-label="Professora ou professor">'+[['f','👩‍🏫 Professora'],['m','👨‍🏫 Professor']].map(function(g){return '<button type="button" class="chip" data-act="vgender" data-v="'+g[0]+'" aria-pressed="'+(LS.get('vg','f')===g[0])+'">'+g[1]+'</button>';}).join('')+'</div><div class="row"><button type="button" class="chip" data-act="'+(capOff?'capon':'capoff')+'" aria-pressed="'+(!capOff)+'">'+(capOff?'Legenda desligada. Ligar':'Legenda ligada: texto e tradução na tela')+'</button></div><div class="row"><button type="button" class="chip" data-act="phon" aria-pressed="'+phOn+'">'+(phOn?'Como falar (pronúncia em português) ligado':'Como falar desligado. Ligar')+'</button></div><p class="lead">A voz vem do seu aparelho. Escolha a que soa mais clara em cada idioma. As melhores costumam ter "Google", "Natural" ou "Premium" no nome. Toque em Testar para ouvir.</p>'+voiceSel('en','Voz em inglês','en-US',voice)+voiceSel('fr','Voz em francês','fr-FR',frVoice)+voiceSel('de','Voz em alemão','de-DE',deVoice)+voiceSel('pt','Voz em português (professor)','pt-BR',ptVoice)+
     '<label class="f" for="nrate">Velocidade normal<select id="nrate"><option value="0.9"'+(state.normRate===0.9?' selected':'')+'>Rápida</option><option value="0.85"'+(state.normRate===0.85?' selected':'')+'>Normal</option><option value="0.75"'+(state.normRate===0.75?' selected':'')+'>Devagar</option><option value="0.65"'+(state.normRate===0.65?' selected':'')+'>Bem devagar</option></select></label><label class="f" for="vrate">Velocidade do botão Lenta<select id="vrate"><option value="0.3"'+(state.slowRate===0.3?' selected':'')+'>Hiper lenta</option><option value="0.4"'+(state.slowRate===0.4?' selected':'')+'>Super lenta</option><option value="0.5"'+(state.slowRate===0.5?' selected':'')+'>Muito lenta</option><option value="0.6"'+(state.slowRate===0.6?' selected':'')+'>Lenta</option><option value="0.72"'+(state.slowRate===0.72?' selected':'')+'>Um pouco devagar</option><option value="0.82"'+(state.slowRate===0.82?' selected':'')+'>Quase normal</option></select></label></div>';
-  MS.rep='<div class="card stack"><div><p class="eyebrow">Regra do curso</p><h3>Ouvir e repetir 5 vezes por dia</h3></div>'+
+  MS.rep='<div class="card stack" id="repcard"><div><p class="eyebrow">Regra do curso</p><h3>Ouvir e repetir 5 vezes por dia</h3></div>'+
     '<p class="lead">Escolha um texto, ouça e repita junto, copiando o som da voz. Não precisa entender todas as palavras.</p>'+
     '<div class="chips" role="group" aria-label="Texto">'+textsFor().map(function(k){return [k,k==='anderson'?'Minha apresentação':k==='rotina'?'Minha rotina':TEXTS[k].name];}).map(function(x){return '<button type="button" class="chip" data-act="reptext" data-v="'+x[0]+'" aria-pressed="'+(state.repText===x[0])+'">'+x[1]+'</button>';}).join('')+'</div>'+
     '<div class="row sp"><div class="dots" aria-label="'+reps+' de 5 repetições hoje">'+[0,1,2,3,4].map(function(i){return '<i class="'+(i<reps?'on':'')+'"></i>';}).join('')+'</div>'+
@@ -2963,10 +2984,27 @@ function visSubs(){var L=({en:AULA_SUBS,fr:AULA_SUBS_FR,de:AULA_SUBS_DE})[state.
   return L.filter(function(x){var id=x[0];if(id==='professor')return true;if(id==='dialogos'){var r=rngA(MKc().d,a);return DIALOGS.length>r[0];}if(id==='textos')return a==='1A';return subAula(id)===a;});}
 function aulaBar(){var AL=AULAS[state.lang];return '<div class="chips" role="group" aria-label="Aula do curso">'+AL.map(function(a){var op=aulaOpen(a),dn=aulaDone(a);return '<button type="button" class="chip" data-act="setaula" data-v="'+a+'" aria-pressed="'+(state.aula===a)+'"'+(op?'':' aria-disabled="true" style="opacity:.55"')+'>'+(dn?'✔ ':op?'':'🔒 ')+'Aula '+a+'</button>';}).join('')+'<button type="button" class="chip" data-act="ddgocurso">Aulas 3 a 10 · Nível Básico ▸</button></div>';}
 function dkA(a,d,t){return 'v2'+state.lang+(a==='1A'?'':a)+'d'+d+'t'+t;}
+function tkA(a,d,x){return x&&x.k?'v2'+state.lang+(a==='1A'?'':a)+'d'+d+'x'+x.k:dkA(a,d,x&&x.oi!=null?x.oi:0);}
+function tk(d,t){return tkA(state.aula,d,DAYS[d-1].tasks[t]);}
+function xtraDays(lg,aula,days){var mig=LS.get('xmig',{}),mk=lg+aula,ch=false;
+  var out=days.map(function(day,i){var orig=day.tasks.map(function(t,oi){var c=t.slice();c.oi=oi;return c;}),pi=-1;
+    orig.forEach(function(t,j){if(pi<0&&t[1][0]==='aula'&&t[1][1]==='professor')pi=j;});
+    var pr=pi>=0?orig.splice(pi,1)[0]:(function(){var c=['Ouvir o professor explicar de novo',['aula','professor'],'Escutar'];c.k='xp';return c;})();
+    var car=['Modo carro: 10 minutos ouvindo',['car'],'Escutar'];car.k='xc';var drl=['Treino do dia: 5 minutos',['drill'],'Falar'];drl.k='xd';
+    var tasks=[pr,car,drl].concat(orig);
+    if(!mig[mk]&&lg===state.lang){var all=orig.length&&orig.every(function(t){return state.done[dkA(aula,i+1,t.oi)];})&&(pr.k?true:state.done[dkA(aula,i+1,pr.oi)]);
+      if(all)tasks.forEach(function(t){if(t.k){var key=tkA(aula,i+1,t);if(!state.done[key]){state.done[key]=true;ch=true;}}});}
+    return {t:day.t,tasks:tasks};});
+  if(lg===state.lang&&!mig[mk]){mig[mk]=1;LS.set('xmig',mig);if(ch)LS.set('done',state.done);}
+  return out;}
+function markExtra(kind){var k=null;try{k=jCur();}catch(e){}if(!k)return;
+  if(jOld(k)){if(state.aula!==k)return;var di=state.day,d=DAYS[di-1];if(!d)return;d.tasks.forEach(function(t,ti){if(t[1][0]===kind){var key=tk(di,ti);if(!state.done[key]){state.done[key]=true;LS.set('done',state.done);}}});}
+  else{var d2=cuDay(k);if(d2>=CU_PLAN.length)return;var u=cuPlan()[k]||{};CU_PLAN[d2].tasks.forEach(function(t){if(t[1]===kind&&!u['d'+d2+'t'+t.k])cuSetTask(k,d2,t.k,true);});}}
 function dayLS(){return (state.lang==='en'?'day':'day_'+state.lang)+(state.aula&&state.aula!=='1A'?'_'+state.aula:'');}
-function aulaDone(a){var ds=genDays(state.lang,a);for(var i=0;i<ds.length;i++)for(var t=0;t<ds[i].tasks.length;t++)if(!state.done[dkA(a,i+1,t)])return false;return true;}
+function aulaDone(a){var ds=genDays(state.lang,a);for(var i=0;i<ds.length;i++)for(var t=0;t<ds[i].tasks.length;t++)if(!state.done[tkA(a,i+1,ds[i].tasks[t])])return false;return true;}
 function aulaOpen(a){var L=AULAS[state.lang],i=L.indexOf(a);return isFree()||i<=0||aulaDone(L[i-1]);}
-function genDays(lg,aula){
+function genDays(lg,aula){return xtraDays(lg,aula,genDaysRaw(lg,aula));}
+function genDaysRaw(lg,aula){
   if(aula==='1B')return lg==='en'?genDays1B():xlDays(lg,genDays1B());
   if(aula==='2')return lg==='en'?genDays2():xlDays(lg,genDays2());
   var VB={en:'TO BE',fr:'ÊTRE e AVOIR',de:'SEIN e HABEN'}[lg],ID=lg==='en'?'textos':'idade';
@@ -3081,7 +3119,7 @@ function genDays1B(){
       cump,reps,['Prova final: conversar com o professor',['trilha'],'Conversar']]}
   ];
 }
-function dayDone(i){var d=DAYS[i-1];if(!d)return false;for(var t=0;t<d.tasks.length;t++)if(!state.done[dk(i,t)])return false;return true;}
+function dayDone(i){var d=DAYS[i-1];if(!d)return false;for(var t=0;t<d.tasks.length;t++)if(!state.done[tk(i,t)])return false;return true;}
 function isFree(){return !!LS.get('livre2',true);}
 function freeChip(){var f=isFree();return '<div class="chips"><button type="button" class="chip" data-act="ddfree" aria-pressed="'+f+'">'+(f?'🔓 Modo livre ligado: tudo aberto':'🔒 Modo livre: abrir todas as aulas e dias')+'</button></div>';}
 function unlockedDay(){if(isFree())return DAYS.length+1;for(var i=1;i<=DAYS.length;i++)if(!dayDone(i))return i;return DAYS.length+1;}
@@ -4317,6 +4355,7 @@ function viewDia(){
   if(dd.page==='drill'){if(!dd.dr)drNew(drG());return drillHtml();}
   if(dd.page==='sons')return ddSons();
   if(dd.page==='trad')return trxHtml();
+  if(dd.page==='minhas')return minhasHtml();
   if(dd.page==='txts')return txListHtml();
   if(dd.page==='txt')return txPageHtml();
   if(dd.page==='esc'){if(dd.escLg!==state.lang||!dd.esc||!dd.esc[0]||!dd.esc[0].ln){dd.esc=carProgram();dd.escLg=state.lang;}return ddEscuta();}
@@ -4358,7 +4397,7 @@ function ddAct(a,el){
   switch(a){
     case 'ddth':dd.pday=null;dd.fromHoje=false;if(/^u\d/.test(v)&&!cuOpen(+v.slice(1))){toast('Termine os 7 dias da Aula '+(+v.slice(1)-1)+' para abrir esta aula.');return true;}stopAll();dd.page='';dd.th=v;dd.mode=/^u\d/.test(v)?'plano':'ouvir';dd.spkOk={};dd.deck=null;dd.ex=null;dd.spk={i:0,val:'',res:null};LS.set('dd_th',v);render();return true;
     case 'ddback':stopAll();dd.busy=false;txp.busy=false;if(dd.page&&dd.page!=='txt'&&dd.ret){var rt=dd.ret;dd.ret=null;dd.page='';act('tab',{dataset:{v:rt}});return true;}if(dd.fromHoje&&!dd.page){dd.fromHoje=false;act('tab',{dataset:{v:J.home==='missao'?'missao':'hoje'}});return true;}if(dd.page==='txt'){dd.page='txts';render();return true;}if(dd.page){dd.page='';render();return true;}if(dd.deck&&!dd.deck.thId){dd.deck=null;dd.mode='ouvir';render();return true;}dd.th='';dd.deck=null;dd.ex=null;LS.set('dd_th','');render();return true;
-    case 'ddmode':stopAll();dd.busy=false;dd.mode=v;LS.set('dd_mode',v);if(state.tab!=='diaadia'){dd.page='';dd.fromHoje=true;act('tab',{dataset:{v:'diaadia'}});return true;}render(true);return true;
+    case 'ddmode':if(v==='car'||v==='drill'){act('pgo',{dataset:{v:v==='car'?'dd:ddesc':'dd:dddrill'}});return true;}stopAll();dd.busy=false;dd.mode=v;LS.set('dd_mode',v);if(state.tab!=='diaadia'){dd.page='';dd.fromHoje=true;act('tab',{dataset:{v:'diaadia'}});return true;}render(true);return true;
     case 'ddtips':dd.tips=!dd.tips;render(true);return true;
     case 'ddrev':ddStartDeck('');return true;
     case 'ddcards':ddStartDeck(dd.th);return true;
@@ -4376,7 +4415,7 @@ function ddAct(a,el){
     case 'ddnext':(function(){var x=dd.ex;stopAll();x.i++;x.ans=null;if(x.i>=x.items.length){x.done=true;var pct=Math.round(x.right/x.items.length*100),m=ddOkMap();if(!(m[x.th]>=pct))m[x.th]=pct;LS.set('dd_ok_'+state.lang,m);markStudied();ddPlanMark('exerc',pct);}render(true);var nx=x.items[x.i];if(!x.done&&nx&&nx.k==='listen')speak(nx.say);})();return true;
     case 'ddfree':(function(){var f=!isFree();LS.set('livre2',f);toast(f?'Modo livre ligado: todas as aulas e dias estão abertos. Seu progresso continua guardado.':'Modo livre desligado: os dias voltam a abrir em ordem.');if(state.tab!=='diaadia'){DAYS=genDays(state.lang,state.aula);}render(true);})();return true;
     case 'ddpday':dd.pday=parseInt(v,10);render(true);return true;
-    case 'ddtask':(function(){var p=v.split('|'),u=cuPlan()[dd.th]||{},k='d'+p[0]+'t'+p[1];cuSetTask(dd.th,+p[0],+p[1],!u[k]);if(!u[k])markStudied();render(true);})();return true;
+    case 'ddtask':(function(){var p=v.split('|'),u=cuPlan()[dd.th]||{},k='d'+p[0]+'t'+p[1];cuSetTask(dd.th,+p[0],/^\d+$/.test(p[1])?+p[1]:p[1],!u[k]);if(!u[k])markStudied();render(true);})();return true;
     case 'ddprof':if(cuProf.busy){stopAll();cuProf.busy=false;render(true);return true;}cuProfPlay(ddTheme(dd.th));return true;
     case 'ddvoc':if(dd.busy){stopAll();dd.busy=false;render(true);return true;}ddShadow(ddTheme(dd.th).voc.map(function(w){return w[0];}),true,'palavras');toast('Repita cada palavra no silêncio depois da voz.');return true;
     case 'ddgocurso':stopAll();quiz=null;state.tab='diaadia';LS.set('tab','diaadia');dd.page='';dd.th='';dd.deck=null;render();return true;
@@ -5317,9 +5356,15 @@ var CU_PLAN=[
  {t:'Revisão',tasks:[['Ouvir e repetir as palavras','palavras'],['Cartões de revisão','cartoes'],['Fazer os exercícios','exerc']]},
  {t:'Prova da aula',tasks:[['Prova: exercícios com 80% ou mais','exerc','80'],['Falar todas as frases da aula','falar','all']]}
 ];
+CU_PLAN=CU_PLAN.map(function(day){var orig=day.tasks.map(function(t,i){var c=t.slice();c.k=i;return c;}),pi=-1;orig.forEach(function(t,i){if(pi<0&&t[1]==='prof')pi=i;});
+  var pr=pi>=0?orig.splice(pi,1)[0]:(function(){var c=['Ouvir o professor explicar de novo','prof'];c.k='xp';return c;})();
+  var car=['🎧 Modo carro: 10 minutos ouvindo','car'];car.k='xc';var drl=['🧩 Treino do dia: 5 minutos','drill'];drl.k='xd';
+  return {t:day.t,tasks:[pr,car,drl].concat(orig)};});
+function cuMig(){var f='cu_xmig_'+state.lang;if(LS.get(f,false))return;var P=cuPlan(),ch=false;Object.keys(P).forEach(function(id){var u=P[id];CU_PLAN.forEach(function(day,d){var o=day.tasks.filter(function(t){return typeof t.k==='number';});
+  if(o.length&&o.every(function(t){return u['d'+d+'t'+t.k];}))day.tasks.forEach(function(t){if(typeof t.k==='string'&&!u['d'+d+'t'+t.k]){u['d'+d+'t'+t.k]=1;ch=true;}});});});if(ch)LS.set('dd_plan_'+state.lang,P);LS.set(f,true);}
 function cuList(){return CU[state.lang]||CU.en;}
 function cuPlan(){return LS.get('dd_plan_'+state.lang,{});}
-function cuDay(id){var u=cuPlan()[id]||{};for(var d=0;d<CU_PLAN.length;d++){for(var t=0;t<CU_PLAN[d].tasks.length;t++)if(!u['d'+d+'t'+t])return d;}return CU_PLAN.length;}
+function cuDay(id){cuMig();var u=cuPlan()[id]||{};for(var d=0;d<CU_PLAN.length;d++){for(var t=0;t<CU_PLAN[d].tasks.length;t++)if(!u['d'+d+'t'+CU_PLAN[d].tasks[t].k])return d;}return CU_PLAN.length;}
 function cuOpen(n){return isFree()||n<=3||cuDay('u'+(n-1))>=CU_PLAN.length;}
 function cuOpenList(){return cuList().filter(function(u){return cuOpen(u.n);});}
 function cuSetTask(id,d,t,on){var P=cuPlan(),u=P[id]||{};if(on)u['d'+d+'t'+t]=1;else delete u['d'+d+'t'+t];P[id]=u;LS.set('dd_plan_'+state.lang,P);}
@@ -5328,14 +5373,14 @@ function ddPlanMark(kind,val){
   var d=cuDay(th.id);if(d>=CU_PLAN.length)return;
   var u=cuPlan()[th.id]||{},T=CU_PLAN[d].tasks;
   for(var t=0;t<T.length;t++){
-    if(T[t][1]!==kind||u['d'+d+'t'+t])continue;
+    if(T[t][1]!==kind||u['d'+d+'t'+T[t].k])continue;
     var need=T[t][2];
     if(need==='80'&&!(val>=80)){toast('Para passar na prova são 80%. Tente de novo!');return;}
     if(need==='5'&&!(val>=5)){if(val)toast('Frases certas hoje: '+val+' de 5.');return;}
     if(need==='all'&&!(val>=th.ph.length)){if(val)toast('Frases certas: '+val+' de '+th.ph.length+'.');return;}
-    cuSetTask(th.id,d,t,true);markStudied();
+    cuSetTask(th.id,d,T[t].k,true);markStudied();
     var nd=cuDay(th.id);
-    if(nd>=CU_PLAN.length)toast(th.mod?('🎉 Missão '+th.n+' concluída!'+(th.n<10?' A Missão '+(th.n+1)+' foi liberada.':' Você terminou o Inglês Missionário!')):('🎉 Aula '+th.n+' concluída!'+(th.n<10?' A Aula '+(th.n+1)+' foi liberada.':' Você terminou o módulo básico!')));
+    if(nd>=CU_PLAN.length)toast(th.mod?('🎉 Missão '+th.n+' concluída!'+(th.n<10?' A Missão '+(th.n+1)+' foi liberada.':' Você terminou o '+miName()+'!')):('🎉 Aula '+th.n+' concluída!'+(th.n<10?' A Aula '+(th.n+1)+' foi liberada.':' Você terminou o módulo básico!')));
     else if(nd>d)toast('✔ Dia '+(d+1)+' completo! O Dia '+(nd+1)+' foi liberado.');
     else toast('✔ Tarefa feita: '+T[t][0]);
     return;
@@ -5353,8 +5398,8 @@ function cuPlanHtml(th){
   var h='<div class="card stack"><div><p class="eyebrow">Plano de 7 dias</p><h3>'+(cur>=CU_PLAN.length?'Aula concluída! 🎉':'Dia '+(cur+1)+' · '+esc(CU_PLAN[cur].t))+'</h3></div>';
   h+='<div class="dots" aria-label="Dia '+Math.min(real+1,7)+' de 7">'+CU_PLAN.map(function(_,i){return '<i class="'+(i<real?'on':'')+'"></i>';}).join('')+'</div>';
   if(cur<CU_PLAN.length){
-    h+='<p class="lead">Faça as tarefas de hoje. Elas ficam marcadas sozinhas quando você termina. O dia seguinte abre quando todas estiverem feitas.</p><div>'+CU_PLAN[cur].tasks.map(function(tk,t){var ok=!!u['d'+cur+'t'+t];
-      return '<div class="line"><button type="button" class="chip" data-act="ddtask" data-v="'+cur+'|'+t+'" aria-pressed="'+ok+'" aria-label="Marcar tarefa" style="flex:none;padding:6px 11px">'+(ok?'✔':'○')+'</button><div style="flex:1"><p style="margin:0'+(ok?';text-decoration:line-through;opacity:.6':'')+'">'+esc(tk[0])+'</p></div><button type="button" class="btn ghost" data-act="ddmode" data-v="'+tk[1]+'" style="flex:none;padding:8px 14px">Abrir</button></div>';}).join('')+'</div>';
+    h+='<p class="lead">Faça as tarefas de hoje. Elas ficam marcadas sozinhas quando você termina. O dia seguinte abre quando todas estiverem feitas.</p><div>'+CU_PLAN[cur].tasks.map(function(tk,t){var ok=!!u['d'+cur+'t'+tk.k];
+      return '<div class="line"><button type="button" class="chip" data-act="ddtask" data-v="'+cur+'|'+tk.k+'" aria-pressed="'+ok+'" aria-label="Marcar tarefa" style="flex:none;padding:6px 11px">'+(ok?'✔':'○')+'</button><div style="flex:1"><p style="margin:0'+(ok?';text-decoration:line-through;opacity:.6':'')+'">'+esc(tk[0])+'</p></div><button type="button" class="btn ghost" data-act="ddmode" data-v="'+tk[1]+'" style="flex:none;padding:8px 14px">Abrir</button></div>';}).join('')+'</div>';
   }else h+='<p class="lead">Você completou os 7 dias. Continue revisando os cartões: eles voltam no dia certo.</p>';
   h+='</div>';
   if(isFree())h+='<p class="pt">Modo livre: toque em um dia para ver as tarefas dele.</p><div class="chips">'+CU_PLAN.map(function(p,i){return '<button type="button" class="chip" data-act="ddpday" data-v="'+i+'" aria-pressed="'+(i===cur)+'">'+(i<real?'✔ ':'')+'Dia '+(i+1)+' · '+esc(p.t)+'</button>';}).join('')+'</div>';
@@ -5811,23 +5856,170 @@ var CAR_SONGS=[
  ['Way Maker','Leeland','Way Maker Leeland'],
  ['10,000 Reasons (Bless the Lord)','Matt Redman','10,000 Reasons Matt Redman'],
  ['Goodness of God','Bethel Music','Goodness of God Bethel Music']];
+/* ---------- MÚSICAS: por idioma, com Spotify e YouTube (com letra) ---------- */
+var CAR_SONGS_L={
+ en:CAR_SONGS,
+ fr:[['10 000 raisons (Bénis le Seigneur)','Matt Redman · versão em francês','10 000 raisons Bénis le Seigneur'],
+     ['Faiseur de chemin (Way Maker)','Versão em francês','Faiseur de chemin Way Maker'],
+     ['Oceans (en français)','Hillsong United · versão em francês','Oceans Hillsong en français'],
+     ['Quel beau nom (What a Beautiful Name)','Hillsong · versão em francês','Quel beau nom Hillsong'],
+     ["Je louerai l'Éternel",'Louvor francês tradicional',"Je louerai l'Éternel de tout mon coeur"]],
+ de:[['10.000 Gründe','Matt Redman · versão em alemão','10.000 Gründe Matt Redman deutsch'],
+     ['Way Maker (Deutsch)','Versão em alemão','Way Maker deutsch Lobpreis'],
+     ['Oceans (Deutsch)','Hillsong United · versão em alemão','Oceans Hillsong deutsch'],
+     ['Was für ein schöner Name','Hillsong · versão em alemão','Was für ein schöner Name Hillsong'],
+     ['Herr, ich komme zu dir','Albert Frey','Herr ich komme zu dir Albert Frey']]};
+function songsHtml(){
+  var L=state.lang,S=CAR_SONGS_L[L]||CAR_SONGS,lyr={en:'lyrics',fr:'paroles',de:'Text'}[L]||'lyrics';
+  return '<div class="card stack"><h3>🎵 Músicas gospel em '+LN[L]+'</h3><p class="lead">As músicas têm direitos autorais, então o áudio e a letra não ficam dentro do app. Toque em <b>YouTube</b> para abrir vídeos com a letra na tela, ou em <b>Spotify</b> para ouvir.</p><div>'+
+    S.map(function(s){return '<div class="line"><span style="font-size:1.4rem;flex:none" aria-hidden="true">🎵</span><div style="flex:1"><p class="en" style="margin:0">'+esc(s[0])+'</p><p class="pt">'+esc(s[1])+'</p></div>'+
+      '<a class="btn ghost" style="flex:none;padding:8px 12px;text-decoration:none" href="https://www.youtube.com/results?search_query='+encodeURIComponent(s[2]+' '+lyr)+'" target="_blank" rel="noopener">▶ YouTube</a>'+
+      '<a class="btn ghost" style="flex:none;padding:8px 12px;text-decoration:none" href="https://open.spotify.com/search/'+encodeURIComponent(s[2])+'" target="_blank" rel="noopener">Spotify</a></div>';}).join('')+'</div></div>';
+}
+
+/* ---------- VERSÍCULOS (traduções em domínio público: King James, Louis Segond 1910, Lutero 1912) ---------- */
+var VERS=[
+ ['João 3:16','Porque Deus amou o mundo de tal maneira que deu o seu Filho unigênito.','For God so loved the world, that he gave his only begotten Son.','John 3:16',"Car Dieu a tant aimé le monde qu'il a donné son Fils unique.",'Jean 3:16','Also hat Gott die Welt geliebt, daß er seinen eingeborenen Sohn gab.','Johannes 3:16'],
+ ['Salmo 23:1','O Senhor é o meu pastor; nada me faltará.','The LORD is my shepherd; I shall not want.','Psalm 23:1',"L'Éternel est mon berger: je ne manquerai de rien.",'Psaume 23:1','Der HERR ist mein Hirte; mir wird nichts mangeln.','Psalm 23:1'],
+ ['Filipenses 4:13','Posso todas as coisas naquele que me fortalece.','I can do all things through Christ which strengtheneth me.','Philippians 4:13','Je puis tout par celui qui me fortifie.','Philippiens 4:13','Ich vermag alles durch den, der mich mächtig macht, Christus.','Philipper 4:13'],
+ ['João 14:6','Eu sou o caminho, a verdade e a vida; ninguém vem ao Pai, senão por mim.','I am the way, the truth, and the life: no man cometh unto the Father, but by me.','John 14:6','Je suis le chemin, la vérité, et la vie. Nul ne vient au Père que par moi.','Jean 14:6','Ich bin der Weg und die Wahrheit und das Leben; niemand kommt zum Vater denn durch mich.','Johannes 14:6'],
+ ['Mateus 11:28','Vinde a mim, todos os que estais cansados e sobrecarregados, e eu vos aliviarei.','Come unto me, all ye that labour and are heavy laden, and I will give you rest.','Matthew 11:28','Venez à moi, vous tous qui êtes fatigués et chargés, et je vous donnerai du repos.','Matthieu 11:28','Kommet her zu mir alle, die ihr mühselig und beladen seid; ich will euch erquicken.','Matthäus 11:28'],
+ ['Romanos 6:23','O salário do pecado é a morte, mas o dom gratuito de Deus é a vida eterna em Cristo Jesus, nosso Senhor.','For the wages of sin is death; but the gift of God is eternal life through Jesus Christ our Lord.','Romans 6:23',"Car le salaire du péché, c'est la mort; mais le don gratuit de Dieu, c'est la vie éternelle en Jésus-Christ notre Seigneur.",'Romains 6:23','Denn der Tod ist der Sünde Sold; aber die Gabe Gottes ist das ewige Leben in Christo Jesu, unserm HERRN.','Römer 6:23'],
+ ['Salmo 119:105','Lâmpada para os meus pés é a tua palavra e luz para o meu caminho.','Thy word is a lamp unto my feet, and a light unto my path.','Psalm 119:105','Ta parole est une lampe à mes pieds, et une lumière sur mon sentier.','Psaume 119:105',"Dein Wort ist meines Fußes Leuchte und ein Licht auf meinem Wege.",'Psalm 119:105'],
+ ['Provérbios 3:5','Confia no Senhor de todo o teu coração e não te apoies no teu próprio entendimento.','Trust in the LORD with all thine heart; and lean not unto thine own understanding.','Proverbs 3:5',"Confie-toi en l'Éternel de tout ton cœur, et ne t'appuie pas sur ta sagesse.",'Proverbes 3:5','Verlaß dich auf den HERRN von ganzem Herzen, und verlaß dich nicht auf deinen Verstand.','Sprüche 3:5'],
+ ['Isaías 41:10','Não temas, porque eu sou contigo; não te assombres, porque eu sou o teu Deus.','Fear thou not; for I am with thee: be not dismayed; for I am thy God.','Isaiah 41:10','Ne crains rien, car je suis avec toi; ne promène pas des regards inquiets, car je suis ton Dieu.','Ésaïe 41:10','Fürchte dich nicht, ich bin mit dir; weiche nicht, denn ich bin dein Gott.','Jesaja 41:10'],
+ ['1 João 4:8','Aquele que não ama não conhece a Deus, porque Deus é amor.','He that loveth not knoweth not God; for God is love.','1 John 4:8',"Celui qui n'aime pas n'a pas connu Dieu, car Dieu est amour.",'1 Jean 4:8','Wer nicht liebhat, der kennt Gott nicht; denn Gott ist die Liebe.','1. Johannes 4:8'],
+ ['Salmo 118:24','Este é o dia que o Senhor fez; regozijemo-nos e alegremo-nos nele.','This is the day which the LORD hath made; we will rejoice and be glad in it.','Psalm 118:24',"C'est ici la journée que l'Éternel a faite: qu'elle soit pour nous un sujet d'allégresse et de joie!",'Psaume 118:24','Dies ist der Tag, den der HERR macht; lasset uns freuen und fröhlich darinnen sein.','Psalm 118:24'],
+ ['Mateus 6:33','Buscai primeiro o reino de Deus e a sua justiça, e todas essas coisas vos serão acrescentadas.','But seek ye first the kingdom of God, and his righteousness; and all these things shall be added unto you.','Matthew 6:33','Cherchez premièrement le royaume et la justice de Dieu; et toutes ces choses vous seront données par-dessus.','Matthieu 6:33','Trachtet am ersten nach dem Reich Gottes und nach seiner Gerechtigkeit, so wird euch solches alles zufallen.','Matthäus 6:33'],
+ ['Romanos 8:28','Sabemos que todas as coisas cooperam para o bem daqueles que amam a Deus.','And we know that all things work together for good to them that love God.','Romans 8:28','Nous savons, du reste, que toutes choses concourent au bien de ceux qui aiment Dieu.','Romains 8:28','Wir wissen aber, daß denen, die Gott lieben, alle Dinge zum Besten dienen.','Römer 8:28'],
+ ['1 Tessalonicenses 5:17','Orai sem cessar.','Pray without ceasing.','1 Thessalonians 5:17','Priez sans cesse.','1 Thessaloniciens 5:17','Betet ohne Unterlaß.','1. Thessalonicher 5:17'],
+ ['Filipenses 4:4','Alegrai-vos sempre no Senhor; outra vez digo: alegrai-vos.','Rejoice in the Lord alway: and again I say, Rejoice.','Philippians 4:4','Réjouissez-vous toujours dans le Seigneur; je le répète, réjouissez-vous.','Philippiens 4:4','Freuet euch in dem HERRN allewege! Und abermals sage ich: Freuet euch!','Philipper 4:4'],
+ ['Hebreus 13:8','Jesus Cristo é o mesmo ontem, hoje e eternamente.','Jesus Christ the same yesterday, and to day, and for ever.','Hebrews 13:8','Jésus-Christ est le même hier, aujourd\'hui, et éternellement.','Hébreux 13:8','Jesus Christus gestern und heute und derselbe auch in Ewigkeit.','Hebräer 13:8'],
+ ['Mateus 28:19','Ide, fazei discípulos de todas as nações, batizando-os em nome do Pai, do Filho e do Espírito Santo.','Go ye therefore, and teach all nations, baptizing them in the name of the Father, and of the Son, and of the Holy Ghost.','Matthew 28:19','Allez, faites de toutes les nations des disciples, les baptisant au nom du Père, du Fils et du Saint-Esprit.','Matthieu 28:19','Darum gehet hin und lehret alle Völker und taufet sie im Namen des Vaters und des Sohnes und des heiligen Geistes.','Matthäus 28:19'],
+ ['Josué 1:9','Sê forte e corajoso; não temas, nem te espantes, porque o Senhor, teu Deus, é contigo por onde quer que andares.','Be strong and of a good courage; be not afraid, neither be thou dismayed: for the LORD thy God is with thee whithersoever thou goest.','Joshua 1:9',"Fortifie-toi et prends courage. Ne t'effraie point et ne t'épouvante point, car l'Éternel, ton Dieu, est avec toi dans tout ce que tu entreprendras.",'Josué 1:9','Sei getrost und unverzagt, laß dir nicht grauen und entsetze dich nicht; denn der HERR, dein Gott, ist mit dir in allem, was du tun wirst.','Josua 1:9'],
+ ['Romanos 3:23','Pois todos pecaram e carecem da glória de Deus.','For all have sinned, and come short of the glory of God.','Romans 3:23','Car tous ont péché et sont privés de la gloire de Dieu.','Romains 3:23','Sie sind allzumal Sünder und mangeln des Ruhmes, den sie bei Gott haben sollten.','Römer 3:23'],
+ ['Salmo 46:1','Deus é o nosso refúgio e fortaleza, socorro bem presente na angústia.','God is our refuge and strength, a very present help in trouble.','Psalm 46:1','Dieu est pour nous un refuge et un appui, un secours qui ne manque jamais dans la détresse.','Psaume 46:2','Gott ist unsre Zuversicht und Stärke, eine Hilfe in den großen Nöten.','Psalm 46:2']];
+function versDia(g,n){var L=state.lang,i0={en:2,fr:4,de:6}[L]||2,o=[];for(var k=0;k<n;k++){var v=VERS[((g-1)*n+k)%VERS.length];o.push({ref:v[i0+1],f:v[i0],pt:v[1]+' ('+v[0]+')'});}return o;}
+
+/* ---------- FRASES DO DIA A DIA (casa, igreja, rua) ---------- */
+var DIA=[
+ ['Bom dia! Como você está?','Good morning! How are you?','gud MÓR-nin! RÁU ar iu?','Bonjour ! Comment allez-vous ?','bõ-JUR! ko-MÃ ta-lê-VU?','Guten Morgen! Wie geht es Ihnen?','GU-ten MÓR-guen! vi GUÊT es Í-nen?'],
+ ['Estou bem, graças a Deus!','I am fine, thank God!','ái em FÁIN, THÉNK GÓD!','Je vais bien, grâce à Dieu !','je vé BIẼ, grás a DIÊ!','Mir geht es gut, Gott sei Dank!','mir GUÊT es GUT, GÓT zái DANK!'],
+ ['Boa tarde!','Good afternoon!','gud éf-ter-NUN!','Bon après-midi !','bõ-na-pré-mi-DÍ!','Guten Tag!','GU-ten TÁK!'],
+ ['Boa noite! Durma bem.','Good night! Sleep well.','gud NÁIT! SLIIP UÉL','Bonne nuit ! Dors bien.','bon NUÍ! dor BIẼ','Gute Nacht! Schlaf gut.','GU-te NÁXT! XLAF GUT'],
+ ['Você já almoçou?','Have you had lunch yet?','rév iu RÉD LÂNTCH IÉT?','Vous avez déjà déjeuné ?','vu-za-VÊ de-JÁ de-jê-NÊ?','Haben Sie schon zu Mittag gegessen?','RA-ben zi XÔN tsu MI-tak ge-GUÉ-sen?'],
+ ['Ainda não. Estou com fome.','Not yet. I am hungry.','nót IÉT. ái em RÂN-gri','Pas encore. J\'ai faim.','pa-zã-KÓR. je FẼ','Noch nicht. Ich habe Hunger.','NÓX NIXT. ix RA-be RUN-guer'],
+ ['Você está com sede?','Are you thirsty?','ar iu THÂRS-ti?','Vous avez soif ?','vu-za-VÊ SUÁF?','Haben Sie Durst?','RA-ben zi DURST?'],
+ ['Vamos comer juntos?','Shall we eat together?','xél uí IIT tu-GUÉ-dher?','On mange ensemble ?','õ MÃJ ã-SÃBL?','Wollen wir zusammen essen?','VÓ-len vir tsu-ZA-men É-sen?'],
+ ['A paz do Senhor!','The peace of the Lord!','dhe PIIS ov dhe LÓRD!','La paix du Seigneur !','la PÉ dü se-NIÊR!','Der Friede des Herrn!','der FRÍ-de des RÉRN!'],
+ ['Paz de Jesus!','Peace of Jesus!','PIIS ov DJÍ-zâs!','La paix de Jésus !','la PÉ de je-ZÜ!','Friede von Jesus!','FRÍ-de fon IÊ-zus!'],
+ ['Deus te abençoe!','God bless you!','GÓD BLÉS iu!','Que Dieu te bénisse !','ke DIÊ te be-NÍS!','Gott segne dich!','GÓT ZÉG-ne dix!'],
+ ['Amém! Glória a Deus!','Amen! Glory to God!','ÊI-mén! GLÓ-ri tu GÓD!','Amen ! Gloire à Dieu !','a-MÉN! GLUÁR a DIÊ!','Amen! Ehre sei Gott!','Á-men! Ê-re zái GÓT!'],
+ ['Muito obrigado!','Thank you very much!','THÉNK iu VÉ-ri MÂTCH!','Merci beaucoup !','mer-SÍ bô-KU!','Vielen Dank!','FÍ-len DANK!'],
+ ['De nada.','You are welcome.','iu ar UÉL-com','De rien.','de RIẼ','Gern geschehen.','GUÉRN ge-XÊ-en'],
+ ['Com licença.','Excuse me.','eks-KIÚZ mi','Excusez-moi.','eks-kü-zê-MUÁ','Entschuldigung.','ent-XUL-di-gung'],
+ ['Desculpe, não entendi.','Sorry, I did not understand.','SÓ-ri, ái did NÓT ân-der-STÉND','Pardon, je n\'ai pas compris.','par-DÕ, je né pa kõ-PRÍ','Entschuldigung, ich habe das nicht verstanden.','ent-XUL-di-gung, ix RA-be das NIXT fer-XTAN-den'],
+ ['Pode falar mais devagar?','Can you speak more slowly?','kén iu SPIIK MÓR SLÔU-li?','Pouvez-vous parler plus lentement ?','pu-vê-VU par-LÊ plü lãt-MÃ?','Können Sie langsamer sprechen?','KÖ-nen zi LANG-za-mer XPRÉ-xen?'],
+ ['Estou cansado hoje.','I am tired today.','ái em TÁI-erd tu-DÊI','Je suis fatigué aujourd\'hui.','je sui fa-ti-GUÊ ô-jur-DUÍ','Ich bin heute müde.','ix bin RÓI-te MÜ-de'],
+ ['Que horas são?','What time is it?','UÓT TÁIM iz it?','Quelle heure est-il ?','ké-LÊR é-TÍL?','Wie spät ist es?','vi XPÉT ist es?'],
+ ['Vou para a igreja.','I am going to church.','ái em GÔU-in tu TCHÂRTCH','Je vais à l\'église.','je vé a le-GLÍZ','Ich gehe in die Kirche.','ix GUÊ-e in di KIR-xe'],
+ ['Vamos orar?','Shall we pray?','xél uí PRÊI?','On prie ?','õ PRÍ?','Wollen wir beten?','VÓ-len vir BÊ-ten?'],
+ ['Tenha um bom dia!','Have a nice day!','rév a NÁIS DÊI!','Bonne journée !','bon jur-NÊ!','Einen schönen Tag!','ÁI-nen XÖ-nen TÁK!'],
+ ['Até amanhã!','See you tomorrow!','SII iu tu-MÓ-rôu!','À demain !','a de-MẼ!','Bis morgen!','bis MÓR-guen!'],
+ ['Seja bem-vindo à nossa casa!','Welcome to our home!','UÉL-com tu áuar RÔUM!','Bienvenue chez nous !','biẽ-ve-NÜ xê NU!','Willkommen bei uns!','vil-KÓ-men bái UNS!']];
+function diaPh(p){var L=state.lang,i={en:1,fr:3,de:5}[L]||1;return {f:p[i],pr:p[i+1],pt:p[0]};}
+function diaDoDia(g,n){var o=[];for(var k=0;k<n;k++)o.push(diaPh(DIA[((g-1)*n+k)%DIA.length]));return o;}
+function diaSecHtml(g){
+  var P=diaDoDia(g,5);
+  return '<div class="card stack"><h3>💬 Frases do dia a dia</h3><p class="lead">Frases de casa, da igreja e da rua. Ouça, repita em voz alta e use hoje mesmo.</p><div>'+
+    P.map(function(p){return '<div class="line">'+sayBtn(p.f)+ddSlowBtn(p.f)+'<div><p class="en">'+esc(p.f)+'</p><p class="ph">'+esc(p.pr)+'</p><p class="pt">'+esc(p.pt)+'</p></div></div>';}).join('')+
+    '</div><div class="row"><button type="button" class="btn ghost" data-act="mfplaydia">▶ Ouvir e repetir as 5</button></div></div>';
+}
+
+/* ---------- MINHAS FRASES E ROTINAS (a pessoa escreve; ficam no modo carro) ---------- */
+var mf={pt:'',f:'',busy:false,err:''};
+function mfList(){return LS.get('minhas_'+state.lang,[]);}
+function mfSave(l){LS.set('minhas_'+state.lang,l);}
+function minhasHtml(){
+  var L=mfList();
+  var h='<div class="stack"><p class="eyebrow">Minhas frases · '+LN[state.lang]+'</p><h2>✍️ Minhas frases e rotinas</h2><p class="lead">Escreva as frases da sua vida: sua rotina, seu trabalho, sua família, sua igreja. Elas entram no Modo carro para você decorar.</p></div>';
+  h+='<div class="row"><button type="button" class="btn ghost" data-act="ddback">← Voltar</button></div>';
+  h+='<div class="card stack"><h3>Nova frase</h3>'+
+    '<label class="f" for="mfpt">Em português<input id="mfpt" type="text" value="'+esc(mf.pt)+'" placeholder="Ex.: Eu acordo às seis e oro com a minha esposa."></label>'+
+    '<div class="row"><button type="button" class="btn ghost" data-act="mftr">'+(mf.busy?'Traduzindo…':'🌐 Traduzir para '+LN[state.lang].toLowerCase())+'</button></div>'+
+    '<label class="f" for="mff">Em '+LN[state.lang].toLowerCase()+' (confira e corrija se precisar)<input id="mff" type="text" value="'+esc(mf.f)+'"></label>'+
+    (mf.err?'<div class="fb bad">'+esc(mf.err)+'</div>':'')+
+    '<div class="row"><button type="button" class="btn" data-act="mfadd">Salvar frase</button>'+(mf.f?sayBtn(mf.f):'')+'</div></div>';
+  h+='<div class="card stack"><h3>Minhas frases ('+L.length+')</h3>'+(L.length?'<div>'+L.map(function(m,i){return '<div class="line">'+sayBtn(m[0])+'<div style="flex:1"><p class="en">'+esc(m[0])+'</p><p class="pt">'+esc(m[1])+'</p></div><button type="button" class="chip" data-act="mfdel" data-v="'+i+'" aria-label="Apagar frase" style="flex:none">🗑️</button></div>';}).join('')+'</div>'+
+    '<div class="row"><button type="button" class="btn ghost" data-act="mfplay">▶ Ouvir todas</button></div>':'<p class="pt">Ainda não tem nenhuma. Escreva a primeira acima.</p>')+'</div>';
+  h+=tip('Dica','A tradução automática ajuda, mas confira: se tiver dúvida, pergunte ao professor. Frases curtas são mais fáceis de decorar.');
+  return h;
+}
+function mfPlay(list){
+  stopAll();var my=seqToken;
+  (async function(){var wait=function(ms){return new Promise(function(r){setTimeout(r,ms);});};
+    for(var i=0;i<list.length;i++){if(my!==seqToken)break;
+      await speak(list[i].pt,true,'pt-BR');if(my!==seqToken)break;await wait(350);
+      await speak(list[i].f,true);if(my!==seqToken)break;await wait(1800+list[i].f.length*50);if(my!==seqToken)break;
+      await speak(list[i].f,true);if(my!==seqToken)break;await wait(700);}
+  })();
+}
+function mfAct(a,el){
+  var v=el.dataset?el.dataset.v:'';
+  var rd=function(){var p=document.getElementById('mfpt'),f=document.getElementById('mff');if(p)mf.pt=p.value;if(f)mf.f=f.value;};
+  switch(a){
+    case 'mftr':rd();if(!mf.pt.trim()){mf.err='Escreva a frase em português primeiro.';render(true);return true;}
+      mf.busy=true;mf.err='';render(true);
+      trxTranslate(mf.pt.trim(),'pt',state.lang).then(function(t){mf.f=t;}).catch(function(){mf.err='Não consegui traduzir agora. Escreva a tradução você mesmo ou tente de novo.';}).then(function(){mf.busy=false;render(true);});return true;
+    case 'mfadd':rd();if(!mf.f.trim()||!mf.pt.trim()){mf.err='Preencha a frase em português e a tradução.';render(true);return true;}
+      var L=mfList();L.push([mf.f.trim(),mf.pt.trim()]);mfSave(L);mf.pt='';mf.f='';mf.err='';render(true);toast('Frase salva! Ela já entra no Modo carro.');return true;
+    case 'mfdel':var L2=mfList();L2.splice(+v,1);mfSave(L2);render(true);return true;
+    case 'mfplay':mfPlay(mfList().map(function(m){return {f:m[0],pt:m[1]};}));return true;
+    case 'mfplaydia':mfPlay(diaDoDia(dd.dr?dd.dr.g:drG(),5));return true;
+  }
+  return false;
+}
+
+/* ---------- MODO CARRO: muda a cada dia ---------- */
+function carConv(g){
+  var keys=Object.keys(TX[state.lang]||{}).filter(function(k){return /^(u|m)\d+$/.test(k);});
+  var mi=typeof cursoMi==='function'&&cursoMi()===true;
+  keys=keys.filter(function(k){return mi?k.charAt(0)==='m':k.charAt(0)==='u';});
+  var cur=null;try{cur=jCur();}catch(e){}
+  var out=[];if(cur&&txGet(cur))out.push(cur);
+  if(keys.length){var k2=keys[(g-1)%keys.length];if(out.indexOf(k2)<0)out.push(k2);else if(keys.length>1)out.push(keys[g%keys.length]);}
+  return out;
+}
 function carProgram(){
-  var segs=[],T=function(id){return txGet(id);};
-  [['eu','Quem sou eu'],['familia','Minha família'],['rotina','Minha rotina']].forEach(function(p){var x=T(p[0]);if(x)segs.push({t:p[1],e:x.e,kind:'tx',ln:x.ln});});
-  var ph=ddListenList().slice(0,10);if(ph.length)segs.push({t:'Frases para revisar',e:'🃏',kind:'ph',ln:ph.map(function(p){return ['',p[0],p[1].replace(/ \(.*\)$/,'')];})});
-  [['painosso','Pai Nosso'],['salmo23','Salmo 23']].forEach(function(p){var x=T(p[0]);if(x)segs.push({t:p[1],e:x.e,kind:'tx',ln:x.ln});});
+  var g=drG(),segs=[],T=function(id){return txGet(id);};
+  var mine=mfList();if(mine.length)segs.push({t:'Minhas frases',e:'✍️',kind:'ph',ln:mine.slice(-8).map(function(m){return ['',m[0],m[1]];})});
+  var pres=[['eu','Quem sou eu'],['familia','Minha família'],['rotina','Minha rotina']][(g-1)%3],xp=T(pres[0]);if(xp)segs.push({t:pres[1],e:xp.e,kind:'tx',ln:xp.ln});
+  segs.push({t:'Frases do dia a dia',e:'💬',kind:'ph',ln:diaDoDia(g,6).map(function(p){return ['',p.f,p.pt];})});
+  carConv(g).forEach(function(k,i){var x=T(k);if(x)segs.push({t:(i?'Conversa extra · ':'Conversa do dia · ')+x.t,e:x.e,kind:'tx',ln:x.ln});});
+  var ph=ddListenList().slice(0,8);if(ph.length)segs.push({t:'Frases para revisar',e:'🃏',kind:'ph',ln:ph.map(function(p){return ['',p[0],p[1].replace(/ \(.*\)$/,'')];})});
+  segs.push({t:'Versículos do dia',e:'📖',kind:'tx',ln:versDia(g,2).map(function(v){return [v.ref,v.f,v.pt];})});
+  var fe=g%2?['painosso','Pai Nosso']:['salmo23','Salmo 23'],xf=T(fe[0]);if(xf)segs.push({t:fe[1],e:xf.e,kind:'tx',ln:xf.ln});
   return segs;
 }
+
+/* ---------- GRÁFICO DE BOLINHA DO DIA ---------- */
+function ringHtml(done,total,title){
+  var p=total?Math.min(1,done/total):0,C=2*Math.PI*34,off=C*(1-p),prev=window.__ringPrev==null?off:window.__ringPrev;window.__ringPrev=off;
+  var full=total&&done>=total;
+  return '<div class="ring-row"><svg class="ring" viewBox="0 0 84 84" width="84" height="84" aria-hidden="true"><circle cx="42" cy="42" r="34" class="ring-bg"/><circle cx="42" cy="42" r="34" class="ring-fg" style="stroke-dasharray:'+C.toFixed(1)+';stroke-dashoffset:'+off.toFixed(1)+';--o0:'+prev.toFixed(1)+'"/><text x="42" y="47" text-anchor="middle" class="ring-t">'+(full?'✔':Math.round(p*100)+'%')+'</text></svg>'+
+    '<div><b>'+esc(title)+'</b><p style="margin:2px 0 0">'+(full?'Dia completo! 🎉 Volte amanhã para o próximo.':done+' de '+total+' tarefas feitas. Cada tarefa enche a bolinha.')+'</p></div></div>';
+}
+function cuDayStats(th){var u=cuPlan()[th.id]||{},cur=Math.min(cuDay(th.id),CU_PLAN.length-1);var tk=CU_PLAN[cur].tasks,d=0;tk.forEach(function(x){if(u['d'+cur+'t'+x.k])d++;});if(cuDay(th.id)>=CU_PLAN.length)d=tk.length;return {done:d,total:tk.length,day:cur+1};}
 function ddEscuta(){
   var segs=dd.esc||[],k=0;
-  var h='<div class="stack"><p class="eyebrow">Modo carro · '+LN[state.lang]+'</p><h2>🎧 10 minutos por dia</h2><p class="lead">Aperte o play e deixe tocar, sem olhar a tela: sua apresentação, sua rotina, frases para revisar, o Pai Nosso e o Salmo 23. Repita em voz alta junto com a voz.</p></div>';
+  var h='<div class="stack"><p class="eyebrow">Modo carro · '+LN[state.lang]+'</p><h2>🎧 10 minutos por dia</h2><p class="lead">Muda todo dia: sua vida, frases do dia a dia, a conversa da aula, versículos e oração. Aperte o play, deixe tocar sem olhar a tela e repita em voz alta.</p></div>';
   h+='<div class="row" style="flex-wrap:wrap"><button type="button" class="btn ghost" data-act="ddback">← Voltar</button><button type="button" class="btn" data-act="ddescplay">'+(dd.busy?'■ Parar':'▶ Começar o modo carro')+'</button></div>';
-  h+='<div class="chips"><button type="button" class="chip" data-act="txpt" aria-pressed="'+txp.pt+'">🇧🇷 Falar a tradução</button><button type="button" class="chip" data-act="txloop" aria-pressed="'+txp.loop+'">🔁 Repetir sem parar</button></div>';
+  h+='<div class="chips"><button type="button" class="chip" data-act="txpt" aria-pressed="'+txp.pt+'">🇧🇷 Falar a tradução</button><button type="button" class="chip" data-act="txshow" aria-pressed="'+txp.show+'">👁️ Mostrar a tradução</button><button type="button" class="chip" data-act="txloop" aria-pressed="'+txp.loop+'">🔁 Repetir sem parar</button></div>';
   h+=segs.map(function(sg){
     return '<div class="card stack"><h3>'+sg.e+' '+esc(sg.t)+'</h3><div>'+sg.ln.map(function(l){var on=dd.busy&&dd.now===k;k++;
-      return '<div class="line'+(on?' now':'')+'">'+sayBtn(l[1])+'<div><p class="en">'+esc(l[1])+'</p><p class="pt">'+esc(l[2])+'</p></div></div>';}).join('')+'</div></div>';
+      return '<div class="line'+(on?' now':'')+'">'+sayBtn(l[1])+'<div>'+(l[0]?'<p class="pt" style="margin:0;font-weight:700">'+esc(l[0])+'</p>':'')+'<p class="en">'+esc(l[1])+'</p>'+(txp.show?'<p class="pt">'+esc(l[2])+'</p>':'')+'</div></div>';}).join('')+'</div></div>';
   }).join('');
-  h+='<div class="card stack"><h3>🎵 Músicas gospel no idioma</h3><p class="lead">As músicas têm direitos autorais, então não posso colocar o áudio nem a letra dentro do app. Toque para abrir no Spotify. Com o Spotify Premium, você pode baixar a playlist e ouvir sem internet.</p><div>'+
+  h+=songsHtml();
     CAR_SONGS.map(function(s){return '<div class="line"><span style="font-size:1.4rem;flex:none" aria-hidden="true">🎵</span><div style="flex:1"><p class="en" style="margin:0">'+esc(s[0])+'</p><p class="pt">'+esc(s[1])+'</p></div><a class="btn ghost" style="flex:none;padding:8px 14px;text-decoration:none" href="https://open.spotify.com/search/'+encodeURIComponent(s[2])+'" target="_blank" rel="noopener">Abrir</a></div>';}).join('')+'</div></div>';
   h+=tip('Dica','Deixe a tela ligada enquanto ouve: se o celular bloquear, a voz pode parar. Para ouvir mais devagar, toque em "Lenta" no alto.');
   return h;
@@ -5854,7 +6046,7 @@ function ddEscPlay(){
           await wait((state.slow?1700:1100)+it.l[1].length*25);
         }
       }
-      if(my===seqToken)markStudied();
+      if(my===seqToken){markStudied();markExtra('car');}
     }while(txp.loop&&my===seqToken);
     dd.busy=false;dd.now=-1;if(state.tab==='diaadia')render(true);
   })();
@@ -6018,7 +6210,7 @@ function drSent(p,k){return p[0].replace('___',p[2][k][0]);}
 function drG(){var tot=0;try{JOURNEY.forEach(function(k){tot+=jDays(k);});}catch(e){}return Math.min(tot+1,JOURNEY.length*7);}
 function drDoneMap(){return LS.get('drill_'+state.lang,{});}
 function drMark(part){var g=dd.dr.g,m=drDoneMap(),x=m[g]||{};if(x[part])return;x[part]=1;m[g]=x;LS.set('drill_'+state.lang,m);markStudied();
-  var all=x.n&&x.a&&x.f&&x.p;toast(all?'🎉 Treino do dia '+g+' completo!':'✔ Parte feita: '+({p:'Palavras-chave',n:'Números',a:'Alfabeto',f:'Montar frases'}[part]));}
+  var all=x.n&&x.a&&x.f&&x.p;if(all)markExtra('drill');toast(all?'🎉 Treino do dia '+g+' completo!':'✔ Parte feita: '+({p:'Palavras-chave',n:'Números',a:'Alfabeto',f:'Montar frases'}[part]));}
 function drCardHtml(){
   var g=drG(),x=drDoneMap()[g]||{},n=(x.p?1:0)+(x.n?1:0)+(x.a?1:0)+(x.f?1:0);
   return '<div class="card stack"><div><p class="eyebrow">Treino do dia '+g+' · 5 minutos</p><h3>🧩 Palavras, números, alfabeto e frases</h3></div><p class="lead">5 palavras-chave para montar frases, 5 números novos, '+(g<=5?'letras do alfabeto':'soletrar uma palavra')+' e um molde de frase para você montar e falar: "'+esc(drPat(g)[0])+'"</p>'+
@@ -6036,6 +6228,7 @@ function drillHtml(){
   else if(dr.kq.i>=5)h+='<div class="fb '+(dr.kq.ok>=4?'good':'bad')+'"><b>'+dr.kq.ok+' de 5 certas</b><div class="row"><button type="button" class="btn ghost" data-act="drkq">Fazer de novo</button></div></div>';
   else h+='<div class="fb"><b>Teste '+(dr.kq.i+1)+' de 5: o que significa?</b><div class="row">'+sayBtn(K[dr.kq.q[dr.kq.i]][0],true)+'</div><div class="opts">'+dr.kq.opts.map(function(o,j){return '<button type="button" class="opt" data-act="drkans" data-v="'+j+'">'+esc(o)+'</button>';}).join('')+'</div>'+(dr.kq.last?'<p class="pt">'+dr.kq.last+'</p>':'')+'</div>';
   h+='</div>';
+  h+=diaSecHtml(g);
   /* números */
   h+='<div class="card stack"><h3>'+(x.n?'✔ ':'')+'🔢 Números do dia</h3><p class="lead">Toque para ouvir. Depois faça o teste: ouça e toque no número certo.</p><div class="chips">'+
     nums.map(function(n){return '<button type="button" class="chip" data-act="drsay" data-v="'+esc(numWord(n))+'" style="display:inline-flex;flex-direction:column;gap:2px;align-items:flex-start;padding:10px 14px"><b style="font-size:1.5rem">'+n+'</b><span>'+esc(numWord(n))+'</span></button>';}).join('')+'</div>';
@@ -6257,7 +6450,7 @@ function jLabel(k){return jOld(k)?k:k.slice(1);}
 function jDays(k){
   if(!jOld(k))return Math.min(cuDay(k),7);
   var ds=genDays(state.lang,k),n=0;
-  for(var i=0;i<ds.length;i++){var ok=true;for(var t=0;t<ds[i].tasks.length;t++)if(!state.done[dkA(k,i+1,t)]){ok=false;break;}if(ok)n++;else break;}
+  for(var i=0;i<ds.length;i++){var ok=true;for(var t=0;t<ds[i].tasks.length;t++)if(!state.done[tkA(k,i+1,ds[i].tasks[t])]){ok=false;break;}if(ok)n++;else break;}
   return n;
 }
 function jDone(k){return jDays(k)>=7;}
@@ -6268,7 +6461,7 @@ function jStrip(sel){
   return jModChips()+'<p class="pt" style="margin:8px 0 4px">'+jModName()+' · '+tot+' de '+(JOURNEY.length*7)+' dias</p><div class="bar" aria-hidden="true"><i style="width:'+Math.round(tot/(JOURNEY.length*7)*100)+'%"></i></div>'+
     '<div class="chips" role="group" aria-label="Aulas do módulo" style="margin-top:8px">'+JOURNEY.map(function(k){var dn=jDone(k),isC=k===cur;
       return '<button type="button" class="chip" data-act="jgo" data-v="'+k+'" aria-pressed="'+(k===sel)+'">'+(dn?'✔ ':isC?'▶ ':'')+(k.charAt(0)==='m'?'Missão ':'Aula ')+jLabel(k)+'</button>';}).join('')+'</div>'+
-    '<div class="chips" style="margin-top:10px"><button type="button" class="chip" data-act="pgo" data-v="dd:ddesc">🎧 Modo carro · 10 minutos por dia</button></div><!--jend-->';
+    '<!--jend-->';
 }
 /* ---------- MÓDULO INGLÊS MISSIONÁRIO: 10 aulas para viagem missionária, igreja, evangelismo e cuidado ---------- */
 /* Versículos na King James (domínio público). Formato igual ao do curso: gram, voc, ph, qa. */
@@ -7744,6 +7937,7 @@ function miAct(a,el){
   var v=el.dataset?el.dataset.v:'';
   if(a==='jmod'){act('tab',{dataset:{v:v==='m'?'missao':'hoje'}});window.scrollTo(0,0);return true;}
   if(a==='ddtrad'){stopAll();dd.th='';dd.page='trad';render();return true;}
+  if(a==='ddminhas'){stopAll();dd.th='';dd.page='minhas';render();return true;}
   return false;
 }
 
@@ -7810,12 +8004,13 @@ function viewHojeJ(){
   jSync();var k=J.view||jCur();
   if(jOld(k)){
     if(state.aula!==k){state.aula=k;LS.set('aula_'+state.lang,k);DAYS=genDays(state.lang,k);state.day=LS.get(dayLS(),1);refreshAula();}
-    return viewHoje().replace('<!--jend--></div>','</div>'+pNudge()+drCardHtml());
+    return viewHoje().replace('<!--jend--></div>','</div>'+pNudge());
   }
   var th=ddTheme(k);dd.th=k;dd.page='';
   var d=Math.min(cuDay(k),7);
   var h='<div class="stack"><p class="eyebrow">'+(th.mod?'Missão ':'Aula ')+th.n+' · '+esc(th.t)+'</p><h2>'+(th.mod?'✝️ '+esc(miName()):'Hoje')+'</h2><p class="lead">'+(d>=7?(th.mod?'Missão concluída! Siga para a próxima.':'Aula concluída! Siga para a próxima.'):'Dia '+(d+1)+' de 7. Faça as tarefas abaixo na ordem: cada uma abre no lugar certo.')+'</p>'+jStrip(k)+'</div>';
-  h=h.replace('<!--jend--></div>','</div>'+pNudge()+drCardHtml());
+  h=h.replace('<!--jend--></div>','</div>'+pNudge());
+  var st=cuDayStats(th);h=h.replace('</h2>','</h2>'+ringHtml(st.done,st.total,(th.mod?'Missão ':'Aula ')+th.n+' · Dia '+st.day+' de 7'));
   h+=cuPlanHtml(th);
   h+=tip('Como estudar','Faça só o Hoje: ele mostra a aula e o dia em que você está, na ordem certa. Quando terminar as tarefas do dia, volte amanhã para o dia seguinte. Ao terminar os 7 dias, a próxima aula aparece aqui sozinha.');
   return h;
@@ -8061,12 +8256,13 @@ function viewPratica(){
    ['tab:treinar','✏️','Treinar','Exercícios de traduzir e responder das Aulas 1A, 1B e 2.'],
    ['tab:falar','🎤','Falar','Sua apresentação, frases em voz alta e conferir a sua fala.'],
    ['tab:numeros','🔢','Números','Aprender, ouvir e cantar os números.'],
+   ['dd:ddminhas','✍️','Minhas frases e rotinas','Escreva as frases da sua vida: elas entram no Modo carro para decorar.'],
    ['dd:ddtxts','📖','Textos para ouvir','Quem sou eu, minha rotina e os textos das aulas, com tradução.'],
    ['dd:dddrill','🧩','Treino do dia','5 números, alfabeto e montar frases para falar.'],
    ['dd:ddesc','🎧','Modo carro · 10 minutos','Apresentação, rotina, frases, Pai Nosso e Salmo 23, sem olhar a tela. E músicas gospel.'],
    ['dd:ddsons','🔤','Sons das letras','Como as letras se juntam e soam no idioma.'],
    ['dd:ddrev','🃏','Revisão de cartões','As frases que estão no dia de revisar.']]);
-  if(cursoMi()===true)C=C.filter(function(c){return ['how','dd:ddtrad','dd:ddtxts','dd:ddesc','dd:ddrev'].indexOf(c[0])>-1;});
+  if(cursoMi()===true)C=C.filter(function(c){return ['how','dd:ddtrad','dd:ddminhas','dd:ddtxts','dd:ddesc','dd:ddrev'].indexOf(c[0])>-1;});
   return '<div class="stack"><p class="eyebrow">Ferramentas extras · '+LN[state.lang]+'</p><h2>Praticar</h2><p class="lead">O caminho principal é sempre o <b>Hoje</b>. Aqui ficam as ferramentas para treinar mais quando você quiser.</p></div>'+perfil2Html()+
     '<div class="stack">'+C.map(function(c){return '<button type="button" class="card lvl" data-act="pgo" data-v="'+c[0]+'"><span class="dot">'+c[1]+'</span><span class="lt"><b>'+c[2]+'</b><span class="pt">'+c[3]+'</span></span></button>';}).join('')+'</div>'+
     '<div class="card stack"><h3>🔄 Começar do zero</h3><p class="lead">Apaga todo o seu progresso nos 3 idiomas: tarefas, dias, cartões, exercícios e treinos. O idioma escolhido e a velocidade da voz continuam iguais.</p>'+
@@ -8083,15 +8279,16 @@ function cursoFix(){var m=cursoMi();if(m===true){J.home='missao';if(state.tab===
 function renderTabs(){
   var curT=TOOLS.indexOf(state.tab)>-1?'pratica':state.tab,TL=cursoTabs();$('#tabs').style.gridTemplateColumns='repeat('+TL.length+',1fr)';
   $('#tabs').innerHTML=TABS.filter(function(t){return TL.indexOf(t[0])>-1;}).map(function(t){return '<button type="button" data-act="tab" data-v="'+t[0]+'" style="--t:var(--'+t[0]+'-text)"'+(curT===t[0]?' aria-current="page"':'')+'><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+t[2]+'</svg><span>'+t[1]+'</span></button>';}).join('');
-  $('#sp0').setAttribute('aria-pressed',String(!state.slow));$('#sp1').setAttribute('aria-pressed',String(state.slow));
+  $('#sp0').setAttribute('aria-pressed',String(!state.slow&&!state.fast));$('#sp1').setAttribute('aria-pressed',String(state.slow));var s2=$('#sp2');if(s2)s2.setAttribute('aria-pressed',String(!!state.fast&&!state.slow));
 }
 function render(keepScroll){
-  cursoFix();
+  cursoFix();document.documentElement.setAttribute('data-lang',state.lang);
   var ab=$('#aulabar');if(!ab){ab=document.createElement('div');ab.id='aulabar';ab.className='wrap';ab.style.cssText='padding-top:10px;padding-bottom:0';$('#view').parentNode.parentNode.insertBefore(ab,$('#view').parentNode);}
   ab.innerHTML=(TOOLS.indexOf(state.tab)>-1?'<div class="row" style="margin-bottom:8px">'+(J.home==='missao'?'<button type="button" class="btn ghost" data-act="tab" data-v="missao">← Voltar à Missão</button>':'<button type="button" class="btn ghost" data-act="tab" data-v="hoje">← Voltar ao Hoje</button>')+'<button type="button" class="btn ghost" data-act="tab" data-v="pratica">Praticar</button></div>':'')+((AULAS[state.lang].length>1&&TOOLS.indexOf(state.tab)>-1&&!(state.tab==='treinar'&&quiz))?aulaBar():'');
   $('#view').innerHTML=PX(VIEWS[state.tab]());
   $('#app').setAttribute('data-tab',state.tab);
   var first=$('#view').firstElementChild;
+  if(first&&first.querySelector&&!first.querySelector('h2')&&first.nextElementSibling)first=first.nextElementSibling;
   if(first&&first.querySelector&&first.querySelector('h2'))first.classList.add('hero');
   renderTabs();
   if(!keepScroll)window.scrollTo(0,0);
@@ -8116,7 +8313,8 @@ function playText(key){
   return speakSeq(lines,function(i){nowTxt={k:key,i:i};liveNow();});
 }
 function act(a,el){
-  if(a&&(a==='jmod'||a==='ddtrad')&&miAct(a,el))return;
+  if(a&&(a==='jmod'||a==='ddtrad'||a==='ddminhas')&&miAct(a,el))return;
+  if(a&&a.slice(0,2)==='mf'&&mfAct(a,el))return;
   if(a&&a.slice(0,3)==='trx'&&trxAct(a,el))return;
   if(a&&a.slice(0,2)==='p2'&&p2Act(a,el))return;
   if(a&&(a.slice(0,2)==='dd'||a.slice(0,2)==='tx'||a.slice(0,2)==='dr')&&ddAct(a,el))return;
@@ -8146,11 +8344,12 @@ function act(a,el){
     case 'apostila':baixarApostila();break;
     case 'tab':if(cursoMi()===true&&(v==='hoje'||v==='trilha'))v='missao';if(cursoMi()===false&&v==='missao')v='hoje';if(v==='hoje'||v==='missao')J.home=v;else if(!dd.fromHoje&&TOOLS.indexOf(v)<0)J.home='hoje';if(v==='diaadia'&&!dd.fromHoje){dd.page='';dd.th='';dd.deck=null;}if(v==='trilha')trFocus=true;stopAll();quiz=quiz&&quiz.finished?null:quiz;state.tab=v;LS.set('tab',v);render();break;
     case 'sub':stopAll();state.sub[el.dataset.k]=v;LS.set('sub',state.sub);render();break;
-    case 'speed':state.slow=v==='1';LS.set('slow',state.slow);renderTabs();toast(state.slow?'Voz lenta ligada':'Voz normal ligada');break;
+    case 'speed':state.slow=v==='1';state.fast=v==='2';LS.set('slow',state.slow);LS.set('fast',state.fast);renderTabs();toast(state.slow?'Voz lenta ligada':state.fast?'Voz rápida ligada':'Voz normal ligada');break;
     case 'day':if(parseInt(v,10)>unlockedDay()){toast('Termine todas as tarefas do Dia '+unlockedDay()+' para abrir este dia.');break;}state.day=parseInt(v,10);LS.set(dayLS(),state.day);render(true);break;
     case 'hm':state.hm=(state.hm===v?'':v);render(true);break;
     case 'task':state.done[v]=!state.done[v];if(state.done[v])markStudied();LS.set('done',state.done);render(true);break;
-    case 'go':var p=v.split('|');if(p[0]==='reps'){state.tab='hoje';LS.set('tab','hoje');render();}else go(p[0],p[1]);break;
+    case 'go':var p=v.split('|');if(p[0]==='reps'){state.tab='hoje';LS.set('tab','hoje');state.hm='rep';render();var rc=document.getElementById('repcard');if(rc)rc.scrollIntoView({block:'start',behavior:'smooth'});}
+      else if(p[0]==='car'||p[0]==='drill')act('pgo',{dataset:{v:p[0]==='car'?'dd:ddesc':'dd:dddrill'}});else go(p[0],p[1]);break;
     case 'reps':
       if(repsBusy){repsBusy=false;stopAll();render(true);break;}
       repsBusy=true;render(true);

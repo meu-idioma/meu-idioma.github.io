@@ -2,7 +2,13 @@
 Uso: python3 tests/test_site.py"""
 import asyncio, json, uuid, datetime, pathlib
 from playwright.async_api import async_playwright
-SITE = (pathlib.Path(__file__).parent.parent / 'docs/index.html').resolve().as_uri()
+# O site é servido por HTTP local (como no GitHub Pages), não por file://.
+import functools, http.server, threading
+_DOCS = str((pathlib.Path(__file__).parent.parent / 'docs').resolve())
+_srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(http.server.SimpleHTTPRequestHandler, directory=_DOCS))
+_srv.RequestHandlerClass.log_message = lambda *a: None
+threading.Thread(target=_srv.serve_forever, daemon=True).start()
+SITE = f'http://127.0.0.1:{_srv.server_address[1]}/index.html'
 today = datetime.date.today()
 DB = {'alunos': {'prof@x.com': {'email': 'prof@x.com', 'nome': 'Professor', 'langs': ['en','fr','de'], 'expira': None, 'admin': True, 'nota': None, 'pin': None}}, 'sess': {}, 'dados': {}}
 def err(m): return 400, {'message': m, 'code': 'P0001'}
@@ -102,7 +108,7 @@ async def main():
         assert await pg.is_hidden('#mi-pick'), 'volta ao curso'
         await pg.click('#mi-acct'); await pg.click('#mi-sheet [data-mi=inicio]'); await pg.wait_for_timeout(300)
         await pg.click('[data-curso=de]', force=True); await pg.wait_for_timeout(200)
-        await pg.click('#mi-pick [data-mi=outro]'); await pg.wait_for_timeout(1500)
+        await pg.click('#mi-pick [data-mi=outro]'); await pg.wait_for_load_state('load'); await pg.wait_for_selector('#gate:not([hidden]) #mi-email'); await pg.wait_for_timeout(400)
         assert await pg.is_visible('#gate') and 'Alemão' in await pg.inner_text('#gate h2'), 'login do curso escolhido'
         assert await pg.input_value('#mi-email') == '', 'e-mail anterior limpo'
         # outro aparelho: progresso volta e entra no curso
@@ -115,11 +121,11 @@ async def main():
         await pg2.fill('#mi-email', 'aluno@x.com'); await pg2.fill('#mi-pin', '1357'); await pg2.click('#mi-login button[type=submit]'); await pg2.wait_for_timeout(800)
         assert await pg2.evaluate("localStorage.getItem('ipp_perfil2')") and 'Joana' in await pg2.evaluate("localStorage.getItem('ipp_perfil2')"), 'progresso no 2º aparelho'
         # recarregar a página: continua no curso salvo
-        await pg2.reload(); await pg2.wait_for_timeout(800)
+        await pg2.reload(); await pg2.wait_for_load_state('load'); await pg2.wait_for_function("!document.getElementById('mi-acct').hidden", timeout=8000)
         assert await pg2.is_hidden('#mi-pick') and await pg2.is_hidden('#gate'), 'continua no curso'
         # acesso vencido
         DB['alunos']['aluno@x.com']['expira'] = (today - datetime.timedelta(days=1)).isoformat()
-        await pg2.reload(); await pg2.wait_for_timeout(500)
+        await pg2.reload(); await pg2.wait_for_load_state('load'); await pg2.wait_for_selector('#mi-pick:not([hidden])', timeout=8000)
         assert await pg2.is_visible('#mi-pick'), 'vencido volta para a tela inicial'
         await pg2.click('[data-curso="mi-fr"]')
         await pg2.fill('#mi-email', 'aluno@x.com'); await pg2.fill('#mi-pin', '1357'); await pg2.click('#mi-login button[type=submit]'); await pg2.wait_for_timeout(300)
