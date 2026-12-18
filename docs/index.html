@@ -3106,7 +3106,7 @@ function applyLang(){
   quiz=null;deck=null;nq=null;chantNow=-1;repsBusy=false;chk={set:'anderson',i:0,res:null,val:''};
   tr.lvl=null;tr.idx=0;tr.val='';tr.res=null;tr.tval='';tr.now=-1;tr.mq=null;tr.chat={msgs:[],busy:false,turns:0,err:'',ok:false,lvl:-1};
   var t=$('#ttl'),sb=$('#sub');
-  if(t)t.textContent={en:'Inglês Passo a Passo',fr:'Francês Passo a Passo',de:'Alemão Passo a Passo'}[lg];
+  if(t)t.textContent={en:'Meu Idioma · Inglês',fr:'Meu Idioma · Francês',de:'Meu Idioma · Alemão'}[lg];
   if(sb)sb.textContent={en:'Lição 1A · Describing people and things',fr:'Nível A1 · Se présenter et décrire',de:'Nível A1 · Sich vorstellen und beschreiben'}[lg];
   ['en','fr','de'].forEach(function(k){var b=$('#lg-'+k);if(b)b.setAttribute('aria-pressed',String(k===lg));});
   try{document.documentElement.lang='pt-BR';}catch(e){}
@@ -3711,6 +3711,7 @@ var SRC=function(){return window.SpeechRecognition||window.webkitSpeechRecogniti
 function finishRec(){var r=rec.obj;if(r){try{r.stop();}catch(e){}}}
 function stopRec(){var r=rec.obj;rec.on=false;rec.obj=null;if(r){try{r.stop();}catch(e){}}}
 function setTarget(target,txt){
+  if(target==='xa'||target==='xb'){trx.live=txt;return;}
   if(target==='tr')tr.val=txt;else if(target==='tc')tr.tval=txt;else if(target==='chk')chk.val=txt;else if(target==='dd')dd.spk.val=txt;
   var id=target==='tr'?'trin':(target==='tc'?'tcin':(target==='dd'?'ddin':'chkin')),el=document.getElementById?document.getElementById(id):null;
   if(el)el.value=txt;
@@ -3723,7 +3724,7 @@ function startRec(target,hold){
   if(rec.on){stopRec();render(true);return;}
   stopAll();
   var r;try{r=new SR();}catch(e){toast('Não foi possível ligar o microfone. Use o microfone do teclado.');return;}
-  r.lang=LX[state.lang];r.interimResults=true;r.continuous=!!hold;r.maxAlternatives=1;
+  r.lang=target==='xa'?trxOther()[1]:(target==='xb'?'pt-BR':LX[state.lang]);r.interimResults=true;r.continuous=!!hold;r.maxAlternatives=1;
   var got='',mine=r,cs=0,cn=0;
   r.onresult=function(e){var t='';cs=0;cn=0;for(var i=0;i<e.results.length;i++){t+=e.results[i][0].transcript;if(e.results[i].isFinal&&e.results[i][0].confidence>0){cs+=e.results[i][0].confidence;cn++;}}got=t.trim();setTarget(target,got);};
   r.onerror=function(e){
@@ -3744,6 +3745,7 @@ function startRec(target,hold){
       else if(target==='chk')act('chkgo',{dataset:{}});
       else if(target==='tc')act('talksend',{dataset:{}});
       else if(target==='dd')act('ddcheck',{dataset:{}});
+      else if(target==='xa'||target==='xb')trxGo(target,got);
     }else toast('Não ouvi nada. Aperte e fale de novo.');
   };
   try{r.start();rec.obj=r;rec.on=true;rec.hold=!!hold;rec.target=target;render(true);}catch(e){rec.on=false;rec.obj=null;toast('Não foi possível ligar o microfone. Use o microfone do teclado.');}
@@ -4178,7 +4180,7 @@ var DD_TIP={
 var DD_INT=[1,2,4,7,15,30,60];
 var dd={th:LS.get('dd_th',''),mode:LS.get('dd_mode','ouvir'),now:-1,busy:false,deck:null,ex:null,spk:{i:0,val:'',res:null},tips:false};
 function ddThemes(){return DD[state.lang]||DD.en;}
-function ddTheme(id){return ddThemes().concat(cuList()).filter(function(t){return t.id===id;})[0]||null;}
+function ddTheme(id){return ddThemes().concat(cuList()).concat((typeof MI!=='undefined'&&MI[state.lang])||[]).filter(function(t){return t.id===id;})[0]||null;}
 function ddDays(n){var d=new Date();d.setDate(d.getDate()+n);try{return d.toLocaleDateString('sv');}catch(e){return today();}}
 function ddSrs(){return LS.get('dd_srs_'+state.lang,{});}
 function ddSaveSrs(s){LS.set('dd_srs_'+state.lang,s);}
@@ -4318,6 +4320,7 @@ function viewDia(){
   if(dd.ex&&dd.ex.lg!==state.lang)dd.ex=null;if(dd.deck&&dd.deck.lg!==state.lang){dd.deck=null;if(dd.mode==='cartoes'&&!dd.th)dd.mode='ouvir';}
   if(dd.page==='drill'){if(!dd.dr)drNew(drG());return drillHtml();}
   if(dd.page==='sons')return ddSons();
+  if(dd.page==='trad')return trxHtml();
   if(dd.page==='txts')return txListHtml();
   if(dd.page==='txt')return txPageHtml();
   if(dd.page==='esc'){if(dd.escLg!==state.lang||!dd.esc||!dd.esc[0]||!dd.esc[0].ln){dd.esc=carProgram();dd.escLg=state.lang;}return ddEscuta();}
@@ -5336,7 +5339,7 @@ function ddPlanMark(kind,val){
     if(need==='all'&&!(val>=th.ph.length)){if(val)toast('Frases certas: '+val+' de '+th.ph.length+'.');return;}
     cuSetTask(th.id,d,t,true);markStudied();
     var nd=cuDay(th.id);
-    if(nd>=CU_PLAN.length)toast('🎉 Aula '+th.n+' concluída!'+(th.n<10?' A Aula '+(th.n+1)+' foi liberada.':' Você terminou o módulo básico!'));
+    if(nd>=CU_PLAN.length)toast(th.mod?('🎉 Missão '+th.n+' concluída!'+(th.n<10?' A Missão '+(th.n+1)+' foi liberada.':' Você terminou o Inglês Missionário!')):('🎉 Aula '+th.n+' concluída!'+(th.n<10?' A Aula '+(th.n+1)+' foi liberada.':' Você terminou o módulo básico!')));
     else if(nd>d)toast('✔ Dia '+(d+1)+' completo! O Dia '+(nd+1)+' foi liberado.');
     else toast('✔ Tarefa feita: '+T[t][0]);
     return;
@@ -6096,7 +6099,7 @@ function drCheck(){
 
 var txp={busy:false,now:-1,pt:LS.get('tx_pt',true),show:LS.get('tx_show',true),loop:false};
 function txGet(id){var T=TX[state.lang]||TX.en;return T[id]||null;}
-function txOrder(){return ['eu','familia','rotina','painosso','salmo23','u3','u4','u5','u6','u7','u8','u9','u10'];}
+function txOrder(){return ['eu','familia','rotina','painosso','salmo23','u3','u4','u5','u6','u7','u8','u9','u10','m1','m2','m3','m4','m5','m6','m7','m8','m9','m10'];}
 function txListHtml(){
   var h='<div class="stack"><p class="eyebrow">Textos para ouvir · '+LN[state.lang]+'</p><h2>📖 Textos</h2><p class="lead">Ouça o texto inteiro, frase por frase, com a tradução. Ouça todos os dias, até entender sem olhar.</p></div>';
   h+='<div class="row"><button type="button" class="btn ghost" data-act="ddback">← Voltar</button></div><div class="stack">'+txOrder().map(function(id){var x=txGet(id);if(!x)return '';
@@ -6136,7 +6139,7 @@ function nivelHtml(){
   var old=AULAS[state.lang].map(function(a){var dn=false;try{dn=aulaDone(a);}catch(e){}
     return '<button type="button" class="card lvl" data-act="ddgoaula" data-v="'+a+'"><span class="dot'+(dn?' ok':'')+'">'+(dn?'✓':'📘')+'</span><span class="lt"><b>Aula '+a+'</b><span class="pt">'+({'1A':'Verbo to be, profissões, países e nacionalidades','1B':'This, that, these, those, artigos e perguntas','2':'There is, preposições, alfabeto e números'}[a]||'')+'</span><span class="pt">'+(dn?'Concluída':'Abre nas abas Hoje, Trilha e Aula')+'</span></span></button>';}).join('');
   return '<div class="card stack"><div><p class="eyebrow">Módulo 1</p><h3>🟢 Nível Básico · Aulas 1 a 10</h3></div><p class="lead">O primeiro módulo do curso. Ao terminar a Aula 10, você consegue se apresentar, falar da sua rotina, fazer e responder perguntas, falar do futuro e pedir as coisas com educação.</p></div>'+
-    '<div class="stack">'+old+'</div>'+cuHomeHtml()+
+    '<div class="stack">'+old+'</div>'+cuHomeHtml()+miHomeHtml()+
     '<div class="stack"><button type="button" class="card lvl lock" data-act="ddsoon" aria-disabled="true"><span class="dot">🟡</span><span class="lt"><b>Módulo 2 · Nível Intermediário</b><span class="pt">Em breve: envie as aulas quando quiser.</span></span></button>'+
     '<button type="button" class="card lvl lock" data-act="ddsoon" aria-disabled="true"><span class="dot">🔴</span><span class="lt"><b>Módulo 3 · Nível Avançado</b><span class="pt">Em breve.</span></span></button></div>';
 }
@@ -6253,7 +6256,7 @@ function ddAct2(a,el){
 /* ---------- JORNADA: Nível Básico em sequência (1A, 1B, 2, 3 a 10), 7 dias cada ---------- */
 var JOURNEY=['1A','1B','2','u3','u4','u5','u6','u7','u8','u9','u10'];
 var J={view:null};
-function jOld(k){return k.charAt(0)!=='u';}
+function jOld(k){return !/^[um]\d/.test(k);}
 function jLabel(k){return jOld(k)?k:k.slice(1);}
 function jDays(k){
   if(!jOld(k))return Math.min(cuDay(k),7);
@@ -6262,24 +6265,594 @@ function jDays(k){
   return n;
 }
 function jDone(k){return jDays(k)>=7;}
-function jCur(){for(var i=0;i<JOURNEY.length;i++)if(!jDone(JOURNEY[i]))return JOURNEY[i];return JOURNEY[JOURNEY.length-1];}
+function jCur(){jSync();for(var i=0;i<JOURNEY.length;i++)if(!jDone(JOURNEY[i]))return JOURNEY[i];return JOURNEY[JOURNEY.length-1];}
 function jStrip(sel){
-  var tot=0;JOURNEY.forEach(function(k){tot+=jDays(k);});
+  jSync();var tot=0;JOURNEY.forEach(function(k){tot+=jDays(k);});
   var cur=jCur();
-  return '<p class="pt" style="margin:8px 0 4px">Nível Básico · '+tot+' de '+(JOURNEY.length*7)+' dias</p><div class="bar" aria-hidden="true"><i style="width:'+Math.round(tot/(JOURNEY.length*7)*100)+'%"></i></div>'+
-    '<div class="chips" role="group" aria-label="Aulas do Nível Básico" style="margin-top:8px">'+JOURNEY.map(function(k){var dn=jDone(k),isC=k===cur;
-      return '<button type="button" class="chip" data-act="jgo" data-v="'+k+'" aria-pressed="'+(k===sel)+'">'+(dn?'✔ ':isC?'▶ ':'')+'Aula '+jLabel(k)+'</button>';}).join('')+'</div>'+
+  return jModChips()+'<p class="pt" style="margin:8px 0 4px">'+jModName()+' · '+tot+' de '+(JOURNEY.length*7)+' dias</p><div class="bar" aria-hidden="true"><i style="width:'+Math.round(tot/(JOURNEY.length*7)*100)+'%"></i></div>'+
+    '<div class="chips" role="group" aria-label="Aulas do módulo" style="margin-top:8px">'+JOURNEY.map(function(k){var dn=jDone(k),isC=k===cur;
+      return '<button type="button" class="chip" data-act="jgo" data-v="'+k+'" aria-pressed="'+(k===sel)+'">'+(dn?'✔ ':isC?'▶ ':'')+(k.charAt(0)==='m'?'Missão ':'Aula ')+jLabel(k)+'</button>';}).join('')+'</div>'+
     '<div class="chips" style="margin-top:10px"><button type="button" class="chip" data-act="pgo" data-v="dd:ddesc">🎧 Modo carro · 10 minutos por dia</button></div><!--jend-->';
 }
+/* ---------- MÓDULO INGLÊS MISSIONÁRIO: 10 aulas para viagem missionária, igreja, evangelismo e cuidado ---------- */
+/* Versículos na King James (domínio público). Formato igual ao do curso: gram, voc, ph, qa. */
+var MI={en:[
+{id:'m1',n:1,mod:'m',e:'🙋',t:'Eu sou missionário',s:'Apresentar-se: quem sou, de onde venho, por que estou aqui',
+gram:[
+ ['Quem eu sou','Use "I am" (eu sou / eu estou) para falar de você. Na conversa, quase sempre vira "I\'m".',[
+  ["I'm a missionary from Brazil.",'Eu sou missionário do Brasil.','áim a MÍ-xo-né-ri from bra-ZÍL'],
+  ["I'm a pastor.",'Eu sou pastor.','áim a PÉS-tor'],
+  ["I'm part of a mission team.",'Eu faço parte de uma equipe missionária.','áim PÁRT ov a MÍ-xon TIIM'],
+  ['We are from a church in Brazil.','Nós somos de uma igreja no Brasil.','uí ar from a TCHÂRTCH in bra-ZÍL']]],
+ ['Por que estou aqui','Para dizer o motivo, use "I\'m here to..." (estou aqui para...) e o verbo.',[
+  ["I'm here to serve.",'Estou aqui para servir.','áim RÍAR tu SÂRV'],
+  ["We're here to help the local church.",'Estamos aqui para ajudar a igreja local.','uír RÍAR tu RÉLP dhe LÔU-kol TCHÂRTCH'],
+  ['God sent us here.','Deus nos enviou aqui.','GÓD SÉNT âs RÍAR'],
+  ["We're here for two weeks.",'Estamos aqui por duas semanas.','uír RÍAR for tu UÍKS']]],
+ ['Perguntar ao outro','Para conhecer a pessoa, troque a ordem: "Are you...?", "What is your...?".',[
+  ["What's your name?",'Qual é o seu nome?','UÓTS iór NÊIM?'],
+  ['Where are you from?','De onde você é?','UÉR ar iu FRÓM?'],
+  ['Do you go to church?','Você vai à igreja?','du iu gôu tu TCHÂRTCH?'],
+  ['Nice to meet you!','Prazer em conhecer você!','NÁIS tu MIIT iu!']]]
+],
+voc:[
+ ['missionary','missionário','MÍ-xo-né-ri','✈️'],['mission trip','viagem missionária','MÍ-xon TRÍP','🧳'],['team','equipe','TIIM','👥'],['church','igreja','TCHÂRTCH','⛪'],
+ ['pastor','pastor','PÉS-tor','🙏'],['leader','líder','LÍI-der','🧭'],['volunteer','voluntário','vó-lon-TÍAR','🤝'],['serve','servir','SÂRV','🫶'],
+ ['call','chamado','CÓL','📣'],['nation','nação','NÊI-xon','🌍'],['local','local','LÔU-kol','📍'],['week','semana','UÍIK','📅'],
+ ['brother','irmão','BRÂ-dher','🧑'],['sister','irmã','SÍS-ter','👩'],['God','Deus','GÓD','✨'],['Jesus','Jesus','DJÍ-zâs','✝️']],
+ph:[
+ ["Hello! I'm Anderson.",'Olá! Eu sou o Anderson.','rê-LÔU! áim ÉN-der-son'],
+ ["I'm a missionary from Brazil.",'Eu sou missionário do Brasil.','áim a MÍ-xo-né-ri from bra-ZÍL'],
+ ["What's your name?",'Qual é o seu nome?','UÓTS iór NÊIM?'],
+ ['My name is Grace.','Meu nome é Grace.','mái NÊIM iz GRÊIS'],
+ ['Where are you from?','De onde você é?','UÉR ar iu FRÓM?'],
+ ["I'm from Rio do Sul, in the south of Brazil.",'Eu sou de Rio do Sul, no sul do Brasil.','áim from RÍ-u du SÚL, in dhe SÁUTH ov bra-ZÍL'],
+ ['Why are you here?','Por que você está aqui?','UÁI ar iu RÍAR?'],
+ ["We're here to serve the local church.",'Estamos aqui para servir a igreja local.','uír RÍAR tu SÂRV dhe LÔU-kol TCHÂRTCH'],
+ ['How long are you staying?','Quanto tempo você vai ficar?','RÁU LÓNG ar iu STÊI-in?'],
+ ["We're staying for two weeks.",'Vamos ficar duas semanas.','uír STÊI-in for tu UÍKS'],
+ ['God bless you, brother!','Deus te abençoe, irmão!','GÓD BLÉS iu, BRÂ-dher!'],
+ ['Nice to meet you!','Prazer em conhecer você!','NÁIS tu MIIT iu!']],
+qa:[[2,3],[4,5],[6,7],[8,9]]},
+
+{id:'m2',n:2,mod:'m',e:'🛂',t:'Aeroporto e imigração',s:'Explicar a viagem, responder ao agente, achar o portão e o hotel',
+gram:[
+ ['Responder ao agente','Respostas curtas e claras. Diga o motivo da viagem e onde vai ficar.',[
+  ["I'm here for a mission trip.",'Estou aqui para uma viagem missionária.','áim RÍAR for a MÍ-xon TRÍP'],
+  ["I'm visiting a church.",'Estou visitando uma igreja.','áim VÍ-zi-tin a TCHÂRTCH'],
+  ["I'm staying at a hotel downtown.",'Vou ficar num hotel no centro.','áim STÊI-in at a rou-TÉL DÁUN-táun'],
+  ["I'm staying for ten days.",'Vou ficar dez dias.','áim STÊI-in for TÉN DÊIS']]],
+ ['Pedir ajuda','"Where is...?" (onde fica) e "Can you help me?" (pode me ajudar) resolvem quase tudo.',[
+  ['Where is gate twelve?','Onde fica o portão doze?','UÉR iz GUÊIT TUÉLV?'],
+  ['Where can I get a taxi?','Onde eu pego um táxi?','UÉR kén ái GUÉT a TÉK-si?'],
+  ['Can you help me, please?','Pode me ajudar, por favor?','kén iu RÉLP mi, PLIIZ?'],
+  ['My bag is missing.','Minha mala sumiu.','mái BÉG iz MÍ-sin']]],
+ ['Documentos','"Here is / Here are" é o jeito educado de entregar algo.',[
+  ['Here is my passport.','Aqui está o meu passaporte.','RÍAR iz mái PÉS-port'],
+  ['Here is the invitation letter.','Aqui está a carta-convite.','RÍAR iz dhi in-vi-TÊI-xon LÉ-ter'],
+  ['Here are my documents.','Aqui estão os meus documentos.','RÍAR ar mái DÓ-kiu-ments'],
+  ['This is the address of the church.','Este é o endereço da igreja.','dhis iz dhi a-DRÉS ov dhe TCHÂRTCH']]]
+],
+voc:[
+ ['passport','passaporte','PÉS-port','🛂'],['flight','voo','FLÁIT','✈️'],['gate','portão','GUÊIT','🚪'],['luggage','bagagem','LÂ-guidj','🧳'],
+ ['customs','alfândega','KÂS-toms','🧾'],['visa','visto','VÍ-za','📄'],['ticket','passagem','TÍ-ket','🎫'],['boarding pass','cartão de embarque','BÓR-din PÉS','🎟️'],
+ ['hotel','hotel','rou-TÉL','🏨'],['address','endereço','a-DRÉS','📍'],['taxi','táxi','TÉK-si','🚕'],['delay','atraso','di-LÊI','⏰'],
+ ['purpose','motivo','PÂR-pos','🎯'],['invitation','convite','in-vi-TÊI-xon','✉️'],['arrival','chegada','a-RÁI-vol','🛬'],['departure','partida','di-PÁR-tcher','🛫']],
+ph:[
+ ['What is the purpose of your visit?','Qual é o motivo da sua visita?','UÓT iz dhe PÂR-pos ov iór VÍ-zit?'],
+ ["I'm here for a mission trip with my church.",'Estou aqui numa viagem missionária com a minha igreja.','áim RÍAR for a MÍ-xon TRÍP uídh mái TCHÂRTCH'],
+ ['How long will you stay?','Quanto tempo vai ficar?','RÁU LÓNG uíl iu STÊI?'],
+ ["I'll stay for ten days.",'Vou ficar dez dias.','áil STÊI for TÉN DÊIS'],
+ ['Where will you stay?','Onde vai ficar?','UÉR uíl iu STÊI?'],
+ ['At a hotel near the church.','Num hotel perto da igreja.','at a rou-TÉL NÍAR dhe TCHÂRTCH'],
+ ['Here is my passport.','Aqui está o meu passaporte.','RÍAR iz mái PÉS-port'],
+ ['Where is gate twelve?','Onde fica o portão doze?','UÉR iz GUÊIT TUÉLV?'],
+ ['Is the flight on time?','O voo está no horário?','iz dhe FLÁIT on TÁIM?'],
+ ["No, there's a delay of one hour.",'Não, tem um atraso de uma hora.','nôu, dhérz a di-LÊI ov uân ÁUR'],
+ ['Can you help me, please?','Pode me ajudar, por favor?','kén iu RÉLP mi, PLIIZ?'],
+ ['Please take me to this address.','Por favor, me leve a este endereço.','PLIIZ TÊIK mi tu dhis a-DRÉS']],
+qa:[[0,1],[2,3],[4,5],[8,9]]},
+
+{id:'m3',n:3,mod:'m',e:'🤗',t:'Acolher na igreja',s:'Receber visitantes, convidar e explicar o culto',
+gram:[
+ ['Dar boas-vindas','"Welcome" é bem-vindo. Junte com "to our church" ou "home".',[
+  ['Welcome to our church!','Bem-vindo à nossa igreja!','UÉL-com tu áuar TCHÂRTCH!'],
+  ['We are glad you are here.','Estamos felizes que você está aqui.','uí ar GLÉD iu ar RÍAR'],
+  ['Is this your first time here?','É a sua primeira vez aqui?','iz dhis iór FÂRST TÁIM RÍAR?'],
+  ['Please come in.','Por favor, entre.','PLIIZ câm ÍN']]],
+ ['Convidar','"Would you like to...?" é o convite educado: "Você gostaria de...?".',[
+  ['Would you like to sit with us?','Você gostaria de sentar com a gente?','uúd iu LÁIK tu SÍT uídh âs?'],
+  ['Would you like some coffee?','Aceita um café?','uúd iu LÁIK sâm KÓ-fi?'],
+  ['Come back next Sunday!','Volte no próximo domingo!','câm BÉK nékst SÂN-dei!'],
+  ['You are always welcome.','Você é sempre bem-vindo.','iu ar ÓL-uêiz UÉL-com']]],
+ ['Horários e lugares','Para horário use "at": at seven (às sete). Para dia use "on": on Sunday.',[
+  ['The service starts at seven.','O culto começa às sete.','dhe SÂR-vis STÁRTS at SÉ-ven'],
+  ['We meet on Sundays and Wednesdays.','Nos reunimos aos domingos e quartas.','uí MIIT on SÂN-deiz end UÉNZ-deiz'],
+  ['The restroom is over there.','O banheiro fica ali.','dhe RÉST-rum iz ÔU-ver DHÉR'],
+  ['The kids go to a special room.','As crianças vão para uma sala especial.','dhe KÍDZ gôu tu a SPÉ-xol RUM']]]
+],
+voc:[
+ ['welcome','bem-vindo','UÉL-com','🤗'],['service','culto','SÂR-vis','⛪'],['worship','louvor, adoração','UÂR-xip','🎶'],['sermon','pregação','SÂR-mon','📖'],
+ ['offering','oferta','Ó-fe-rin','💝'],['seat','lugar, assento','SIIT','🪑'],['visitor','visitante','VÍ-zi-tor','🙋'],['usher','recepcionista','Â-xer','🤵'],
+ ['kids ministry','ministério infantil','KÍDZ MÍ-nis-tri','🧸'],['coffee','café','KÓ-fi','☕'],['Sunday','domingo','SÂN-dei','📅'],['restroom','banheiro','RÉST-rum','🚻'],
+ ['glad','feliz, contente','GLÉD','😊'],['first time','primeira vez','FÂRST TÁIM','1️⃣'],['invite','convidar','in-VÁIT','✉️'],['family','família','FÉ-mi-li','👨‍👩‍👧']],
+ph:[
+ ['Welcome to our church!','Bem-vindo à nossa igreja!','UÉL-com tu áuar TCHÂRTCH!'],
+ ['Is this your first time here?','É a sua primeira vez aqui?','iz dhis iór FÂRST TÁIM RÍAR?'],
+ ['Yes, my friend invited me.','Sim, meu amigo me convidou.','iés, mái FRÉND in-VÁI-tid mi'],
+ ['We are glad you are here.','Estamos felizes que você está aqui.','uí ar GLÉD iu ar RÍAR'],
+ ['Would you like to sit with us?','Você gostaria de sentar com a gente?','uúd iu LÁIK tu SÍT uídh âs?'],
+ ['Yes, thank you!','Sim, obrigado!','iés, THÉNK iu!'],
+ ['What time does the service start?','A que horas começa o culto?','UÓT TÁIM dâz dhe SÂR-vis STÁRT?'],
+ ['The service starts at seven.','O culto começa às sete.','dhe SÂR-vis STÁRTS at SÉ-ven'],
+ ['Where can I leave my kids?','Onde posso deixar meus filhos?','UÉR kén ái LÍIV mái KÍDZ?'],
+ ['The kids go to a special room.','As crianças vão para uma sala especial.','dhe KÍDZ gôu tu a SPÉ-xol RUM'],
+ ['Would you like some coffee?','Aceita um café?','uúd iu LÁIK sâm KÓ-fi?'],
+ ['Come back next Sunday!','Volte no próximo domingo!','câm BÉK nékst SÂN-dei!']],
+qa:[[1,2],[4,5],[6,7],[8,9]]},
+
+{id:'m4',n:4,mod:'m',e:'💬',t:'Meu testemunho',s:'Contar a sua história com o passado: was, were e verbos com -ed',
+gram:[
+ ['O passado de to be','Was para I, he, she, it. Were para you, we, they. "Eu era / eu estava" = I was.',[
+  ['I was lost.','Eu estava perdido.','ái uóz LÓST'],
+  ['My life was empty.','Minha vida era vazia.','mái LÁIF uóz ÉMP-ti'],
+  ['My parents were not Christians.','Meus pais não eram cristãos.','mái PÉ-rents uêr NÓT KRÍS-tchans'],
+  ['I was twenty years old.','Eu tinha vinte anos.','ái uóz TUÉN-ti IÍARZ ÔULD']]],
+ ['Verbos com -ed','No passado, a maioria dos verbos ganha -ed. O "ed" quase não soa: changed = TCHÊINDJD.',[
+  ['Jesus changed my life.','Jesus mudou a minha vida.','DJÍ-zâs TCHÊINDJD mái LÁIF'],
+  ['A friend invited me to church.','Um amigo me convidou para a igreja.','a FRÉND in-VÁI-tid mi tu TCHÂRTCH'],
+  ['I accepted Jesus in 2005.','Eu aceitei Jesus em 2005.','ái ak-SÉP-tid DJÍ-zâs in TU THÁU-zend FÁIV'],
+  ['God healed my family.','Deus curou a minha família.','GÓD RÍILD mái FÉ-mi-li']]],
+ ['Verbos irregulares','Alguns verbos mudam por inteiro. Decore estes: give → gave, feel → felt, find → found, have → had.',[
+  ['I gave my life to Jesus.','Eu entreguei a minha vida a Jesus.','ái GUÊIV mái LÁIF tu DJÍ-zâs'],
+  ['I felt peace for the first time.','Eu senti paz pela primeira vez.','ái FÉLT PIIS for dhe FÂRST TÁIM'],
+  ['I found hope in God.','Eu encontrei esperança em Deus.','ái FÁUND RÔUP in GÓD'],
+  ['I had many problems.','Eu tinha muitos problemas.','ái RÉD MÉ-ni PRÓ-blems']]]
+],
+voc:[
+ ['testimony','testemunho','TÉS-ti-mo-ni','💬'],['life','vida','LÁIF','🌱'],['lost','perdido','LÓST','🧭'],['empty','vazio','ÉMP-ti','🫙'],
+ ['peace','paz','PIIS','🕊️'],['hope','esperança','RÔUP','🌅'],['joy','alegria','DJÓI','😊'],['change','mudar','TCHÊINDJ','🔄'],
+ ['heal','curar','RÍIL','💚'],['save','salvar','SÊIV','🛟'],['forgive','perdoar','for-GUÍV','🤲'],['before','antes','bi-FÓR','⏪'],
+ ['after','depois','ÉF-ter','⏩'],['today','hoje','tu-DÊI','📅'],['born again','nascido de novo','BÓRN a-GUÉN','✨'],['baptized','batizado','bép-TÁIZD','💧']],
+ph:[
+ ['Can I share my testimony?','Posso contar o meu testemunho?','kén ái XÉR mái TÉS-ti-mo-ni?'],
+ ['Yes, please!','Sim, por favor!','iés, PLIIZ!'],
+ ['Before Jesus, I was lost.','Antes de Jesus, eu estava perdido.','bi-FÓR DJÍ-zâs, ái uóz LÓST'],
+ ['A friend invited me to church.','Um amigo me convidou para a igreja.','a FRÉND in-VÁI-tid mi tu TCHÂRTCH'],
+ ['I gave my life to Jesus.','Eu entreguei a minha vida a Jesus.','ái GUÊIV mái LÁIF tu DJÍ-zâs'],
+ ['I felt peace for the first time.','Eu senti paz pela primeira vez.','ái FÉLT PIIS for dhe FÂRST TÁIM'],
+ ['Jesus changed my life.','Jesus mudou a minha vida.','DJÍ-zâs TCHÊINDJD mái LÁIF'],
+ ['When did you become a Christian?','Quando você se tornou cristão?','UÉN did iu bi-KÂM a KRÍS-tchan?'],
+ ['I became a Christian in 2005.','Eu me tornei cristão em 2005.','ái bi-KÊIM a KRÍS-tchan in TU THÁU-zend FÁIV'],
+ ['How did God change your life?','Como Deus mudou a sua vida?','RÁU did GÓD TCHÊINDJ iór LÁIF?'],
+ ['He gave me peace and hope.','Ele me deu paz e esperança.','rí GUÊIV mi PIIS end RÔUP'],
+ ['Today I serve God with joy.','Hoje eu sirvo a Deus com alegria.','tu-DÊI ái SÂRV GÓD uídh DJÓI']],
+qa:[[0,1],[7,8],[9,10]]},
+
+{id:'m5',n:5,mod:'m',e:'✝️',t:'Compartilhar o evangelho',s:'As boas-novas em frases simples: amor, pecado, cruz, fé',
+gram:[
+ ['Deus ama você','Frases curtas e no presente: God loves you (Deus ama você). Com he, she, it e God, o verbo ganha S.',[
+  ['God loves you.','Deus ama você.','GÓD LÂVZ iu'],
+  ['God has a plan for your life.','Deus tem um plano para a sua vida.','GÓD réz a PLÉN for iór LÁIF'],
+  ['Jesus knows your name.','Jesus sabe o seu nome.','DJÍ-zâs NÔUZ iór NÊIM'],
+  ['He wants to be your friend.','Ele quer ser seu amigo.','rí UÓNTS tu bi iór FRÉND']]],
+ ['O problema e a solução','Use "but" (mas) para virar a história: o pecado nos separa, mas Jesus pagou o preço.',[
+  ['We all have sinned.','Todos nós pecamos.','uí ÓL rév SÍND'],
+  ['Sin separates us from God.','O pecado nos separa de Deus.','SÍN SÉ-pa-reits âs from GÓD'],
+  ['But Jesus died for our sins.','Mas Jesus morreu pelos nossos pecados.','bât DJÍ-zâs DÁID for áuar SÍNZ'],
+  ['He rose again on the third day.','Ele ressuscitou ao terceiro dia.','rí RÔUZ a-GUÉN on dhe THÂRD DÊI']]],
+ ['O convite','Pergunte com "Would you like to...?" e espere a resposta. Nunca force.',[
+  ['Do you believe this?','Você crê nisso?','du iu bi-LÍIV DHÍS?'],
+  ['Would you like to receive Jesus?','Você gostaria de receber Jesus?','uúd iu LÁIK tu ri-SÍIV DJÍ-zâs?'],
+  ['You can pray with me.','Você pode orar comigo.','iu kén PRÊI uídh mi'],
+  ['Repeat after me.','Repita depois de mim.','ri-PÍIT ÉF-ter mi']]]
+],
+voc:[
+ ['gospel','evangelho','GÓS-pel','📜'],['good news','boas-novas','GUD NIUZ','📣'],['love','amor, amar','LÂV','❤️'],['sin','pecado','SÍN','⛓️'],
+ ['cross','cruz','KRÓS','✝️'],['die','morrer','DÁI','🕯️'],['rise','ressuscitar','RÁIZ','🌄'],['grace','graça','GRÊIS','🎁'],
+ ['faith','fé','FÊITH','🙌'],['believe','crer','bi-LÍIV','💡'],['receive','receber','ri-SÍIV','🤲'],['eternal life','vida eterna','i-TÂR-nol LÁIF','♾️'],
+ ['heaven','céu','RÉ-ven','☁️'],['Savior','Salvador','SÊI-vior','🛟'],['Lord','Senhor','LÓRD','👑'],['repent','arrepender-se','ri-PÉNT','↩️']],
+ph:[
+ ['Can I tell you some good news?','Posso te contar uma boa notícia?','kén ái TÉL iu sâm GUD NIUZ?'],
+ ['Sure, go ahead.','Claro, pode falar.','XÚR, gôu a-RÉD'],
+ ['God loves you and has a plan for your life.','Deus ama você e tem um plano para a sua vida.','GÓD LÂVZ iu end réz a PLÉN for iór LÁIF'],
+ ['We all have sinned.','Todos nós pecamos.','uí ÓL rév SÍND'],
+ ['Sin separates us from God.','O pecado nos separa de Deus.','SÍN SÉ-pa-reits âs from GÓD'],
+ ['But Jesus died on the cross for our sins.','Mas Jesus morreu na cruz pelos nossos pecados.','bât DJÍ-zâs DÁID on dhe KRÓS for áuar SÍNZ'],
+ ['He rose again on the third day.','Ele ressuscitou ao terceiro dia.','rí RÔUZ a-GUÉN on dhe THÂRD DÊI'],
+ ['Salvation is a gift of grace.','A salvação é um presente da graça.','sel-VÊI-xon iz a GUÍFT ov GRÊIS'],
+ ['Do you believe this?','Você crê nisso?','du iu bi-LÍIV DHÍS?'],
+ ['Yes, I believe.','Sim, eu creio.','iés, ái bi-LÍIV'],
+ ['Would you like to receive Jesus as your Lord?','Você gostaria de receber Jesus como seu Senhor?','uúd iu LÁIK tu ri-SÍIV DJÍ-zâs éz iór LÓRD?'],
+ ['Yes, I would.','Sim, eu gostaria.','iés, ái UÚD']],
+qa:[[0,1],[8,9],[10,11]]},
+
+{id:'m6',n:6,mod:'m',e:'🙏',t:'Orar com alguém',s:'Oferecer oração, ouvir o pedido e orar em inglês simples',
+gram:[
+ ['Oferecer oração','"Can I...?" pede permissão: "Posso...?". É o jeito gentil de oferecer oração.',[
+  ['Can I pray for you?','Posso orar por você?','kén ái PRÊI for iu?'],
+  ['What can I pray for?','Pelo que posso orar?','UÓT kén ái PRÊI FÓR?'],
+  ['Can I put my hand on your shoulder?','Posso colocar a mão no seu ombro?','kén ái PÚT mái RÉND on iór XÔUL-der?'],
+  ["Let's pray together.",'Vamos orar juntos.','LÉTS PRÊI tu-GUÉ-dher']]],
+ ['Falar com Deus','Na oração, fale direto com Deus: "Lord, please..." e o pedido. "Bless" é abençoar.',[
+  ['Lord, thank you for this day.','Senhor, obrigado por este dia.','LÓRD, THÉNK iu for dhis DÊI'],
+  ['Please bless this family.','Por favor, abençoa esta família.','PLIIZ BLÉS dhis FÉ-mi-li'],
+  ['Heal her body, Lord.','Cura o corpo dela, Senhor.','RÍIL rér BÓ-di, LÓRD'],
+  ['Give him peace and strength.','Dá a ele paz e força.','GUÍV rim PIIS end STRÉNGTH']]],
+ ['Terminar a oração','Termine com "in Jesus\' name" (em nome de Jesus). Amen, em inglês, é ÊI-men.',[
+  ["In Jesus' name.",'Em nome de Jesus.','in DJÍ-zâs NÊIM'],
+  ['Amen.','Amém.','ÊI-mén'],
+  ['God is with you.','Deus está com você.','GÓD iz uídh iu'],
+  ['I will keep praying for you.','Vou continuar orando por você.','ái uíl KIIP PRÊI-in for iu']]]
+],
+voc:[
+ ['pray','orar','PRÊI','🙏'],['prayer','oração','PRÉR','📿'],['bless','abençoar','BLÉS','🙌'],['heal','curar','RÍIL','💚'],
+ ['strength','força','STRÉNGTH','💪'],['peace','paz','PIIS','🕊️'],['sick','doente','SÍK','🤒'],['pain','dor','PÊIN','🩹'],
+ ['job','emprego','DJÓB','💼'],['worried','preocupado','UÂ-rid','😟'],['protect','proteger','pro-TÉKT','🛡️'],['guide','guiar','GÁID','🧭'],
+ ['thank','agradecer','THÉNK','🙏'],['need','precisar, necessidade','NIID','📌'],['together','juntos','tu-GUÉ-dher','🤝'],['name','nome','NÊIM','🏷️']],
+ph:[
+ ['Can I pray for you?','Posso orar por você?','kén ái PRÊI for iu?'],
+ ['Yes, please.','Sim, por favor.','iés, PLIIZ'],
+ ['What can I pray for?','Pelo que posso orar?','UÓT kén ái PRÊI FÓR?'],
+ ['Please pray for my mother. She is sick.','Por favor, ore pela minha mãe. Ela está doente.','PLIIZ PRÊI for mái MÂ-dher. xi iz SÍK'],
+ ["Let's pray together.",'Vamos orar juntos.','LÉTS PRÊI tu-GUÉ-dher'],
+ ['Lord, thank you for this day.','Senhor, obrigado por este dia.','LÓRD, THÉNK iu for dhis DÊI'],
+ ['Please heal her body and give her peace.','Por favor, cura o corpo dela e dá a ela paz.','PLIIZ RÍIL rér BÓ-di end GUÍV rér PIIS'],
+ ['Protect this family.','Protege esta família.','pro-TÉKT dhis FÉ-mi-li'],
+ ["In Jesus' name, amen.",'Em nome de Jesus, amém.','in DJÍ-zâs NÊIM, ÊI-mén'],
+ ['Thank you so much.','Muito obrigado.','THÉNK iu SÔU MÂTCH'],
+ ['Are you worried about something?','Você está preocupado com alguma coisa?','ar iu UÂ-rid a-BÁUT SÂM-thin?'],
+ ['Yes, I need a job.','Sim, eu preciso de um emprego.','iés, ái NIID a DJÓB']],
+qa:[[0,1],[2,3],[10,11]]},
+
+{id:'m7',n:7,mod:'m',e:'📖',t:'A Bíblia em inglês',s:'Livros, capítulos e versículos; ler e citar versos-chave (King James)',
+gram:[
+ ['Achar o texto','"Open your Bible to..." (abra a Bíblia em...). Livro, capítulo e versículo: John 3:16 se lê "John three sixteen".',[
+  ['Open your Bible to John chapter three.','Abra a Bíblia em João, capítulo três.','ÔU-pen iór BÁI-bol tu DJÓN TCHÉP-ter THRII'],
+  ['Look at verse sixteen.','Olhe o versículo dezesseis.','LÚK at VÂRS siks-TÍIN'],
+  ["Let's read Romans ten, nine.",'Vamos ler Romanos dez, nove.','LÉTS RIID RÔU-mans TÉN, NÁIN'],
+  ['Who wants to read?','Quem quer ler?','RU UÓNTS tu RIID?']]],
+ ['Nomes dos livros','Muitos nomes mudam: João = John, Tiago = James, Atos = Acts, Salmos = Psalms (o P não soa).',[
+  ['Genesis, Psalms, Proverbs','Gênesis, Salmos, Provérbios','DJÉ-ne-sis, SÁLMZ, PRÓ-vârbz'],
+  ['Matthew, Mark, Luke, John','Mateus, Marcos, Lucas, João','MÉ-thiu, MÁRK, LÚUK, DJÓN'],
+  ['Acts, Romans, James','Atos, Romanos, Tiago','ÉKTS, RÔU-mans, DJÊIMZ'],
+  ['the Old Testament and the New Testament','o Antigo Testamento e o Novo Testamento','dhi ÔULD TÉS-ta-ment end dhe NIU TÉS-ta-ment']]],
+ ['Versículos-chave (King James)','A King James usa um inglês antigo: "thee" e "thou" são "tu"; "hath" é "has". Vale decorar.',[
+  ['For God so loved the world, that he gave his only begotten Son.','Porque Deus amou o mundo de tal maneira que deu o seu Filho unigênito.','for GÓD sôu LÂVD dhe UÂRLD, dhét rí GUÊIV riz ÔUN-li bi-GÓ-ten SÂN'],
+  ['For all have sinned, and come short of the glory of God.','Pois todos pecaram e carecem da glória de Deus.','for ÓL rév SÍND, end câm XÓRT ov dhe GLÓ-ri ov GÓD'],
+  ['The Lord is my shepherd; I shall not want.','O Senhor é o meu pastor; nada me faltará.','dhe LÓRD iz mái XÉ-perd; ái xél nót UÓNT'],
+  ['I can do all things through Christ which strengtheneth me.','Posso todas as coisas naquele que me fortalece.','ái kén DU ÓL THÍNGZ thru KRÁIST uítch STRÉNG-the-neth mi']]]
+],
+voc:[
+ ['Bible','Bíblia','BÁI-bol','📖'],['verse','versículo','VÂRS','🔢'],['chapter','capítulo','TCHÉP-ter','📑'],['book','livro','BUK','📘'],
+ ['Psalms','Salmos','SÁLMZ','🎵'],['Proverbs','Provérbios','PRÓ-vârbz','💡'],['Gospel of John','Evangelho de João','GÓS-pel ov DJÓN','✝️'],['Acts','Atos','ÉKTS','🔥'],
+ ['Romans','Romanos','RÔU-mans','📜'],['James','Tiago','DJÊIMZ','🧑'],['Old Testament','Antigo Testamento','ÔULD TÉS-ta-ment','📜'],['New Testament','Novo Testamento','NIU TÉS-ta-ment','📗'],
+ ['Word of God','Palavra de Deus','UÂRD ov GÓD','🗣️'],['read','ler','RIID','👓'],['memorize','decorar','MÉ-mo-raiz','🧠'],['meaning','significado','MÍI-nin','❓']],
+ph:[
+ ['Open your Bible to John chapter three.','Abra a Bíblia em João, capítulo três.','ÔU-pen iór BÁI-bol tu DJÓN TCHÉP-ter THRII'],
+ ['What verse?','Qual versículo?','UÓT VÂRS?'],
+ ['Verse sixteen.','Versículo dezesseis.','VÂRS siks-TÍIN'],
+ ['For God so loved the world, that he gave his only begotten Son.','Porque Deus amou o mundo de tal maneira que deu o seu Filho unigênito.','for GÓD sôu LÂVD dhe UÂRLD, dhét rí GUÊIV riz ÔUN-li bi-GÓ-ten SÂN'],
+ ['Who wants to read?','Quem quer ler?','RU UÓNTS tu RIID?'],
+ ['I can read.','Eu posso ler.','ái kén RIID'],
+ ['The Lord is my shepherd; I shall not want.','O Senhor é o meu pastor; nada me faltará.','dhe LÓRD iz mái XÉ-perd; ái xél nót UÓNT'],
+ ['For all have sinned, and come short of the glory of God.','Pois todos pecaram e carecem da glória de Deus.','for ÓL rév SÍND, end câm XÓRT ov dhe GLÓ-ri ov GÓD'],
+ ['What does this verse mean to you?','O que este versículo significa para você?','UÓT dâz dhis VÂRS MIIN tu iu?'],
+ ['It means God loves me.','Significa que Deus me ama.','it MIINZ GÓD LÂVZ mi'],
+ ['Where is the book of James?','Onde fica o livro de Tiago?','UÉR iz dhe BUK ov DJÊIMZ?'],
+ ["It's in the New Testament, after Hebrews.",'Fica no Novo Testamento, depois de Hebreus.','its in dhe NIU TÉS-ta-ment, ÉF-ter RÍ-bruz']],
+qa:[[0,1],[4,5],[8,9],[10,11]]},
+
+{id:'m8',n:8,mod:'m',e:'🎤',t:'Pregar com intérprete',s:'Conduzir o culto e pregar em frases curtas, com pausas para o intérprete',
+gram:[
+ ['Comandos do culto','Para pedir algo à igreja, comece com o verbo: Stand up (fiquem de pé). "Let\'s" é "vamos".',[
+  ['Please stand up.','Por favor, fiquem de pé.','PLIIZ STÉND ÂP'],
+  ['You may be seated.','Podem se sentar.','iu MÊI bi SÍI-tid'],
+  ["Let's worship the Lord.",'Vamos adorar ao Senhor.','LÉTS UÂR-xip dhe LÓRD'],
+  ['Lift your hands.','Levantem as mãos.','LÍFT iór RÉNDZ']]],
+ ['Falar com o intérprete','Frases curtas, uma ideia por vez. Combine o sinal antes: pare, espere a tradução e siga.',[
+  ['My interpreter will help me.','Meu intérprete vai me ajudar.','mái in-TÂR-pre-ter uíl RÉLP mi'],
+  ['I will speak slowly.','Vou falar devagar.','ái uíl SPIIK SLÔU-li'],
+  ['Please translate this.','Por favor, traduza isso.','PLIIZ trens-LÊIT DHÍS'],
+  ['Thank you, my brother.','Obrigado, meu irmão.','THÉNK iu, mái BRÂ-dher']]],
+ ['Abrir e fechar a mensagem','Frases prontas para começar e terminar a pregação.',[
+  ['It is a joy to be here.','É uma alegria estar aqui.','it iz a DJÓI tu bi RÍAR'],
+  ['I bring greetings from Brazil.','Trago saudações do Brasil.','ái BRÍNG GRÍI-tinz from bra-ZÍL'],
+  ['Today I want to talk about faith.','Hoje quero falar sobre fé.','tu-DÊI ái UÓNT tu TÓK a-BÁUT FÊITH'],
+  ["Let's bow our heads and pray.",'Vamos abaixar a cabeça e orar.','LÉTS BÁU áuar RÉDZ end PRÊI']]]
+],
+voc:[
+ ['preach','pregar','PRIITCH','🎤'],['message','mensagem','MÉ-sidj','📩'],['interpreter','intérprete','in-TÂR-pre-ter','🗣️'],['translate','traduzir','trens-LÊIT','🔁'],
+ ['stand up','ficar de pé','STÉND ÂP','🧍'],['sit down','sentar','SÍT DÁUN','🪑'],['worship','adorar','UÂR-xip','🎶'],['praise','louvar','PRÊIZ','🙌'],
+ ['altar','altar','ÓL-ter','🕯️'],['call','apelo','CÓL','📣'],['greetings','saudações','GRÍI-tinz','👋'],['slowly','devagar','SLÔU-li','🐢'],
+ ['heads','cabeças','RÉDZ','🙇'],['hands','mãos','RÉNDZ','🙌'],['amen','amém','ÊI-mén','✅'],['hallelujah','aleluia','ré-le-LÚ-ia','🎉']],
+ph:[
+ ['Good morning, church!','Bom dia, igreja!','GUD MÓR-nin, TCHÂRTCH!'],
+ ['It is a joy to be here.','É uma alegria estar aqui.','it iz a DJÓI tu bi RÍAR'],
+ ['I bring greetings from Igreja Vida, in Brazil.','Trago saudações da Igreja Vida, no Brasil.','ái BRÍNG GRÍI-tinz from i-GRÊ-ja VÍ-da, in bra-ZÍL'],
+ ['My interpreter will help me.','Meu intérprete vai me ajudar.','mái in-TÂR-pre-ter uíl RÉLP mi'],
+ ['Please stand up for the reading of the Word.','Por favor, fiquem de pé para a leitura da Palavra.','PLIIZ STÉND ÂP for dhe RÍI-din ov dhe UÂRD'],
+ ['You may be seated.','Podem se sentar.','iu MÊI bi SÍI-tid'],
+ ['Today I want to talk about faith.','Hoje quero falar sobre fé.','tu-DÊI ái UÓNT tu TÓK a-BÁUT FÊITH'],
+ ['God is faithful.','Deus é fiel.','GÓD iz FÊITH-ful'],
+ ['Can I get an amen?','Posso ouvir um amém?','kén ái GUÉT an ÊI-mén?'],
+ ['Amen!','Amém!','ÊI-mén!'],
+ ["Let's bow our heads and pray.",'Vamos abaixar a cabeça e orar.','LÉTS BÁU áuar RÉDZ end PRÊI'],
+ ['God bless you all!','Deus abençoe todos vocês!','GÓD BLÉS iu ÓL!']],
+qa:[[0,1],[8,9]]},
+
+{id:'m9',n:9,mod:'m',e:'🏡',t:'Célula e discipulado',s:'Conduzir um pequeno grupo: ler, perguntar, ouvir e combinar o próximo encontro',
+gram:[
+ ['Conduzir o grupo','"Let\'s..." organiza o grupo: vamos começar, vamos ler, vamos orar.',[
+  ["Let's start with a song.",'Vamos começar com uma música.','LÉTS STÁRT uídh a SÓNG'],
+  ["Let's read the text together.",'Vamos ler o texto juntos.','LÉTS RIID dhe TÉKST tu-GUÉ-dher'],
+  ['Who wants to share?','Quem quer compartilhar?','RU UÓNTS tu XÉR?'],
+  ["Let's close in prayer.",'Vamos encerrar em oração.','LÉTS KLÔUZ in PRÉR']]],
+ ['Perguntas para conversar','Perguntas abertas com What e How fazem as pessoas falarem.',[
+  ['What does this text teach us?','O que este texto nos ensina?','UÓT dâz dhis TÉKST TIITCH âs?'],
+  ['How can we live this today?','Como podemos viver isso hoje?','RÁU kén uí LÍV dhis tu-DÊI?'],
+  ['How was your week?','Como foi a sua semana?','RÁU uóz iór UÍIK?'],
+  ['What is God teaching you?','O que Deus está te ensinando?','UÓT iz GÓD TÍI-tchin iu?']]],
+ ['Combinar o próximo encontro','Para o futuro próximo use "will" ou "see you": see you next week (até semana que vem).',[
+  ['We meet every Thursday.','Nos encontramos toda quinta-feira.','uí MIIT É-vri THÂRZ-dei'],
+  ['Next week we will meet at my house.','Semana que vem vamos nos encontrar na minha casa.','NÉKST UÍIK uí uíl MIIT at mái RÁUS'],
+  ['Bring a friend!','Traga um amigo!','BRÍNG a FRÉND!'],
+  ['See you next week!','Até semana que vem!','SII iu NÉKST UÍIK!']]]
+],
+voc:[
+ ['small group','pequeno grupo, célula','SMÓL GRUP','🏡'],['disciple','discípulo','di-SÁI-pol','👣'],['leader','líder','LÍI-der','🧭'],['host','anfitrião','RÔUST','🏠'],
+ ['share','compartilhar','XÉR','🗣️'],['teach','ensinar','TIITCH','🧑‍🏫'],['learn','aprender','LÂRN','📚'],['question','pergunta','KUÉS-tchon','❓'],
+ ['answer','resposta','ÉN-ser','💬'],['song','música, cântico','SÓNG','🎵'],['snack','lanche','SNÉK','🍪'],['Thursday','quinta-feira','THÂRZ-dei','📅'],
+ ['grow','crescer','GRÔU','🌱'],['follow','seguir','FÓ-lôu','➡️'],['encourage','encorajar','en-KÂ-ridj','💪'],['friend','amigo','FRÉND','🤝']],
+ph:[
+ ['Welcome, everyone!','Bem-vindos, todos!','UÉL-com, É-vri-uân!'],
+ ["Let's start with a song.",'Vamos começar com uma música.','LÉTS STÁRT uídh a SÓNG'],
+ ['How was your week?','Como foi a sua semana?','RÁU uóz iór UÍIK?'],
+ ['It was hard, but God helped me.','Foi difícil, mas Deus me ajudou.','it uóz RÁRD, bât GÓD RÉLPT mi'],
+ ["Let's read the text together.",'Vamos ler o texto juntos.','LÉTS RIID dhe TÉKST tu-GUÉ-dher'],
+ ['What does this text teach us?','O que este texto nos ensina?','UÓT dâz dhis TÉKST TIITCH âs?'],
+ ['It teaches us to trust God.','Ele nos ensina a confiar em Deus.','it TÍI-tchiz âs tu TRÂST GÓD'],
+ ['How can we live this today?','Como podemos viver isso hoje?','RÁU kén uí LÍV dhis tu-DÊI?'],
+ ['We can forgive and help others.','Podemos perdoar e ajudar os outros.','uí kén for-GUÍV end RÉLP Â-dherz'],
+ ["Let's close in prayer.",'Vamos encerrar em oração.','LÉTS KLÔUZ in PRÉR'],
+ ['Where do we meet next week?','Onde nos encontramos semana que vem?','UÉR du uí MIIT NÉKST UÍIK?'],
+ ['At my house. Bring a friend!','Na minha casa. Traga um amigo!','at mái RÁUS. BRÍNG a FRÉND!']],
+qa:[[2,3],[5,6],[7,8],[10,11]]},
+
+{id:'m10',n:10,mod:'m',e:'🤲',t:'Ação social e cuidado',s:'Servir com amor: crianças, doações, visitas e emergências',
+gram:[
+ ['Oferecer ajuda','"Do you need...?" (você precisa de...?) e "We brought..." (nós trouxemos...).',[
+  ['Do you need help?','Você precisa de ajuda?','du iu NIID RÉLP?'],
+  ['We brought food for your family.','Trouxemos comida para a sua família.','uí BRÓT FUUD for iór FÉ-mi-li'],
+  ['This is a gift from our church.','Este é um presente da nossa igreja.','dhis iz a GUÍFT from áuar TCHÂRTCH'],
+  ['How can we help you?','Como podemos te ajudar?','RÁU kén uí RÉLP iu?']]],
+ ['Com as crianças','Frases simples e animadas para o ministério infantil.',[
+  ['Hi, kids! What is your name?','Oi, crianças! Qual é o seu nome?','RÁI, KÍDZ! UÓT iz iór NÊIM?'],
+  ["Let's sing together!",'Vamos cantar juntos!','LÉTS SÍNG tu-GUÉ-dher!'],
+  ['Jesus loves you!','Jesus ama você!','DJÍ-zâs LÂVZ iu!'],
+  ['Wash your hands, please.','Lavem as mãos, por favor.','UÓX iór RÉNDZ, PLIIZ']]],
+ ['Visitar e emergência','Para saúde: "How are you feeling?" (como você está se sentindo?). Em emergência, frases curtas.',[
+  ['How are you feeling today?','Como você está se sentindo hoje?','RÁU ar iu FÍI-lin tu-DÊI?'],
+  ['I feel better, thank you.','Estou me sentindo melhor, obrigado.','ái FIIL BÉ-ter, THÉNK iu'],
+  ['Call an ambulance!','Chame uma ambulância!','KÓL an ÉM-biu-lens!'],
+  ['Where is the nearest hospital?','Onde fica o hospital mais perto?','UÉR iz dhe NÍA-rest RÓS-pi-tol?']]]
+],
+voc:[
+ ['help','ajuda, ajudar','RÉLP','🤝'],['food','comida','FUUD','🍲'],['clothes','roupas','KLÔUDZ','👕'],['gift','presente','GUÍFT','🎁'],
+ ['water','água','UÓ-ter','💧'],['medicine','remédio','MÉ-di-sin','💊'],['doctor','médico','DÓK-tor','🩺'],['hospital','hospital','RÓS-pi-tol','🏥'],
+ ['ambulance','ambulância','ÉM-biu-lens','🚑'],['kids','crianças','KÍDZ','🧒'],['game','brincadeira, jogo','GUÊIM','⚽'],['visit','visitar','VÍ-zit','🚪'],
+ ['feel','sentir','FIIL','💭'],['better','melhor','BÉ-ter','📈'],['neighborhood','bairro','NÊI-bor-rud','🏘️'],['donate','doar','DÔU-neit','💝']],
+ph:[
+ ['Hello! We are from the church next door.','Olá! Somos da igreja aqui ao lado.','rê-LÔU! uí ar from dhe TCHÂRTCH nékst DÓR'],
+ ['Do you need help?','Você precisa de ajuda?','du iu NIID RÉLP?'],
+ ['Yes, we need food and clothes.','Sim, precisamos de comida e roupas.','iés, uí NIID FUUD end KLÔUDZ'],
+ ['We brought food for your family.','Trouxemos comida para a sua família.','uí BRÓT FUUD for iór FÉ-mi-li'],
+ ['Thank you! God bless you.','Obrigado! Deus te abençoe.','THÉNK iu! GÓD BLÉS iu'],
+ ['Hi, kids! What is your name?','Oi, crianças! Qual é o seu nome?','RÁI, KÍDZ! UÓT iz iór NÊIM?'],
+ ['My name is Daniel.','Meu nome é Daniel.','mái NÊIM iz DÉ-niel'],
+ ['Jesus loves you!','Jesus ama você!','DJÍ-zâs LÂVZ iu!'],
+ ['How are you feeling today?','Como você está se sentindo hoje?','RÁU ar iu FÍI-lin tu-DÊI?'],
+ ['I feel better, thank you.','Estou me sentindo melhor, obrigado.','ái FIIL BÉ-ter, THÉNK iu'],
+ ['Where is the nearest hospital?','Onde fica o hospital mais perto?','UÉR iz dhe NÍA-rest RÓS-pi-tol?'],
+ ["It's two blocks from here.",'Fica a duas quadras daqui.','its TU BLÓKS from RÍAR']],
+qa:[[1,2],[5,6],[8,9],[10,11]]}
+]};
+
+/* Textos para ouvir de cada aula missionária */
+var MI_TX={en:{
+ m1:{e:'🙋',t:'Missão 1 · Eu sou missionário',ln:[
+  ['','Hello! My name is Anderson.','Olá! Meu nome é Anderson.'],
+  ['',"I'm a pastor and a missionary from Brazil.",'Eu sou pastor e missionário do Brasil.'],
+  ['',"I'm part of a mission team from Igreja Vida.",'Eu faço parte de uma equipe missionária da Igreja Vida.'],
+  ['',"We're here for two weeks.",'Estamos aqui por duas semanas.'],
+  ['',"We're here to serve the local church.",'Estamos aqui para servir a igreja local.'],
+  ['','God sent us here, and we are very happy.','Deus nos enviou aqui, e estamos muito felizes.'],
+  ['','What is your name? Where are you from?','Qual é o seu nome? De onde você é?'],
+  ['','Nice to meet you! God bless you!','Prazer em conhecer você! Deus te abençoe!']]},
+ m2:{e:'🛂',t:'Missão 2 · No aeroporto',ln:[
+  ['Agent','Good morning. Passport, please.','Bom dia. Passaporte, por favor.'],
+  ['Eu','Good morning. Here is my passport.','Bom dia. Aqui está o meu passaporte.'],
+  ['Agent','What is the purpose of your visit?','Qual é o motivo da sua visita?'],
+  ['Eu',"I'm here for a mission trip with my church.",'Estou aqui numa viagem missionária com a minha igreja.'],
+  ['Agent','How long will you stay?','Quanto tempo vai ficar?'],
+  ['Eu',"I'll stay for ten days.",'Vou ficar dez dias.'],
+  ['Agent','Where will you stay?','Onde vai ficar?'],
+  ['Eu','At a hotel near the church. This is the address.','Num hotel perto da igreja. Este é o endereço.'],
+  ['Agent','Thank you. Enjoy your stay.','Obrigado. Aproveite a sua estadia.'],
+  ['Eu','Thank you very much!','Muito obrigado!']]},
+ m3:{e:'🤗',t:'Missão 3 · Recebendo um visitante',ln:[
+  ['Eu','Welcome to our church!','Bem-vindo à nossa igreja!'],
+  ['Visitor','Thank you!','Obrigado!'],
+  ['Eu','Is this your first time here?','É a sua primeira vez aqui?'],
+  ['Visitor','Yes, my friend invited me.','Sim, meu amigo me convidou.'],
+  ['Eu','We are glad you are here. Would you like some coffee?','Estamos felizes que você está aqui. Aceita um café?'],
+  ['Visitor','Yes, please. What time does the service start?','Sim, por favor. A que horas começa o culto?'],
+  ['Eu','The service starts at seven. Would you like to sit with us?','O culto começa às sete. Você gostaria de sentar com a gente?'],
+  ['Visitor','Yes, thank you!','Sim, obrigado!'],
+  ['Eu','Come back next Sunday! You are always welcome.','Volte no próximo domingo! Você é sempre bem-vindo.']]},
+ m4:{e:'💬',t:'Missão 4 · Meu testemunho',ln:[
+  ['','Before Jesus, my life was empty.','Antes de Jesus, minha vida era vazia.'],
+  ['','I had many problems and I was lost.','Eu tinha muitos problemas e estava perdido.'],
+  ['','One day, a friend invited me to church.','Um dia, um amigo me convidou para a igreja.'],
+  ['','I heard about the love of God.','Eu ouvi sobre o amor de Deus.'],
+  ['','I gave my life to Jesus.','Eu entreguei a minha vida a Jesus.'],
+  ['','I felt peace for the first time.','Eu senti paz pela primeira vez.'],
+  ['','Jesus changed my life and my family.','Jesus mudou a minha vida e a minha família.'],
+  ['','Today I serve God with joy.','Hoje eu sirvo a Deus com alegria.']]},
+ m5:{e:'✝️',t:'Missão 5 · As boas-novas',ln:[
+  ['','God loves you and has a plan for your life.','Deus ama você e tem um plano para a sua vida.'],
+  ['','But we all have sinned.','Mas todos nós pecamos.'],
+  ['','Sin separates us from God.','O pecado nos separa de Deus.'],
+  ['','Jesus died on the cross for our sins.','Jesus morreu na cruz pelos nossos pecados.'],
+  ['','He rose again on the third day.','Ele ressuscitou ao terceiro dia.'],
+  ['','Salvation is a gift of grace. We receive it by faith.','A salvação é um presente da graça. Nós a recebemos pela fé.'],
+  ['','If you believe in Jesus, you have eternal life.','Se você crê em Jesus, você tem a vida eterna.'],
+  ['','Would you like to receive Jesus as your Lord?','Você gostaria de receber Jesus como seu Senhor?']]},
+ m6:{e:'🙏',t:'Missão 6 · Uma oração',ln:[
+  ['','Lord, thank you for this day.','Senhor, obrigado por este dia.'],
+  ['','Thank you for my brother and his family.','Obrigado pelo meu irmão e pela família dele.'],
+  ['','Please bless this home.','Por favor, abençoa este lar.'],
+  ['','Heal his body and give him strength.','Cura o corpo dele e dá a ele força.'],
+  ['','Give him a new job, Lord.','Dá a ele um novo emprego, Senhor.'],
+  ['','Protect this family and guide them.','Protege esta família e guia-os.'],
+  ['','Fill them with your peace.','Enche-os com a tua paz.'],
+  ['',"In Jesus' name, amen.",'Em nome de Jesus, amém.']]},
+ m7:{e:'📖',t:'Missão 7 · Versículos para decorar',ln:[
+  ['','For God so loved the world, that he gave his only begotten Son.','Porque Deus amou o mundo de tal maneira que deu o seu Filho unigênito,'],
+  ['','That whosoever believeth in him should not perish, but have everlasting life.','para que todo aquele que nele crê não pereça, mas tenha a vida eterna.'],
+  ['','John three, sixteen.','João três, dezesseis.'],
+  ['','For all have sinned, and come short of the glory of God.','Pois todos pecaram e carecem da glória de Deus.'],
+  ['','Romans three, twenty-three.','Romanos três, vinte e três.'],
+  ['','The Lord is my shepherd; I shall not want.','O Senhor é o meu pastor; nada me faltará.'],
+  ['','Psalm twenty-three, one.','Salmo vinte e três, um.'],
+  ['','I can do all things through Christ which strengtheneth me.','Posso todas as coisas naquele que me fortalece.'],
+  ['','Philippians four, thirteen.','Filipenses quatro, treze.']]},
+ m8:{e:'🎤',t:'Missão 8 · Abrindo a pregação',ln:[
+  ['','Good morning, church!','Bom dia, igreja!'],
+  ['','It is a joy to be here.','É uma alegria estar aqui.'],
+  ['','I bring greetings from Igreja Vida, in Brazil.','Trago saudações da Igreja Vida, no Brasil.'],
+  ['','My interpreter will help me. Thank you, my brother.','Meu intérprete vai me ajudar. Obrigado, meu irmão.'],
+  ['','Please stand up for the reading of the Word.','Por favor, fiquem de pé para a leitura da Palavra.'],
+  ['','You may be seated.','Podem se sentar.'],
+  ['','Today I want to talk about faith.','Hoje quero falar sobre fé.'],
+  ['','God is faithful. He keeps his promises.','Deus é fiel. Ele cumpre as suas promessas.'],
+  ['',"Let's bow our heads and pray.",'Vamos abaixar a cabeça e orar.']]},
+ m9:{e:'🏡',t:'Missão 9 · Na célula',ln:[
+  ['Eu','Welcome, everyone! How was your week?','Bem-vindos, todos! Como foi a semana de vocês?'],
+  ['Mary','It was hard, but God helped me.','Foi difícil, mas Deus me ajudou.'],
+  ['Eu',"Praise the Lord! Let's read the text together.",'Glória a Deus! Vamos ler o texto juntos.'],
+  ['Eu','What does this text teach us?','O que este texto nos ensina?'],
+  ['John','It teaches us to trust God.','Ele nos ensina a confiar em Deus.'],
+  ['Eu','How can we live this today?','Como podemos viver isso hoje?'],
+  ['Mary','We can forgive and help others.','Podemos perdoar e ajudar os outros.'],
+  ['Eu',"Amen! Let's close in prayer. Next week we meet at my house.",'Amém! Vamos encerrar em oração. Semana que vem nos encontramos na minha casa.'],
+  ['Eu','Bring a friend! See you next week!','Tragam um amigo! Até semana que vem!']]},
+ m10:{e:'🤲',t:'Missão 10 · Visitando uma família',ln:[
+  ['Eu','Hello! We are from the church next door.','Olá! Somos da igreja aqui ao lado.'],
+  ['Woman','Hello! Come in, please.','Olá! Entrem, por favor.'],
+  ['Eu','How are you feeling today?','Como você está se sentindo hoje?'],
+  ['Woman','I feel better, thank you.','Estou me sentindo melhor, obrigada.'],
+  ['Eu','We brought food for your family.','Trouxemos comida para a sua família.'],
+  ['Woman','Thank you so much! God bless you.','Muito obrigada! Deus te abençoe.'],
+  ['Eu','Do you need anything else?','Precisa de mais alguma coisa?'],
+  ['Woman','My children need clothes for school.','Meus filhos precisam de roupas para a escola.'],
+  ['Eu','We will help you. Can I pray for you?','Vamos te ajudar. Posso orar por você?'],
+  ['Woman','Yes, please.','Sim, por favor.']]}
+}};
+
+/* ---------- MÓDULOS: Básico (b) e Inglês Missionário (m) ---------- */
+(function(){for(var L in MI_TX){TX[L]=TX[L]||{};for(var k in MI_TX[L])TX[L][k]=MI_TX[L][k];}})();
+var JB=JOURNEY.slice(),JM=['m1','m2','m3','m4','m5','m6','m7','m8','m9','m10'];
+function jHasMi(){return !!(MI[state.lang]&&MI[state.lang].length);}
+function jMod(){return (LS.get('mod','b')==='m'&&jHasMi())?'m':'b';}
+function jSync(){var want=jMod()==='m'?JM:JB;if(JOURNEY!==want){JOURNEY=want;if(J.view&&JOURNEY.indexOf(J.view)<0)J.view=null;}}
+function jModName(){return jMod()==='m'?'Inglês Missionário':'Nível Básico';}
+function jModChips(){
+  if(!jHasMi())return '';
+  var m=jMod();
+  return '<div class="chips" role="group" aria-label="Módulo" style="margin:4px 0 6px"><button type="button" class="chip" data-act="jmod" data-v="b" aria-pressed="'+(m==='b')+'">🟢 Básico</button><button type="button" class="chip" data-act="jmod" data-v="m" aria-pressed="'+(m==='m')+'">✝️ Missionário</button></div>';
+}
+function miHomeHtml(){
+  if(!jHasMi())return '';
+  return '<div class="card stack"><div><p class="eyebrow">Módulo especial</p><h3>✝️ Inglês Missionário · 10 aulas</h3></div><p class="lead">Para viagens missionárias e para servir na igreja: apresentar-se, passar pela imigração, acolher visitantes, contar o testemunho, compartilhar o evangelho, orar com alguém, ler a Bíblia, pregar com intérprete, conduzir uma célula e servir na ação social.</p><div class="row"><button type="button" class="btn" data-act="jmod" data-v="m">'+(jMod()==='m'?'✔ Este é o seu módulo no Hoje':'Estudar este módulo no Hoje')+'</button></div></div>'+
+    '<div class="stack">'+MI[state.lang].map(function(u){var d=cuDay(u.id),done=d>=CU_PLAN.length;
+      return '<button type="button" class="card lvl" data-act="ddth" data-v="'+u.id+'"><span class="dot'+(done?' ok':'')+'">'+(done?'✓':u.e)+'</span><span class="lt"><b>Missão '+u.n+' · '+esc(u.t)+'</b><span class="pt">'+esc(u.s)+'</span><span class="pt">'+(done?'Concluída':'Dia '+(d+1)+' de 7')+'</span></span></button>';}).join('')+'</div>';
+}
+function miAct(a,el){
+  var v=el.dataset?el.dataset.v:'';
+  if(a==='jmod'){stopAll();LS.set('mod',v==='m'?'m':'b');J.view=null;jSync();if(v==='m'&&!jHasMi())toast('O Inglês Missionário está disponível no inglês.');state.tab='hoje';render();window.scrollTo(0,0);toast(v==='m'?'✝️ Módulo Inglês Missionário no Hoje.':'🟢 Módulo Nível Básico no Hoje.');return true;}
+  if(a==='ddtrad'){stopAll();dd.th='';dd.page='trad';render();return true;}
+  return false;
+}
+
+/* ---------- TRADUTOR DE CONVERSA: segure, fale, e ouça a tradução ---------- */
+var TRXL={en:['en','en-US','Inglês','🇺🇸'],fr:['fr','fr-FR','Francês','🇫🇷'],de:['de','de-DE','Alemão','🇩🇪'],es:['es','es-ES','Espanhol','🇪🇸'],it:['it','it-IT','Italiano','🇮🇹'],ja:['ja','ja-JP','Japonês','🇯🇵']};
+var trx={other:null,live:'',hist:[],busy:false};
+function trxLangs(){var ls=(window.__langs&&window.__langs.length?window.__langs:Object.keys(LN));return ls.filter(function(l){return TRXL[l];});}
+function trxOther(){var ls=trxLangs();if(!trx.other||ls.indexOf(trx.other)<0)trx.other=ls.indexOf(state.lang)>-1?state.lang:ls[0];return TRXL[trx.other];}
+async function trxTranslate(text,from,to){
+  try{
+    if(self.Translator){var o={sourceLanguage:from,targetLanguage:to};var lim=function(p){return Promise.race([p,new Promise(function(_,rj){setTimeout(function(){rj(new Error('tempo'));},2500);})]);};var av=await lim(self.Translator.availability(o));
+      if(av==='available'){var t1=await lim(self.Translator.create(o));return await lim(t1.translate(text));}}
+  }catch(e){}
+  var lp=(from==='pt'?'pt-BR':from)+'|'+(to==='pt'?'pt-BR':to);
+  var r=await fetch('https://api.mymemory.translated.net/get?q='+encodeURIComponent(text)+'&langpair='+encodeURIComponent(lp));
+  var j=await r.json();
+  if(!j||!j.responseData||String(j.responseStatus)!=='200')throw new Error((j&&j.responseDetails)||'falha');
+  var out=String(j.responseData.translatedText||'');
+  var ta=document.createElement('textarea');ta.innerHTML=out;return ta.value;
+}
+async function trxGo(who,text){
+  text=(text||'').trim();if(!text)return;
+  var O=trxOther(),fromMe=who==='xb',from=fromMe?'pt':O[0],to=fromMe?O[0]:'pt';
+  var item={who:who,src:text,dst:'',lx:fromMe?O[1]:'pt-BR',err:''};
+  trx.hist.unshift(item);trx.live='';trx.busy=true;render(true);
+  try{item.dst=await trxTranslate(text,from,to);}
+  catch(e){item.err=/quota|LIMIT|429/i.test(String(e&&e.message))?'O limite de traduções grátis de hoje acabou. Tente amanhã.':'Não consegui traduzir agora. Confira a internet e tente de novo.';}
+  trx.busy=false;render(true);
+  if(item.dst)speak(item.dst,false,item.lx);
+}
+function trxHtml(){
+  var O=trxOther(),ls=trxLangs();
+  var h='<div class="stack"><p class="eyebrow">Tradutor de conversa</p><h2>🌐 Tradutor</h2><p class="lead">Segure o botão de quem vai falar. Quando soltar, o app traduz e fala a tradução em voz alta.</p></div>';
+  h+='<div class="row"><button type="button" class="btn ghost" data-act="ddback">← Voltar</button></div>';
+  if(ls.length>1)h+='<div class="chips" role="group" aria-label="Idioma da outra pessoa">'+ls.map(function(l){var x=TRXL[l];return '<button type="button" class="chip" data-act="trxlang" data-v="'+l+'" aria-pressed="'+(l===O[0])+'">'+x[3]+' '+x[2]+'</button>';}).join('')+'</div>';
+  var liveA=rec.on&&rec.target==='xa',liveB=rec.on&&rec.target==='xb';
+  h+='<div class="card stack"><p class="eyebrow">A outra pessoa fala em '+esc(O[2].toLowerCase())+'</p>'+
+     '<button type="button" class="micbig'+(liveA?' live':'')+'" data-act="mic" data-v="xa" aria-pressed="'+liveA+'">'+MIC_ICON+'<span>'+(liveA?'Ouvindo... solte ao terminar':O[3]+' Segure: ela fala')+'</span></button>'+
+     '<p class="pt">Você ouve a tradução em português.</p></div>';
+  h+='<div class="card stack"><p class="eyebrow">Você fala em português</p>'+
+     '<button type="button" class="micbig'+(liveB?' live':'')+'" data-act="mic" data-v="xb" aria-pressed="'+liveB+'">'+MIC_ICON+'<span>'+(liveB?'Ouvindo... solte ao terminar':'🇧🇷 Segure: eu falo')+'</span></button>'+
+     '<p class="pt">O app fala a tradução em '+esc(O[2].toLowerCase())+' para a outra pessoa.</p></div>';
+  if(trx.live)h+='<p class="lead">🎙️ '+esc(trx.live)+'</p>';
+  h+='<div class="row"><input id="trxin" type="text" placeholder="Ou digite em português e toque em Traduzir" style="flex:1;min-width:0"><button type="button" class="btn" data-act="trxtype">Traduzir</button></div>';
+  if(trx.busy)h+='<p class="pt">Traduzindo...</p>';
+  h+=trx.hist.slice(0,20).map(function(it,i){
+    return '<div class="card stack"><p class="pt" style="margin:0">'+(it.who==='xa'?O[3]+' Outra pessoa':'🇧🇷 Você')+'</p><p style="margin:0">'+esc(it.src)+'</p>'+
+      (it.err?'<div class="fb bad">'+esc(it.err)+'</div>':(it.dst?'<p class="en" style="margin:0">'+esc(it.dst)+'</p><div class="row"><button type="button" class="btn ghost" data-act="trxsay" data-v="'+i+'">🔊 Ouvir de novo</button></div>':''))+'</div>';
+  }).join('');
+  h+=tip('Como usar','Coloque o celular entre vocês dois. Na primeira vez, o aparelho pede para liberar o microfone. A tradução é automática: em frases importantes, fale devagar e em frases curtas.');
+  return h;
+}
+function trxAct(a,el){
+  var v=el.dataset?el.dataset.v:'';
+  switch(a){
+    case 'trxlang':trx.other=v;render(true);return true;
+    case 'trxsay':(function(){var it=trx.hist[+v];if(it&&it.dst)speak(it.dst,false,it.lx);})();return true;
+    case 'trxtype':(function(){var e=document.getElementById('trxin');var t=e?e.value:'';if(!t.trim())return;trxGo(trx.typeWho||'xb',t);})();return true;
+  }
+  return false;
+}
+
 function viewHojeJ(){
-  var k=J.view||jCur();
+  jSync();var k=J.view||jCur();
   if(jOld(k)){
     if(state.aula!==k){state.aula=k;LS.set('aula_'+state.lang,k);DAYS=genDays(state.lang,k);state.day=LS.get(dayLS(),1);refreshAula();}
     return viewHoje().replace('<!--jend--></div>','</div>'+pNudge()+drCardHtml());
   }
   var th=ddTheme(k);dd.th=k;dd.page='';
   var d=Math.min(cuDay(k),7);
-  var h='<div class="stack"><p class="eyebrow">Aula '+th.n+' · '+esc(th.t)+'</p><h2>Hoje</h2><p class="lead">'+(d>=7?'Aula concluída! Siga para a próxima.':'Dia '+(d+1)+' de 7. Faça as tarefas abaixo na ordem: cada uma abre no lugar certo.')+'</p>'+jStrip(k)+'</div>';
+  var h='<div class="stack"><p class="eyebrow">'+(th.mod?'Missão ':'Aula ')+th.n+' · '+esc(th.t)+'</p><h2>Hoje</h2><p class="lead">'+(d>=7?'Aula concluída! Siga para a próxima.':'Dia '+(d+1)+' de 7. Faça as tarefas abaixo na ordem: cada uma abre no lugar certo.')+'</p>'+jStrip(k)+'</div>';
   h=h.replace('<!--jend--></div>','</div>'+pNudge()+drCardHtml());
   h+=cuPlanHtml(th);
   h+=tip('Como estudar','Faça só o Hoje: ele mostra a aula e o dia em que você está, na ordem certa. Quando terminar as tarefas do dia, volte amanhã para o dia seguinte. Ao terminar os 7 dias, a próxima aula aparece aqui sozinha.');
@@ -6525,6 +7098,7 @@ function viewPratica(){
    ['tab:treinar','✏️','Treinar','Exercícios de traduzir e responder das Aulas 1A, 1B e 2.'],
    ['tab:falar','🎤','Falar','Sua apresentação, frases em voz alta e conferir a sua fala.'],
    ['tab:numeros','🔢','Números','Aprender, ouvir e cantar os números.'],
+   ['dd:ddtrad','🌐','Tradutor de conversa','Segure e fale: o app traduz e fala a tradução. Nos dois sentidos.'],
    ['dd:ddtxts','📖','Textos para ouvir','Quem sou eu, minha rotina e os textos das aulas, com tradução.'],
    ['dd:dddrill','🧩','Treino do dia','5 números, alfabeto e montar frases para falar.'],
    ['dd:ddesc','🎧','Modo carro · 10 minutos','Apresentação, rotina, frases, Pai Nosso e Salmo 23, sem olhar a tela. E músicas gospel.'],
@@ -6573,6 +7147,8 @@ function playText(key){
   return speakSeq(lines,function(i){nowTxt={k:key,i:i};liveNow();});
 }
 function act(a,el){
+  if(a&&(a==='jmod'||a==='ddtrad')&&miAct(a,el))return;
+  if(a&&a.slice(0,3)==='trx'&&trxAct(a,el))return;
   if(a&&a.slice(0,2)==='p2'&&p2Act(a,el))return;
   if(a&&(a.slice(0,2)==='dd'||a.slice(0,2)==='tx'||a.slice(0,2)==='dr')&&ddAct(a,el))return;
   var v=el.dataset.v;
@@ -6796,20 +7372,21 @@ setInterval(function(){sync(false);},20000);
 document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')sync(true);});
 window.addEventListener('pagehide',function(){sync(true);});
 /* idiomas liberados */
-function allowLangs(){var L=(me&&me.langs)||['en'];['en','fr','de'].forEach(function(l){var b=document.getElementById('lg-'+l);if(b)b.hidden=L.indexOf(l)<0;});}
+function allowLangs(){var L=(me&&me.langs)||['en'];window.__langs=L.slice();['en','fr','de'].forEach(function(l){var b=document.getElementById('lg-'+l);if(b)b.hidden=L.indexOf(l)<0;});}
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-act="lang"]');if(b&&me&&(me.langs||[]).indexOf(b.dataset.v)<0){e.stopPropagation();e.preventDefault();}},true);
 function fixLang(){var L=me.langs||['en'],cur=null;try{cur=JSON.parse(localStorage.getItem('ipp_lang')||'null');}catch(e){}if(L.indexOf(cur)<0){try{localStorage.setItem('ipp_lang',JSON.stringify(L[0]));}catch(e){}}}
 /* entrada */
 function gateHtml(err,ok){
-  return '<div class="mi-hero"><div class="mi-brand">'+LOGO.replace('#0A6C9B','#1C8BC4')+'<div><b>Meu Idioma</b><p style="margin:6px 0 0;opacity:.9">Inglês, francês e alemão para ouvir, entender e falar.</p></div></div></div>'+
+  return '<div class="mi-hero"><div class="mi-brand">'+LOGO.replace('#0A6C9B','#1C8BC4')+'<div><b>Meu Idioma</b><p style="margin:6px 0 0;opacity:.9">Aprenda um novo idioma para ouvir, entender e falar.</p></div></div></div>'+
   '<form class="mi-card" id="mi-login" novalidate><h2>Entrar</h2><label class="mi-f">E-mail liberado pelo professor<input id="mi-email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" required></label>'+
   '<label class="mi-f">Seu PIN (4 a 8 números)<input id="mi-pin" type="password" inputmode="numeric" pattern="[0-9]*" autocomplete="current-password" maxlength="8" required></label>'+
   (err?'<div class="mi-err" role="alert">'+esc(err)+'</div>':'')+(ok?'<div class="mi-ok">'+esc(ok)+'</div>':'')+
   '<button class="mi-btn" type="submit"'+(busy?' disabled':'')+'>'+(busy?'Entrando…':'Entrar')+'</button>'+
   '<p class="mi-muted"><b>Primeiro acesso?</b> Digite o mesmo e-mail que você passou para o professor e invente um PIN de 4 a 8 números. Esse PIN vira a sua senha: anote e use sempre o mesmo.</p>'+
-  '<p class="mi-muted"><b>Ainda não tem acesso?</b> Peça ao professor para liberar o seu e-mail.</p></form>';
+  '<p class="mi-muted"><b>Ainda não tem acesso?</b> Peça ao professor para liberar o seu e-mail.</p></form>'+
+  '<div class="mi-card" id="mi-video"><h2>▶ Veja como usar</h2><video controls playsinline preload="none" poster="video/capa.jpg" src="video/tutorial.mp4" style="width:100%;max-height:70vh;border-radius:14px;background:#0F1B2D"></video><p class="mi-muted">2 minutos: como entrar, criar o PIN, escolher o idioma e fazer cada dia.</p></div>';
 }
-function showGate(err,ok){var g=$('#gate');g.hidden=false;$('#gate-in').innerHTML=gateHtml(err,ok);$('#mi-acct').hidden=true;var em=$('#mi-email');if(em)em.focus();}
+function showGate(err,ok){var g=$('#gate');g.hidden=false;$('#gate-in').innerHTML=gateHtml(err,ok);$('#mi-acct').hidden=true;var em=$('#mi-email');if(em&&!ok&&!err)try{em.focus({preventScroll:true});}catch(e){}else if(em)em.focus();}
 document.addEventListener('submit',function(e){if(e.target.id!=='mi-login')return;e.preventDefault();if(busy)return;
   var em=$('#mi-email').value.trim(),pin=$('#mi-pin').value.trim();
   if(!/^\S+@\S+\.\S+$/.test(em)){showGate('Digite um e-mail válido.');$('#mi-email').value=em;return;}
