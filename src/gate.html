@@ -53,7 +53,7 @@ function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){retur
 function $(s){return document.querySelector(s);}
 function rpc(fn,args,keep){
   return fetch(SB+'/rest/v1/rpc/'+fn,{method:'POST',keepalive:!!keep,headers:{'apikey':KEY,'Authorization':'Bearer '+KEY,'Content-Type':'application/json'},body:JSON.stringify(args||{})})
-    .then(function(r){return r.text().then(function(t){var j=null;try{j=t?JSON.parse(t):null;}catch(e){}if(!r.ok){var m=(j&&j.message)||('erro '+r.status);throw new Error(m);}return j;});});
+    .then(function(r){return r.text().then(function(t){var j=null;try{j=t?JSON.parse(t):null;}catch(e){}if(!r.ok){var m=(j&&j.message)||('erro '+r.status);throw new Error(m);}if(j&&typeof j==='object'&&j.erro)throw new Error(j.erro);return j;});});
 }
 function msgOf(e){var m=(e&&e.message)||String(e);return ERR[m]||(/Failed to fetch|NetworkError|Load failed/i.test(m)?'Sem conexão com a internet. Tente de novo.':'Algo deu errado: '+m);}
 function tok(){try{return localStorage.getItem('mi_token');}catch(e){return null;}}
