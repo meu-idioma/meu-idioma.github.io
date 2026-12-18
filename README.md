@@ -29,7 +29,8 @@ Professor inicial: `manolo.kruger@gmail.com` (criado pela migration).
 | `build.py` | Junta os dois e gera `docs/index.html`. |
 | `docs/index.html` | **Gerado.** É o que o GitHub Pages publica. Não edite à mão. |
 | `supabase/migrations/` | Tabelas e funções do banco. |
-| `tests/test_site.py` | Teste do site no navegador, com o Supabase simulado. |
+| `tests/test_site.py` | Teste do site no navegador (tela inicial, cursos, PIN, Painel), com o Supabase simulado. |
+| `tests/test_missao_tradutor.py` | Teste dos cursos missionários, do dia (professor, modo carro, treino), do tradutor e do vídeo. |
 
 ## Banco (Supabase)
 
@@ -47,6 +48,7 @@ Professor inicial: `manolo.kruger@gmail.com` (criado pela migration).
 ```bash
 python3 build.py            # gera docs/index.html
 python3 tests/test_site.py  # precisa de: pip install playwright && playwright install chromium
+python3 tests/test_missao_tradutor.py  # os testes sobem um servidor HTTP local para a pasta docs/
 ```
 
 Fluxo de mudanças: ramo → commit → push → Pull Request → merge na `main`.
