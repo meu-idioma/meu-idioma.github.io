@@ -5,14 +5,18 @@ Curso de inglês, francês e alemão para **ouvir, entender e falar**. O site fi
 
 ## Como funciona o acesso
 
-1. O **professor** entra no site e abre **Conta → Painel do professor**.
-2. Ele libera o **e-mail** do aluno, marca os **idiomas** (inglês, francês e/ou alemão) e a data
-   **até quando** o aluno pode estudar (ou "sem prazo").
-3. O aluno abre o site, digita esse e-mail e **cria um PIN** de 4 a 8 números no primeiro acesso.
+1. O site abre na **tela inicial**: apresentação da plataforma e a lista de **cursos**:
+   Inglês, Francês, Alemão (curso normal, códigos `en`, `fr`, `de`) e Inglês, Francês e Alemão
+   **Missionário** (cursos separados, códigos `mi-en`, `mi-fr`, `mi-de`).
+2. O **professor** entra e abre **☰ Menu → Painel do professor**. Ele libera o **e-mail** do aluno,
+   marca os **cursos** e a data **até quando** o aluno pode estudar (ou "sem prazo").
+3. O aluno toca no curso, digita esse e-mail e **cria um PIN** de 4 a 8 números no primeiro acesso.
    Depois entra sempre com e-mail + PIN. Com 5 PINs errados, fica 15 minutos bloqueado.
-4. Esqueceu o PIN? O professor clica em **Zerar PIN** e o aluno cria outro.
-5. O cadastro (família, rotina…) e o progresso são salvos na nuvem a cada 20 segundos e ao sair,
-   e voltam em qualquer aparelho onde o aluno entrar.
+4. Dentro do curso o idioma é fixo. No curso missionário aparecem só as abas **Missão** e **Praticar**.
+   O botão **☰ Menu** tem: tela inicial (trocar de curso), vídeo "Como usar", Painel e **Sair da conta**.
+5. Esqueceu o PIN? O professor clica em **Zerar PIN** e o aluno cria outro.
+6. O cadastro (família, rotina…) e o progresso são salvos na nuvem a cada 20 segundos e ao sair,
+   e voltam em qualquer aparelho onde o aluno entrar. O curso aberto fica salvo no aparelho (`mi_curso`).
 
 Professor inicial: `manolo.kruger@gmail.com` (criado pela migration).
 
@@ -21,7 +25,7 @@ Professor inicial: `manolo.kruger@gmail.com` (criado pela migration).
 | Caminho | O que é |
 |---|---|
 | `src/app.html` | O app de estudo (aulas, treino do dia, modo carro, cadastro). Funciona sozinho. |
-| `src/gate.html` | Entrada por e-mail + PIN, "Minha conta" e Painel do professor. |
+| `src/gate.html` | Tela inicial com os cursos, entrada por e-mail + PIN, ☰ Menu e Painel do professor. Diz ao app qual curso está aberto em `window.__curso`. |
 | `build.py` | Junta os dois e gera `docs/index.html`. |
 | `docs/index.html` | **Gerado.** É o que o GitHub Pages publica. Não edite à mão. |
 | `supabase/migrations/` | Tabelas e funções do banco. |
