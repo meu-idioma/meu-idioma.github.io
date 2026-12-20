@@ -18,6 +18,21 @@ Curso de inglês, francês e alemão para **ouvir, entender e falar**. O site fi
 6. O cadastro (família, rotina…) e o progresso são salvos na nuvem a cada 20 segundos e ao sair,
    e voltam em qualquer aparelho onde o aluno entrar. O curso aberto fica salvo no aparelho (`mi_curso`).
 
+## Provas faladas e certificado
+
+- Cada aula tem 7 dias. No **Dia 6** entra o **Simulado da prova falada**. No **Dia 7**, a **Prova falada**.
+- A prova tem 10 perguntas sorteadas da aula, **só por voz**: o professor fala (nada aparece escrito, nem a legenda)
+  e o aluno tem **10 segundos** para responder segurando o microfone. Não há campo de texto.
+  Tipos: *Diga* (português → idioma), *Responda* (pergunta no idioma) e *Repita*.
+- Errou ou não respondeu: conta como erro, sem segunda chance. Nota **7 ou mais** passa e marca a tarefa.
+  Abaixo de 7, os 7 dias da aula são zerados e a prova volta no Dia 7.
+- As tarefas de simulado e prova não podem ser marcadas à mão.
+- Notas ficam em `provas_<curso>` e o tempo de estudo em `tempo_<curso>` (conta enquanto o aluno toca no app ou ouve o áudio).
+- Aprovado em todas as aulas do curso (11 no Nível Básico, 10 no Missionário), sai o **certificado de conclusão**
+  (curso livre, sem valor oficial), com nome, média, tempo de estudo, data, código e espaço para assinatura de professor.
+  Dá para imprimir/salvar em PDF ou baixar como imagem.
+- Aulas que já estavam concluídas antes da prova existir continuam abertas, mas o certificado só sai com a prova feita.
+
 Professor inicial: `manolo.kruger@gmail.com` (criado pela migration).
 
 ## Estrutura
@@ -30,6 +45,7 @@ Professor inicial: `manolo.kruger@gmail.com` (criado pela migration).
 | `docs/index.html` | **Gerado.** É o que o GitHub Pages publica. Não edite à mão. |
 | `supabase/migrations/` | Tabelas e funções do banco. |
 | `tests/test_site.py` | Teste do site no navegador (tela inicial, cursos, PIN, Painel), com o Supabase simulado. |
+| `tests/test_prova.py` | Teste da prova falada (sem texto na tela, reprovação zera a semana, aprovação marca a tarefa) e do certificado. |
 | `tests/test_missao_tradutor.py` | Teste dos cursos missionários, do dia (professor, modo carro, treino), do tradutor e do vídeo. |
 
 ## Banco (Supabase)
@@ -48,6 +64,7 @@ Professor inicial: `manolo.kruger@gmail.com` (criado pela migration).
 ```bash
 python3 build.py            # gera docs/index.html
 python3 tests/test_site.py  # precisa de: pip install playwright && playwright install chromium
+python3 tests/test_prova.py
 python3 tests/test_missao_tradutor.py  # os testes sobem um servidor HTTP local para a pasta docs/
 ```
 
