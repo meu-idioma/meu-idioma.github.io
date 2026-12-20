@@ -470,6 +470,7 @@ function decoratePH(){
 }
 function showCap(full,part){
   var el=document.getElementById('cap');if(!el||capOff)return;
+  if(pvNoCap()){el.hidden=true;return;}
   var pt=ptOf(part)||ptOf(full);
   try{if((state.tab==='treinar'&&quiz&&!quiz.finished&&!quiz.answered)||(state.tab==='trilha'&&tr.mq&&!tr.mq.done&&!tr.mq.ans))pt='';if(state.tab==='diaadia'&&dd.mode==='exerc'&&dd.ex&&!dd.ex.done&&!dd.ex.ans)pt='';}catch(e){}
   el.innerHTML='<button type="button" class="cx" data-act="capoff" aria-label="Esconder a legenda">×</button><p class="ce">'+(emojiOf(part)?'<span class="cem">'+emojiOf(part)+'</span> ':'')+esc(part)+'</p>'+(pt?'<p class="cp">'+esc(pt)+'</p>':'')+(phOn&&phOf(part)?'<p class="cph">🗣️ '+esc(phOf(part))+'</p>':'');
@@ -2992,10 +2993,12 @@ function xtraDays(lg,aula,days){var mig=LS.get('xmig',{}),mk=lg+aula,ch=false;
     var pr=pi>=0?orig.splice(pi,1)[0]:(function(){var c=['Ouvir o professor explicar de novo',['aula','professor'],'Escutar'];c.k='xp';return c;})();
     var car=['Modo carro: 10 minutos ouvindo',['car'],'Escutar'];car.k='xc';var drl=['Treino do dia: 5 minutos',['drill'],'Falar'];drl.k='xd';
     var tasks=[pr,car,drl].concat(orig);
+    if(i===5){var s1=['🎯 Simulado da prova falada',['simul'],'Falar'];s1.k='xs';tasks.push(s1);}if(i===6){var s2=['🎓 Prova falada: nota 7 ou mais',['prova'],'Falar'];s2.k='xq';tasks.push(s2);}
     if(!mig[mk]&&lg===state.lang){var all=orig.length&&orig.every(function(t){return state.done[dkA(aula,i+1,t.oi)];})&&(pr.k?true:state.done[dkA(aula,i+1,pr.oi)]);
       if(all)tasks.forEach(function(t){if(t.k){var key=tkA(aula,i+1,t);if(!state.done[key]){state.done[key]=true;ch=true;}}});}
     return {t:day.t,tasks:tasks};});
   if(lg===state.lang&&!mig[mk]){mig[mk]=1;LS.set('xmig',mig);if(ch)LS.set('done',state.done);}
+  var pm=LS.get('pmig',{});if(lg===state.lang&&!pm[mk]){out.forEach(function(day,i){var o=day.tasks.filter(function(t){return t.k!=='xs'&&t.k!=='xq';});if(o.length&&o.every(function(t){return state.done[tkA(aula,i+1,t)];}))day.tasks.forEach(function(t){if(t.k==='xs'||t.k==='xq')state.done[tkA(aula,i+1,t)]=true;});});pm[mk]=1;LS.set('pmig',pm);LS.set('done',state.done);}
   return out;}
 function markExtra(kind){var k=null;try{k=jCur();}catch(e){}if(!k)return;
   if(jOld(k)){if(state.aula!==k)return;var di=state.day,d=DAYS[di-1];if(!d)return;d.tasks.forEach(function(t,ti){if(t[1][0]===kind){var key=tk(di,ti);if(!state.done[key]){state.done[key]=true;LS.set('done',state.done);}}});}
@@ -3745,6 +3748,7 @@ var SRC=function(){return window.SpeechRecognition||window.webkitSpeechRecogniti
 function finishRec(){var r=rec.obj;if(r){try{r.stop();}catch(e){}}}
 function stopRec(){var r=rec.obj;rec.on=false;rec.obj=null;if(r){try{r.stop();}catch(e){}}}
 function setTarget(target,txt){
+  if(target==='pv'){if(pv)pv.val=txt;return;}
   if(target==='xa'||target==='xb'){trx.live=txt;return;}
   if(target==='tr')tr.val=txt;else if(target==='tc')tr.tval=txt;else if(target==='chk')chk.val=txt;else if(target==='dd')dd.spk.val=txt;
   var id=target==='tr'?'trin':(target==='tc'?'tcin':(target==='dd'?'ddin':'chkin')),el=document.getElementById?document.getElementById(id):null;
@@ -3765,6 +3769,7 @@ function startRec(target,hold){
     if(rec.obj!==mine)return;
     rec.on=false;rec.obj=null;got='';render(true);
     var c=e&&e.error;
+    if(target==='pv'){pvErr(c);return;}
     if(c==='not-allowed'||c==='service-not-allowed'){micBlocked=true;render(true);var tid=target==='tr'?'trin':(target==='tc'?'tcin':(target==='dd'?'ddin':'chkin')),te=document.getElementById(tid);if(te&&te.focus)te.focus();}
     toast((c==='not-allowed'||c==='service-not-allowed')?'O microfone deste app está bloqueado. Toque na caixa de texto e use o microfone 🎤 do teclado. O app confere sozinho.':(c==='no-speech'?'Não ouvi nada. Aperte e fale de novo.':'Não consegui ouvir. Tente de novo ou use o microfone do teclado.'));
   };
@@ -3774,6 +3779,7 @@ function startRec(target,hold){
     var cf=cn?Math.round(cs/cn*100):0;if(target==='tr')tr.conf=cf;else if(target==='chk')chk.conf=cf;
     setTarget(target,got);
     render(true);
+    if(target==='pv'){pvGot(got);return;}
     if(got){
       if(target==='tr')act('trcheck',{dataset:{}});
       else if(target==='chk')act('chkgo',{dataset:{}});
@@ -4352,6 +4358,8 @@ function ddSpkHtml(th){
 function viewDia(){
   ddSeed();
   if(dd.ex&&dd.ex.lg!==state.lang)dd.ex=null;if(dd.deck&&dd.deck.lg!==state.lang){dd.deck=null;if(dd.mode==='cartoes'&&!dd.th)dd.mode='ouvir';}
+  if(dd.page==='prova')return pvHtml();
+  if(dd.page==='cert')return certHtml();
   if(dd.page==='drill'){if(!dd.dr)drNew(drG());return drillHtml();}
   if(dd.page==='sons')return ddSons();
   if(dd.page==='trad')return trxHtml();
@@ -4392,12 +4400,12 @@ function viewDia(){
   return h;
 }
 function ddAct(a,el){
-  if(ddAct2(a,el)||ddAct4(a,el)||drAct(a,el))return true;
+  if(pvAct(a,el)||ddAct2(a,el)||ddAct4(a,el)||drAct(a,el))return true;
   var v=el.dataset?el.dataset.v:'';
   switch(a){
     case 'ddth':dd.pday=null;dd.fromHoje=false;if(/^u\d/.test(v)&&!cuOpen(+v.slice(1))){toast('Termine os 7 dias da Aula '+(+v.slice(1)-1)+' para abrir esta aula.');return true;}stopAll();dd.page='';dd.th=v;dd.mode=/^u\d/.test(v)?'plano':'ouvir';dd.spkOk={};dd.deck=null;dd.ex=null;dd.spk={i:0,val:'',res:null};LS.set('dd_th',v);render();return true;
     case 'ddback':stopAll();dd.busy=false;txp.busy=false;if(dd.page&&dd.page!=='txt'&&dd.ret){var rt=dd.ret;dd.ret=null;dd.page='';act('tab',{dataset:{v:rt}});return true;}if(dd.fromHoje&&!dd.page){dd.fromHoje=false;act('tab',{dataset:{v:J.home==='missao'?'missao':'hoje'}});return true;}if(dd.page==='txt'){dd.page='txts';render();return true;}if(dd.page){dd.page='';render();return true;}if(dd.deck&&!dd.deck.thId){dd.deck=null;dd.mode='ouvir';render();return true;}dd.th='';dd.deck=null;dd.ex=null;LS.set('dd_th','');render();return true;
-    case 'ddmode':if(v==='car'||v==='drill'){act('pgo',{dataset:{v:v==='car'?'dd:ddesc':'dd:dddrill'}});return true;}stopAll();dd.busy=false;dd.mode=v;LS.set('dd_mode',v);if(state.tab!=='diaadia'){dd.page='';dd.fromHoje=true;act('tab',{dataset:{v:'diaadia'}});return true;}render(true);return true;
+    case 'ddmode':if(v==='prova'||v==='simul'){pvOpen(dd.th||jCur(),v);return true;}if(v==='car'||v==='drill'){act('pgo',{dataset:{v:v==='car'?'dd:ddesc':'dd:dddrill'}});return true;}stopAll();dd.busy=false;dd.mode=v;LS.set('dd_mode',v);if(state.tab!=='diaadia'){dd.page='';dd.fromHoje=true;act('tab',{dataset:{v:'diaadia'}});return true;}render(true);return true;
     case 'ddtips':dd.tips=!dd.tips;render(true);return true;
     case 'ddrev':ddStartDeck('');return true;
     case 'ddcards':ddStartDeck(dd.th);return true;
@@ -4415,7 +4423,7 @@ function ddAct(a,el){
     case 'ddnext':(function(){var x=dd.ex;stopAll();x.i++;x.ans=null;if(x.i>=x.items.length){x.done=true;var pct=Math.round(x.right/x.items.length*100),m=ddOkMap();if(!(m[x.th]>=pct))m[x.th]=pct;LS.set('dd_ok_'+state.lang,m);markStudied();ddPlanMark('exerc',pct);}render(true);var nx=x.items[x.i];if(!x.done&&nx&&nx.k==='listen')speak(nx.say);})();return true;
     case 'ddfree':(function(){var f=!isFree();LS.set('livre2',f);toast(f?'Modo livre ligado: todas as aulas e dias estão abertos. Seu progresso continua guardado.':'Modo livre desligado: os dias voltam a abrir em ordem.');if(state.tab!=='diaadia'){DAYS=genDays(state.lang,state.aula);}render(true);})();return true;
     case 'ddpday':dd.pday=parseInt(v,10);render(true);return true;
-    case 'ddtask':(function(){var p=v.split('|'),u=cuPlan()[dd.th]||{},k='d'+p[0]+'t'+p[1];cuSetTask(dd.th,+p[0],/^\d+$/.test(p[1])?+p[1]:p[1],!u[k]);if(!u[k])markStudied();render(true);})();return true;
+    case 'ddtask':(function(){var p=v.split('|'),u=cuPlan()[dd.th]||{},k='d'+p[0]+'t'+p[1];if((p[1]==='xq'||p[1]==='xs')&&!u[k]){toast(p[1]==='xq'?'A prova fica marcada sozinha quando você passa com nota 7 ou mais.':'O simulado fica marcado sozinho quando você termina.');return;}cuSetTask(dd.th,+p[0],/^\d+$/.test(p[1])?+p[1]:p[1],!u[k]);if(!u[k])markStudied();render(true);})();return true;
     case 'ddprof':if(cuProf.busy){stopAll();cuProf.busy=false;render(true);return true;}cuProfPlay(ddTheme(dd.th));return true;
     case 'ddvoc':if(dd.busy){stopAll();dd.busy=false;render(true);return true;}ddShadow(ddTheme(dd.th).voc.map(function(w){return w[0];}),true,'palavras');toast('Repita cada palavra no silêncio depois da voz.');return true;
     case 'ddgocurso':stopAll();quiz=null;state.tab='diaadia';LS.set('tab','diaadia');dd.page='';dd.th='';dd.deck=null;render();return true;
@@ -5354,13 +5362,16 @@ var CU_PLAN=[
  {t:'Exercícios',tasks:[['Fazer os exercícios','exerc'],['Cartões de revisão','cartoes']]},
  {t:'Falar',tasks:[['Assistir de novo ao professor','prof'],['Ouvir a conversa e responder junto','conversa'],['Falar 5 frases no microfone','falar','5'],['Ouvir o texto da aula de novo','texto']]},
  {t:'Revisão',tasks:[['Ouvir e repetir as palavras','palavras'],['Cartões de revisão','cartoes'],['Fazer os exercícios','exerc']]},
- {t:'Prova da aula',tasks:[['Prova: exercícios com 80% ou mais','exerc','80'],['Falar todas as frases da aula','falar','all']]}
+ {t:'Prova da aula',tasks:[['Exercícios finais com 80% ou mais','exerc','80'],['Falar todas as frases da aula','falar','all']]}
 ];
 CU_PLAN=CU_PLAN.map(function(day){var orig=day.tasks.map(function(t,i){var c=t.slice();c.k=i;return c;}),pi=-1;orig.forEach(function(t,i){if(pi<0&&t[1]==='prof')pi=i;});
   var pr=pi>=0?orig.splice(pi,1)[0]:(function(){var c=['Ouvir o professor explicar de novo','prof'];c.k='xp';return c;})();
   var car=['🎧 Modo carro: 10 minutos ouvindo','car'];car.k='xc';var drl=['🧩 Treino do dia: 5 minutos','drill'];drl.k='xd';
-  return {t:day.t,tasks:[pr,car,drl].concat(orig)};});
-function cuMig(){var f='cu_xmig_'+state.lang;if(LS.get(f,false))return;var P=cuPlan(),ch=false;Object.keys(P).forEach(function(id){var u=P[id];CU_PLAN.forEach(function(day,d){var o=day.tasks.filter(function(t){return typeof t.k==='number';});
+  var ex=[];if(day.t==='Revisão'){var s1=['🎯 Simulado da prova falada','simul'];s1.k='xs';ex.push(s1);}if(day.t==='Prova da aula'){var s2=['🎓 Prova falada: nota 7 ou mais','prova'];s2.k='xq';ex.push(s2);}
+  return {t:day.t,tasks:[pr,car,drl].concat(orig,ex)};});
+function cuPMig(){var f='cu_pmig_'+state.lang;if(LS.get(f,false))return;var P=cuPlan(),ch=false;Object.keys(P).forEach(function(id){var u=P[id];CU_PLAN.forEach(function(day,d){var o=day.tasks.filter(function(t){return t.k!=='xq'&&t.k!=='xs';});
+  if(o.length&&o.every(function(t){return u['d'+d+'t'+t.k];}))day.tasks.forEach(function(t){if((t.k==='xq'||t.k==='xs')&&!u['d'+d+'t'+t.k]){u['d'+d+'t'+t.k]=1;ch=true;}});});});if(ch)LS.set('dd_plan_'+state.lang,P);LS.set(f,true);}
+function cuMig(){cuPMig();var f='cu_xmig_'+state.lang;if(LS.get(f,false))return;var P=cuPlan(),ch=false;Object.keys(P).forEach(function(id){var u=P[id];CU_PLAN.forEach(function(day,d){var o=day.tasks.filter(function(t){return typeof t.k==='number';});
   if(o.length&&o.every(function(t){return u['d'+d+'t'+t.k];}))day.tasks.forEach(function(t){if(typeof t.k==='string'&&!u['d'+d+'t'+t.k]){u['d'+d+'t'+t.k]=1;ch=true;}});});});if(ch)LS.set('dd_plan_'+state.lang,P);LS.set(f,true);}
 function cuList(){return CU[state.lang]||CU.en;}
 function cuPlan(){return LS.get('dd_plan_'+state.lang,{});}
@@ -8048,11 +8059,279 @@ function trxAct(a,el){
   return false;
 }
 
+/* ---------- PROVA FALADA, SIMULADO, TEMPO DE ESTUDO E CERTIFICADO ---------- */
+/* A prova é só por voz: o professor fala, nada aparece escrito, o aluno tem 10 segundos para responder. Nota 7 ou mais passa. */
+var PV_N=10,PV_SEC=10,PV_MIN=7;
+var pv=null;
+var PV_STOP={};('i am im i\'m is are a an the you my your he she it we they yes no and of to in je suis j\'ai tu es il elle est nous vous ils le la les un une de du des et oui non ich bin du bist er sie es ist wir ihr sind der die das ein eine und ja nein mein meine').split(' ').forEach(function(w){PV_STOP[w]=1;});
+function pvIsMi(k){return String(k).charAt(0)==='m';}
+function pvCourse(k){return (pvIsMi(k)?'mi-':'')+state.lang;}
+function pvRecs(c){return LS.get('provas_'+c,{});}
+function pvRec(k){return pvRecs(pvCourse(k))[k]||null;}
+function pvSave(k,nota,ok){var c=pvCourse(k),R=pvRecs(c),r=R[k]||{tries:0,best:0};r.tries++;r.last=nota;if(nota>(r.best||0))r.best=nota;if(ok){r.ok=true;r.at=new Date().toISOString().slice(0,10);}R[k]=r;LS.set('provas_'+c,R);}
+function pvName(k){return (pvIsMi(k)?'Missão ':'Aula ')+(jOld(k)?k:k.slice(1));}
+function pvList(mi){return mi?JM.slice():JB.slice();}
+function pvNoCap(){return !!(pv&&pv.stage==='q'&&dd.page==='prova');}
+function pvShuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function pvClean(s){return String(s||'').replace(/\s+/g,' ').trim();}
+/* banco de perguntas da aula */
+function pvBank(k){
+  var diga=[],resp=[],rep=[],seen={};
+  function wc(x){return pvClean(x).split(' ').length;}
+  function addD(pt,exp){pt=pvClean(pt);exp=exp.filter(Boolean);if(!pt||!exp.length||seen['d'+pt])return;
+    if(wc(exp[0])>8||wc(exp[0])>=wc(pt)+2)return;
+    try{if(checkSpeech(exp[0],pt).score>0.4)return;}catch(e){}seen['d'+pt]=1;diga.push({k:'diga',say:pt,pt:pt,exp:exp,show:exp[0],thr:0.7});}
+  function addR(q,a){q=pvClean(q);a=pvClean(a);if(!q||!a||seen['r'+q]||wc(a)>9)return;seen['r'+q]=1;resp.push({k:'resp',say:q,exp:[a],show:a,thr:0.5,pt:ptOf(q)||''});}
+  function addP(t){t=pvClean(t);if(!t||t.length<4||t.split(' ').length>9||seen['p'+t])return;seen['p'+t]=1;rep.push({k:'rep',say:t,exp:[t],show:t,thr:0.75,pt:ptOf(t)||''});}
+  if(!jOld(k)){
+    var th=ddTheme(k);if(!th)return [];
+    th.ph.forEach(function(p){if(p[1])addD(p[1],[p[0]]);addP(p[0]);});
+    (th.qa||[]).forEach(function(q){var a=th.ph[q[0]],b=th.ph[q[1]];if(a&&b)addR(a[0],b[0]);});
+    (th.gram||[]).forEach(function(g){(g[2]||[]).forEach(function(p){if(p[1])addD(p[1],[p[0]]);});});
+  }else{
+    var tp={};try{genDaysRaw(state.lang,k).forEach(function(d){d.tasks.forEach(function(t){if(t[1]&&t[1][0]==='treinar')tp[t[1][1]]=1;});});}catch(e){}
+    ['all','img','foto','alfa','traduzir'].forEach(function(x){delete tp[x];});
+    if(k==='1A'){tp.cump=1;tp.dia=1;}
+    (Q||[]).forEach(function(q){
+      if(!tp[q.topic])return;
+      if(q.type==='type'&&q.answers&&q.show&&(q.topic==='cump'||q.topic==='dia'))addD(q.q,[q.show].concat(q.answers));
+      else if(q.type==='choice'&&q.say&&q.ans&&(q.topic==='resp'||q.topic==='cump'||q.topic==='perg')&&!/[?]$/.test(q.ans)&&q.ans.split(' ').length>1)addR(q.say,q.ans);
+      if(q.full&&q.full.indexOf('___')<0){var pt=q.pt&&q.topic!=='resp'?q.pt:ptOf(q.full);if(pt&&q.topic!=='resp')addD(pt,[q.full]);addP(q.full);}
+    });
+  }
+  return {diga:diga,resp:resp,rep:rep};
+}
+function pvBuild(k){
+  var B=pvBank(k);if(!B.diga)return [];
+  var d=pvShuffle(B.diga),r=pvShuffle(B.resp),p=pvShuffle(B.rep),out=[];
+  var nr=Math.min(3,r.length),np=2,nd=PV_N-nr-np;
+  out=out.concat(r.slice(0,nr),d.slice(0,nd));
+  var used={};out.forEach(function(x){used[x.show]=1;});
+  p.forEach(function(x){if(out.length<PV_N&&!used[x.show]){used[x.show]=1;out.push(x);}});
+  d.slice(nd).forEach(function(x){if(out.length<PV_N&&!used[x.show]){used[x.show]=1;out.push(x);}});
+  return pvShuffle(out).slice(0,PV_N);
+}
+/* liberação: a prova abre a partir do Dia 7 da aula (ou com a aula já concluída) */
+function pvReady(k){if(isFree())return true;if(jOld(k))return jDays(k)>=6;return cuDay(k)>=6;}
+function pvOpen(k,mode){
+  var fromCert=dd.page==='cert'&&state.tab==='diaadia';
+  stopAll();if(!fromCert)dd.ret=state.tab==='diaadia'?null:state.tab;state.tab='diaadia';LS.set('tab','diaadia');dd.th='';dd.deck=null;dd.fromHoje=false;
+  dd.page='prova';pv={k:k,mode:mode==='simul'?'simul':'prova',stage:'intro',from:fromCert?'cert':''};render();window.scrollTo(0,0);
+}
+function pvStart(){
+  if(!SRC()){toast('Este navegador não capta a voz. Abra o site no Chrome para fazer a prova.');return;}
+  if(pv.mode==='prova'&&!pvReady(pv.k)){toast('A prova abre no Dia 7 da aula.');return;}
+  var qs=pvBuild(pv.k);if(qs.length<5){toast('Esta aula ainda não tem perguntas suficientes para a prova.');return;}
+  pv.qs=qs;pv.i=0;pv.ans=[];pv.stage='q';pv.replays=0;pvAsk();
+}
+function pvTimerStop(){clearInterval(pv&&pv.tm);if(pv)pv.tm=null;}
+function pvAsk(){
+  pvTimerStop();var q=pv.qs[pv.i];pv.val='';pv.phase='ouvir';pv.fb=null;render(true);
+  var my=pv;
+  var txt=q.k==='diga'?'Como se diz: '+q.say:q.say;
+  speak(txt,false,q.k==='diga'?'pt-BR':undefined).then(function(){if(pv!==my||pv.stage!=='q'||pv.phase!=='ouvir')return;pvRun();});
+}
+function pvRun(){
+  pv.phase='falar';pv.t0=Date.now();render(true);var my=pv;
+  pv.tm=setInterval(function(){if(pv!==my||pv.stage!=='q'){clearInterval(my.tm);return;}
+    var left=PV_SEC-(Date.now()-my.t0)/1000,b=document.getElementById('pvbar'),s=document.getElementById('pvsec');
+    if(b)b.style.width=Math.max(0,left/PV_SEC*100)+'%';if(s)s.textContent=Math.max(0,Math.ceil(left))+'s';
+    if(left<=0){pvTimerStop();if(rec.on&&rec.target==='pv'){finishRec();}else pvGot('',true);}
+  },200);
+}
+function pvGot(txt,late){
+  if(!pv||pv.stage!=='q'||pv.phase==='feito')return;
+  pvTimerStop();if(rec.on&&rec.target==='pv')stopRec();
+  var q=pv.qs[pv.i],sc=0;txt=pvClean(txt);
+  if(txt)q.exp.forEach(function(e){var r=checkSpeech(e,txt);if(r.score>sc)sc=r.score;
+    if(q.k==='resp'&&txt.split(' ').length>=1){var cw=r.words.filter(function(w){return !PV_STOP[nrm(w.w).replace(/[^a-zà-ÿ0-9']/g,'')];});
+      if(cw.length){var hit=cw.filter(function(w){return w.ok;}).length/cw.length;if(hit>=0.5&&hit>sc)sc=Math.max(sc,q.thr);}}});
+  var ok=!!txt&&sc>=q.thr;
+  pv.ans[pv.i]={said:txt,ok:ok,late:!!late&&!txt};pv.phase='feito';
+  if(ok)markStudied();
+  if(pv.mode==='simul'){pv.fb=pv.ans[pv.i];render(true);if(!ok)speak(q.show);return;}
+  render(true);var my=pv;setTimeout(function(){if(pv===my)pvNext();},900);
+}
+function pvErr(c){
+  if(c==='not-allowed'||c==='service-not-allowed'){pvTimerStop();pv.stage='nomic';render(true);return;}
+  pvGot('');
+}
+function pvNext(){
+  stopAll();pv.i++;pv.replays=0;
+  if(pv.i<pv.qs.length){pvAsk();return;}
+  pvTimerStop();var right=pv.ans.filter(function(a){return a&&a.ok;}).length,nota=Math.round(right/pv.qs.length*100)/10;
+  pv.nota=nota;pv.stage='fim';pv.pass=nota>=PV_MIN;
+  if(pv.mode==='simul'){pvMark(pv.k,'xs');}
+  else{pvSave(pv.k,nota,pv.pass);if(pv.pass)pvMark(pv.k,'xq');else pvReset(pv.k);}
+  render(true);window.scrollTo(0,0);
+}
+function pvMark(k,key){
+  if(jOld(k)){var d=key==='xq'?7:6,kk=tkA(k,d,{k:key});state.done[kk]=true;LS.set('done',state.done);}
+  else cuSetTask(k,key==='xq'?6:5,key,true);
+}
+function pvReset(k){
+  if(jOld(k)){var pre='v2'+state.lang+(k==='1A'?'':k)+'d';Object.keys(state.done).forEach(function(x){if(x.indexOf(pre)===0)delete state.done[x];});LS.set('done',state.done);
+    var dk=(state.lang==='en'?'day':'day_'+state.lang)+(k!=='1A'?'_'+k:'');LS.set(dk,1);if(state.aula===k)state.day=1;}
+  else{var P=cuPlan();P[k]={};LS.set('dd_plan_'+state.lang,P);}
+}
+var PV_ICO={diga:['🗣️','Diga em '],resp:['💬','Responda em '],rep:['🔁','Repita em ']};
+function pvHtml(){
+  if(!pv)return '<p class="lead">Nada aqui.</p>';
+  var nm=pvName(pv.k),ln=LN[state.lang],isP=pv.mode==='prova',back='<div class="row"><button type="button" class="btn ghost" data-act="pvsair">← Sair</button></div>';
+  var h='<div class="stack"><p class="eyebrow">'+nm+' · '+ln+'</p><h2>'+(isP?'🎓 Prova falada':'🎯 Simulado da prova')+'</h2></div>';
+  if(pv.stage==='intro'){
+    var r=pvRec(pv.k);
+    h+=back+'<div class="card stack"><h3>Como funciona</h3>'+
+      '<p class="lead">• São '+PV_N+' perguntas, só por voz. O professor fala e <b>nada aparece escrito</b>.</p>'+
+      '<p class="lead">• 🗣️ <b>Diga</b>: o professor fala em português e você diz em '+ln+'.<br>• 💬 <b>Responda</b>: ele pergunta em '+ln+' e você responde.<br>• 🔁 <b>Repita</b>: ele fala em '+ln+' e você repete.</p>'+
+      '<p class="lead">• Você tem <b>'+PV_SEC+' segundos</b> para responder. Segure o microfone, fale e solte. Resposta errada ou sem resposta conta como erro.</p>'+
+      (isP?'<p class="lead">• Nota <b>'+PV_MIN+' ou mais</b>: você passa e a próxima aula é liberada. Abaixo de '+PV_MIN+', a semana da aula recomeça e você faz a prova de novo no Dia 7.</p>':'<p class="lead">• No simulado você vê a correção depois de cada resposta. Pode fazer quantas vezes quiser.</p>')+
+      (r?'<p class="pt">Sua melhor nota: <b>'+String(r.best).replace('.',',')+'</b>'+(r.ok?' · ✔ aprovado':'')+' · tentativas: '+r.tries+'</p>':'')+
+      (isP&&!pvReady(pv.k)?'<p class="pt">🔒 A prova abre no Dia 7 da aula. Enquanto isso, faça o simulado.</p>':'')+
+      '<div class="row"><button type="button" class="btn" data-act="pvgo">'+(isP?'Começar a prova':'Começar o simulado')+'</button>'+(isP?'<button type="button" class="btn ghost" data-act="pvsim">Fazer um simulado antes</button>':'')+'</div></div>';
+    return h;
+  }
+  if(pv.stage==='nomic')return h+back+'<div class="card stack"><h3>🎤 Microfone bloqueado</h3><p class="lead">A prova só pode ser feita falando. Libere o microfone para este site nas configurações do navegador e comece de novo.</p><div class="row"><button type="button" class="btn" data-act="pvagain">Tentar de novo</button></div></div>';
+  if(pv.stage==='q'){
+    var q=pv.qs[pv.i],ic=PV_ICO[q.k],live=rec.on&&rec.target==='pv';
+    h+='<div class="dots" aria-label="Pergunta '+(pv.i+1)+' de '+pv.qs.length+'">'+pv.qs.map(function(_,i){var a=pv.ans[i];return '<i class="'+(i<pv.i||(i===pv.i&&a)?'on':'')+'"></i>';}).join('')+'</div>';
+    h+='<div class="card stack" style="text-align:center"><p class="eyebrow">Pergunta '+(pv.i+1)+' de '+pv.qs.length+'</p><h3 style="font-size:1.4rem">'+ic[0]+' '+ic[1]+ln+'</h3>';
+    if(pv.phase==='ouvir')h+='<p class="lead">🔊 Ouça o professor…</p>';
+    else if(pv.phase==='falar'){
+      h+='<div class="bar" aria-hidden="true"><i id="pvbar" style="width:100%;transition:width .2s linear"></i></div><p class="lead"><b id="pvsec">'+PV_SEC+'s</b></p>'+
+        '<div class="micwrap"><button type="button" class="micbig'+(live?' live':'')+'" data-act="mic" data-v="pv" aria-pressed="'+live+'">'+MIC_ICON+'<span>'+(live?'Ouvindo... solte ao terminar':'Segure e fale')+'</span></button></div>'+
+        ((!isP||pv.replays<1)?'<div class="row" style="justify-content:center"><button type="button" class="btn ghost" data-act="pvrep">🔊 Ouvir de novo'+(isP?' (1 vez)':'')+'</button></div>':'');
+    }else{
+      var a=pv.ans[pv.i];
+      if(isP)h+='<p class="lead">✔ Resposta registrada</p>';
+      else{
+        h+='<p class="lead" style="font-size:1.2rem">'+(a.ok?'✅ Certo!':'❌ '+(a.said?'Não foi bem assim':'Sem resposta'))+'</p>'+
+          '<div class="line"><div><p class="en">'+esc(PX(q.show))+'</p>'+(q.k==='resp'?'<p class="pt">Pergunta: '+esc(PX(q.say))+(q.pt?' ('+esc(q.pt)+')':'')+'</p>':(q.pt?'<p class="pt">'+esc(q.pt)+'</p>':''))+'</div></div>'+
+          (a.said?'<p class="pt">Eu ouvi: “'+esc(a.said)+'”</p>':'')+
+          '<div class="row" style="justify-content:center">'+sayBtn(q.show)+'<button type="button" class="btn" data-act="pvnext">'+(pv.i+1<pv.qs.length?'Próxima →':'Ver a nota')+'</button></div>';
+      }
+    }
+    return h+'</div>'+back;
+  }
+  if(pv.stage==='fim'){
+    var right=pv.ans.filter(function(a){return a&&a.ok;}).length,nota=String(pv.nota).replace('.',',');
+    h+='<div class="card stack" style="text-align:center"><p class="eyebrow">'+(isP?'Resultado da prova':'Resultado do simulado')+'</p><p style="font-size:3rem;margin:0;font-weight:800;color:'+(pv.pass?'var(--ok,#1a7f37)':'var(--bad,#c62828)')+'">'+nota+'</p><p class="lead">'+right+' de '+pv.qs.length+' certas</p>';
+    if(isP)h+=pv.pass?'<h3>🎉 Aprovado!</h3><p class="lead">Parabéns! '+(pvNext2(pv.k)?pvName(pvNext2(pv.k))+' foi liberada.':'Você terminou todas as aulas. Veja o seu certificado!')+'</p>':'<h3>Ainda não foi desta vez</h3><p class="lead">Para passar precisa de '+PV_MIN+'. A semana da '+pvName(pv.k)+' recomeçou: refaça os 7 dias e, no Dia 7, faça a prova de novo. Você consegue! 💪</p>';
+    else h+='<p class="lead">'+(pv.nota>=PV_MIN?'Muito bem! Você está pronto para a prova.':'Treine mais um pouco: ouça as frases da aula e faça outro simulado.')+'</p>';
+    h+='</div><div class="card stack"><h3>Correção</h3>'+pv.qs.map(function(q,i){var a=pv.ans[i]||{};return '<div class="line"><span class="dot" style="flex:none">'+(a.ok?'✅':'❌')+'</span>'+sayBtn(q.show)+'<div><p class="en">'+esc(PX(q.show))+'</p><p class="pt">'+PV_ICO[q.k][0]+' '+(q.k==='resp'?esc(PX(q.say)):esc(q.pt||''))+'</p><p class="pt">'+(a.said?'Você disse: “'+esc(a.said)+'”':'Sem resposta')+'</p></div></div>';}).join('')+'</div>';
+    h+='<div class="row">'+(isP&&pv.pass?'<button type="button" class="btn" data-act="pvcert">🎓 Minhas provas e certificado</button>':'')+(!isP?'<button type="button" class="btn" data-act="pvagain">Fazer outro simulado</button>':'')+'<button type="button" class="btn ghost" data-act="pvsair">Voltar</button></div>';
+    return h;
+  }
+  return h;
+}
+function pvNext2(k){var L=pvList(pvIsMi(k)),i=L.indexOf(k);return i>=0&&i<L.length-1?L[i+1]:null;}
+
+/* ---------- tempo de estudo: conta enquanto a pessoa estuda (tocando no app ou ouvindo o professor) ---------- */
+var stLast=Date.now();
+['pointerdown','keydown','touchstart'].forEach(function(ev){document.addEventListener(ev,function(){stLast=Date.now();},true);});
+function stKey(){var c=window.__curso;if(!c)c=(state.tab==='missao'||(J&&J.home==='missao'&&state.tab!=='hoje')?'mi-':'')+state.lang;return 'tempo_'+c;}
+setInterval(function(){try{
+  if(document.hidden)return;
+  var busy=(typeof speechSynthesis!=='undefined'&&speechSynthesis.speaking)||(rec&&rec.on)||Date.now()-stLast<120000;
+  if(!busy)return;var k=stKey();LS.set(k,(LS.get(k,0)||0)+15);
+}catch(e){}},15000);
+function stFmt(s){s=s||0;var h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h?h+'h '+(m<10?'0':'')+m+'min':m+' min';}
+function stGet(mi){return LS.get('tempo_'+(mi?'mi-':'')+state.lang,0)||0;}
+
+/* ---------- provas da trilha e certificado ---------- */
+function pvHojeCard(mi){
+  var L=pvList(mi),R=pvRecs((mi?'mi-':'')+state.lang),ok=L.filter(function(k){return R[k]&&R[k].ok;}).length;
+  return '<div class="card stack"><div class="row" style="justify-content:space-between;align-items:center"><div><p class="eyebrow">Provas e certificado</p><h3 style="margin:0">🎓 '+ok+' de '+L.length+' provas aprovadas</h3><p class="pt" style="margin:4px 0 0">⏱️ Tempo de estudo: '+stFmt(stGet(mi))+'</p></div>'+
+    '<button type="button" class="btn ghost" data-act="pvcert" data-v="'+(mi?'m':'b')+'" style="flex:none">Ver</button></div></div>';
+}
+function certOpen(mi){stopAll();if(dd.page!=='prova')dd.ret=state.tab==='diaadia'?null:state.tab;state.tab='diaadia';LS.set('tab','diaadia');dd.th='';dd.fromHoje=false;dd.page='cert';pv={cert:true,mi:!!mi};render();window.scrollTo(0,0);}
+function certCourseName(mi){return ({en:'Inglês',fr:'Francês',de:'Alemão'}[state.lang]||'Idioma')+(mi?' Missionário':'');}
+function certData(mi){
+  var c=(mi?'mi-':'')+state.lang,L=pvList(mi),R=pvRecs(c),ok=L.every(function(k){return R[k]&&R[k].ok;});
+  if(!ok)return null;
+  var C=LS.get('cert_'+c,null);
+  if(!C){var sum=0;L.forEach(function(k){sum+=R[k].best;});var dt=new Date();
+    var code='MI-'+c.toUpperCase().replace('-','')+'-'+dt.getFullYear()+'-'+Math.random().toString(36).slice(2,7).toUpperCase();
+    C={code:code,date:dt.toISOString().slice(0,10),media:Math.round(sum/L.length*10)/10};LS.set('cert_'+c,C);}
+  C.secs=stGet(mi);return C;
+}
+function certNome(){var n=LS.get('cert_nome','');if(n)return n;try{if(PF&&PF.name)return (PF.name+' '+(PF.last||'')).trim();}catch(e){}return '';}
+function certDate(s){var M=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'],p=s.split('-');return (+p[2])+' de '+M[+p[1]-1]+' de '+p[0];}
+function certHtml(){
+  var mi=pv&&pv.mi,c=(mi?'mi-':'')+state.lang,L=pvList(mi),R=pvRecs(c);
+  var h='<div class="stack"><p class="eyebrow">'+certCourseName(mi)+' · Nível Básico</p><h2>🎓 Provas e certificado</h2><p class="lead">Em cada aula, a prova falada fica no Dia 7. Passando em todas com nota 7 ou mais, você recebe o certificado.</p></div><div class="row"><button type="button" class="btn ghost" data-act="ddback">← Voltar</button></div>';
+  h+='<div class="card"><p class="pt" style="margin:0 0 8px">⏱️ Tempo de estudo neste curso: <b>'+stFmt(stGet(mi))+'</b></p>'+L.map(function(k){var r=R[k],rd=pvReady(k);
+    return '<div class="line"><span class="dot'+(r&&r.ok?' ok':'')+'" style="flex:none">'+(r&&r.ok?'✓':rd?'▶':'🔒')+'</span><div style="flex:1"><p style="margin:0"><b>'+pvName(k)+'</b></p><p class="pt" style="margin:0">'+(r?(r.ok?'Aprovado · nota '+String(r.best).replace('.',','):'Última nota '+String(r.last).replace('.',',')+' · ainda não aprovado'):(rd?'Prova disponível':'Abre no Dia 7 da aula'))+'</p></div>'+
+      '<button type="button" class="btn ghost" data-act="pvopen" data-v="'+k+'|simul" style="flex:none;padding:8px 10px">🎯</button>'+(rd&&!(r&&r.ok)?'<button type="button" class="btn" data-act="pvopen" data-v="'+k+'|prova" style="flex:none;padding:8px 12px">Prova</button>':'')+'</div>';}).join('')+'</div>';
+  var C=certData(mi);
+  if(!C){var ok=L.filter(function(k){return R[k]&&R[k].ok;}).length;h+='<div class="card stack"><h3>🔒 Certificado</h3><p class="lead">Faltam '+(L.length-ok)+' provas para liberar o seu certificado de '+certCourseName(mi)+' · Nível Básico.</p></div>';return h;}
+  var nome=certNome();
+  h+='<div class="card stack"><h3>🎉 Seu certificado está pronto!</h3><label class="pt" for="certnome">Nome que vai no certificado</label><input id="certnome" class="in" type="text" value="'+esc(nome)+'" placeholder="Seu nome completo" style="width:100%;padding:10px;font-size:1rem;border-radius:10px;border:1px solid var(--line,#ccc)">'+
+    '<div class="row"><button type="button" class="btn" data-act="certsave">Atualizar nome</button><button type="button" class="btn ghost" data-act="certprint">🖨️ Imprimir ou salvar em PDF</button><button type="button" class="btn ghost" data-act="certpng">⬇️ Baixar imagem</button></div></div>';
+  h+=certDoc(mi,C,nome);
+  return h;
+}
+function certDoc(mi,C,nome){
+  return '<div id="certdoc" style="background:#fffdf6;color:#222;border:10px double #b08d2e;border-radius:6px;padding:26px 18px;text-align:center;font-family:Georgia,serif">'+
+    '<p style="letter-spacing:.2em;font-size:.8rem;margin:0;color:#7a6320">MEU IDIOMA</p><h2 style="font-family:Georgia,serif;margin:8px 0 2px;color:#222">Certificado de Conclusão</h2><p style="margin:0 0 16px;color:#555;font-size:.9rem">Curso livre</p>'+
+    '<p style="margin:0">Certificamos que</p><p style="font-size:1.5rem;font-weight:bold;margin:8px 0;border-bottom:1px solid #b08d2e;display:inline-block;padding:0 10px">'+esc(nome||'__________________')+'</p>'+
+    '<p style="margin:8px 0">concluiu o curso de <b>'+certCourseName(mi)+' · Nível Básico</b>,<br>com '+pvList(mi).length+' aulas e aprovação em todas as provas faladas,<br>média final <b>'+String(C.media).replace('.',',')+'</b> e <b>'+stFmt(C.secs)+'</b> de estudo.</p>'+
+    '<p style="margin:14px 0 22px">'+certDate(C.date)+'</p>'+
+    '<div style="display:flex;justify-content:space-around;gap:12px;flex-wrap:wrap"><div style="min-width:120px"><p style="border-top:1px solid #555;margin:26px 0 0;padding-top:4px;font-size:.85rem">Meu Idioma</p></div><div style="min-width:120px"><p style="border-top:1px solid #555;margin:26px 0 0;padding-top:4px;font-size:.85rem">Professor(a)</p></div></div>'+
+    '<p style="font-size:.72rem;color:#666;margin:16px 0 0">Código: '+C.code+' · Curso livre de idiomas, sem valor de diploma oficial.</p></div>';
+}
+function certPng(mi){
+  var C=certData(mi);if(!C)return;var nome=certNome()||'',W=1400,H=990,cv=document.createElement('canvas');cv.width=W;cv.height=H;var g=cv.getContext('2d');
+  g.fillStyle='#fffdf6';g.fillRect(0,0,W,H);g.strokeStyle='#b08d2e';g.lineWidth=14;g.strokeRect(24,24,W-48,H-48);g.lineWidth=3;g.strokeRect(48,48,W-96,H-96);
+  g.textAlign='center';g.fillStyle='#7a6320';g.font='600 26px Georgia';g.fillText('M E U   I D I O M A',W/2,140);
+  g.fillStyle='#222';g.font='bold 64px Georgia';g.fillText('Certificado de Conclusão',W/2,230);g.fillStyle='#555';g.font='26px Georgia';g.fillText('Curso livre',W/2,275);
+  g.fillStyle='#222';g.font='30px Georgia';g.fillText('Certificamos que',W/2,350);g.font='bold 54px Georgia';g.fillText(nome||'________________',W/2,430);
+  g.strokeStyle='#b08d2e';g.lineWidth=2;g.beginPath();g.moveTo(W/2-380,450);g.lineTo(W/2+380,450);g.stroke();
+  g.font='30px Georgia';g.fillText('concluiu o curso de '+certCourseName(mi)+' · Nível Básico,',W/2,510);
+  g.fillText('com '+pvList(mi).length+' aulas e aprovação em todas as provas faladas,',W/2,555);
+  g.fillText('média final '+String(C.media).replace('.',',')+' e '+stFmt(C.secs)+' de estudo.',W/2,600);
+  g.fillText(certDate(C.date),W/2,670);
+  g.strokeStyle='#555';g.beginPath();g.moveTo(260,800);g.lineTo(600,800);g.moveTo(800,800);g.lineTo(1140,800);g.stroke();
+  g.font='24px Georgia';g.fillText('Meu Idioma',430,835);g.fillText('Professor(a)',970,835);
+  g.fillStyle='#666';g.font='20px Georgia';g.fillText('Código: '+C.code+' · Curso livre de idiomas, sem valor de diploma oficial.',W/2,910);
+  try{var a=document.createElement('a');a.href=cv.toDataURL('image/png');a.download='certificado-'+C.code+'.png';document.body.appendChild(a);a.click();a.remove();}catch(e){toast('Não foi possível baixar aqui. Use Imprimir ou salvar em PDF.');}
+}
+function certPrint(){
+  var d=document.getElementById('certdoc');if(!d)return;
+  var css='@media print{body *{visibility:hidden!important}#certdoc,#certdoc *{visibility:visible!important}#certdoc{position:fixed;left:0;top:0;width:100%;box-sizing:border-box}}';
+  var st=document.getElementById('certcss');if(!st){st=document.createElement('style');st.id='certcss';st.textContent=css;document.head.appendChild(st);}
+  try{window.print();}catch(e){toast('A impressão não está disponível aqui. Use Baixar imagem.');}
+}
+function pvAct(a,el){
+  var v=el&&el.dataset?el.dataset.v:'';
+  switch(a){
+    case 'pvgo':pvStart();return true;
+    case 'pvsim':pv.mode='simul';pvStart();return true;
+    case 'pvagain':pv.stage='intro';render(true);if(pv.mode==='simul')pvStart();return true;
+    case 'pvrep':if(!pv||pv.stage!=='q'||pv.phase!=='falar')return true;if(pv.mode==='prova'&&pv.replays>=1)return true;pv.replays++;(function(){var q=pv.qs[pv.i];speak(q.k==='diga'?'Como se diz: '+q.say:q.say,false,q.k==='diga'?'pt-BR':undefined);})();render(true);return true;
+    case 'pvnext':pvNext();return true;
+    case 'pvsair':
+      if(pv&&pv.stage==='q'&&pv.mode==='prova'&&!confirmLeave())return true;
+      pvTimerStop();if(rec.on)stopRec();stopAll();var was=pv;pv=null;
+      if(was&&was.from==='cert'){dd.page='cert';pv={cert:true,mi:pvIsMi(was.k)};render();window.scrollTo(0,0);return true;}
+      if(was&&was.k&&!jOld(was.k)&&dd.ret==null&&state.tab==='diaadia'){dd.page='';dd.th=was.k;dd.mode='plano';render();return true;}
+      act('ddback',{dataset:{}});return true;
+    case 'pvopen':(function(){var p=v.split('|');pvOpen(p[0],p[1]);})();return true;
+    case 'pvcert':certOpen(v?v==='m':(pv&&pv.k?pvIsMi(pv.k):(typeof jMod==='function'&&jMod()==='m')));return true;
+    case 'certsave':(function(){var e=document.getElementById('certnome');LS.set('cert_nome',e?e.value.trim():'');render(true);toast('Nome atualizado.');})();return true;
+    case 'certprint':certPrint();return true;
+    case 'certpng':certPng(pv&&pv.mi);return true;
+  }
+  return false;
+}
+var pvLeaveAsk=0;
+function confirmLeave(){if(Date.now()-pvLeaveAsk<4000)return true;pvLeaveAsk=Date.now();toast('Se sair agora, a prova é cancelada e você começa de novo. Toque em Sair outra vez para sair.');return false;}
+
 function viewHojeJ(){
   jSync();var k=J.view||jCur();
   if(jOld(k)){
     if(state.aula!==k){state.aula=k;LS.set('aula_'+state.lang,k);DAYS=genDays(state.lang,k);state.day=LS.get(dayLS(),1);refreshAula();}
-    return viewHoje().replace('<!--jend--></div>','</div>'+pNudge());
+    return viewHoje().replace('<!--jend--></div>','</div>'+pNudge())+pvHojeCard(false);
   }
   var th=ddTheme(k);dd.th=k;dd.page='';
   var d=Math.min(cuDay(k),7);
@@ -8060,6 +8339,7 @@ function viewHojeJ(){
   h=h.replace('<!--jend--></div>','</div>'+pNudge());
   var st=cuDayStats(th);h=h.replace('</h2>','</h2>'+ringHtml(st.done,st.total,(th.mod?'Missão ':'Aula ')+th.n+' · Dia '+st.day+' de 7'));
   h+=cuPlanHtml(th);
+  h+=pvHojeCard(!!th.mod);
   h+=tip('Como estudar','Faça só o Hoje: ele mostra a aula e o dia em que você está, na ordem certa. Quando terminar as tarefas do dia, volte amanhã para o dia seguinte. Ao terminar os 7 dias, a próxima aula aparece aqui sozinha.');
   return h;
 }
@@ -8365,6 +8645,7 @@ function act(a,el){
   if(a&&a.slice(0,2)==='mf'&&mfAct(a,el))return;
   if(a&&a.slice(0,3)==='trx'&&trxAct(a,el))return;
   if(a&&a.slice(0,2)==='p2'&&p2Act(a,el))return;
+  if(a&&(a.slice(0,2)==='pv'||a.slice(0,4)==='cert')&&pvAct(a,el))return;
   if(a&&(a.slice(0,2)==='dd'||a.slice(0,2)==='tx'||a.slice(0,2)==='dr')&&ddAct(a,el))return;
   var v=el.dataset.v;
   switch(a){
@@ -8395,8 +8676,9 @@ function act(a,el){
     case 'speed':state.slow=v==='1';state.fast=v==='2';LS.set('slow',state.slow);LS.set('fast',state.fast);renderTabs();toast(state.slow?'Voz lenta ligada':state.fast?'Voz rápida ligada':'Voz normal ligada');break;
     case 'day':if(parseInt(v,10)>unlockedDay()){toast('Termine todas as tarefas do Dia '+unlockedDay()+' para abrir este dia.');break;}state.day=parseInt(v,10);LS.set(dayLS(),state.day);render(true);break;
     case 'hm':state.hm=(state.hm===v?'':v);render(true);break;
-    case 'task':state.done[v]=!state.done[v];if(state.done[v])markStudied();LS.set('done',state.done);render(true);break;
+    case 'task':if(/x(xq|xs)$/.test(v)&&!state.done[v]){toast(/xq$/.test(v)?'A prova fica marcada sozinha quando você passa com nota 7 ou mais.':'O simulado fica marcado sozinho quando você termina.');break;}state.done[v]=!state.done[v];if(state.done[v])markStudied();LS.set('done',state.done);render(true);break;
     case 'go':var p=v.split('|');if(p[0]==='reps'){state.tab='hoje';LS.set('tab','hoje');state.hm='rep';render();var rc=document.getElementById('repcard');if(rc)rc.scrollIntoView({block:'start',behavior:'smooth'});}
+      else if(p[0]==='prova'||p[0]==='simul')pvOpen(state.aula,p[0]);
       else if(p[0]==='car'||p[0]==='drill')act('pgo',{dataset:{v:p[0]==='car'?'dd:ddesc':'dd:dddrill'}});else go(p[0],p[1]);break;
     case 'reps':
       if(repsBusy){repsBusy=false;stopAll();render(true);break;}
