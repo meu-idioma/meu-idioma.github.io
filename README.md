@@ -42,6 +42,15 @@ Curso de inglês, francês e alemão para **ouvir, entender e falar**. O site fi
   *Ordene a frase* (palavras embaralhadas da aula atual), *Frase que cresce* (frase que vai aumentando,
   dados em `CRESCE`) e *Frase que some* (as palavras somem e o aluno fala de memória).
 
+## Traduções
+
+- A tradução em português de cada frase vem de pares `[frase, tradução]` dos dados (`buildPTM`).
+  Pares em que o segundo texto é só outra forma da mesma frase (respostas aceitas) são ignorados (`sameLang`).
+  As falas do professor não geram tradução automática; as que faltavam estão escritas à mão no fim de `buildPTM`.
+- `PX()` personaliza nome, idade e idade da filha. A idade troca o número e também o número por extenso
+  (quarante-trois, dreiundvierzig, forty-three), para a frase e a tradução sempre baterem.
+- Nos exercícios de verbo (to be, être/avoir, sein/haben) aparece a **📌 Cola do verbo** (`COLA`), que dá para esconder.
+
 Professor inicial: `manolo.kruger@gmail.com` (criado pela migration).
 
 ## Estrutura
