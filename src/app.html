@@ -408,19 +408,22 @@ var EMO=[[/good morning|bonjour|bom dia/i,'☀️'],[/afternoon|après-midi|tard
 function emojiOf(t){var o=[];for(var i=0;i<EMO.length&&o.length<2;i++)if(EMO[i][0].test(t)&&o.indexOf(EMO[i][1])<0)o.push(EMO[i][1]);return o.join('');}
 var PTM=null,capT=null,capOff=LS.get('capoff',false);
 function nrm(x){return String(x).toLowerCase().replace(/[\u2019']/g,"'").replace(/[.,!?;:"“”¡¿\s]+/g,' ').trim();}
+/* par [frase, variação da mesma frase] (ex.: respostas aceitas) não é tradução */
+function sameLang(a,b){function w(x){return nrm(x).replace(/[^a-z0-9à-ÿß ]/g,' ').split(/\s+/).filter(Boolean);}var nm={};String(b).split(/\s+/).slice(1).forEach(function(t){if(/^[A-Z]/.test(t))nm[nrm(t).replace(/[^a-z0-9à-ÿß]/g,'')]=1;});var A=w(a),B=w(b).filter(function(x){return !nm[x];});if(B.length<2)return false;var n=B.filter(function(x){return A.indexOf(x)>-1;}).length;return n/B.length>=0.7;}
 function buildPTM(){
   PTM={};var seen=[];
   function walk(o,d){
     if(!o||typeof o!=='object'||d>7||seen.indexOf(o)>=0)return;seen.push(o);
     if(Array.isArray(o)){
-      if(o.length===2&&typeof o[0]==='string'&&typeof o[1]==='string'&&o[0].length>1){var k=nrm(o[0]);if(!PTM[k])PTM[k]=o[1];}
+      if(o.length===2&&typeof o[0]==='string'&&typeof o[1]==='string'&&o[0].length>1&&!sameLang(o[0],o[1])){var k=nrm(o[0]);if(!PTM[k])PTM[k]=o[1];}
       for(var i=0;i<o.length;i++)walk(o[i],d+1);
     }else for(var kk in o)walk(o[kk],d+1);
   }
   function les(Ls){(Ls||[]).forEach(function(sl){var ln=sl.lines;for(var k=0;k<ln.length;k++){if(ln[k].l!=='en')continue;var j=k+1;while(j<ln.length&&ln[j].l==='wait')j++;if(j<ln.length&&ln[j].l==='pt'&&ln[j].t.length<=45){var q=nrm(ln[k].t);if(!PTM[q])PTM[q]=ln[j].t;}}});}
-  try{les(EN.LESSON);les(FRD.LESSON);les(DED.LESSON);}catch(e){}
   [['He is.','Ele é.'],['She is.','Ela é.'],['It is.','Ele ou ela é (coisa ou animal).'],['We are.','Nós somos.'],['They are.','Eles são.'],['I am.','Eu sou, eu estou.'],['You are.','Você é.']].forEach(function(p){var q=nrm(p[0]);if(!PTM[q])PTM[q]=p[1];});
   try{walk(TRAIL,0);walk(EN,0);walk(FRD,0);walk(DED,0);walk(TEXTS,0);walk(DIALOGS,0);walk(PH,0);}catch(e){}
+  /* As falas do professor NÃO viram tradução automática (a fala seguinte nem sempre traduz a anterior). Traduções que faltavam: */
+  [["They're.", "Eles são / Eles estão."], ["They aren't from Argentina.", "Eles não são da Argentina."], ["Are you a student?", "Você é estudante?"], ["Ma fille a dix-huit ans.", "Minha filha tem dezoito anos."], ["Elle a 48 ans.", "Ela tem 48 anos."], ["Ma fille a 18 ans.", "Minha filha tem 18 anos."], ["He is from Japan.", "Ele é do Japão."], ["Who is that?", "Quem é aquele?"], ["That is the teacher, Mr. Hill.", "Aquele é o professor, o Sr. Hill."], ["Breakfast is in the morning.", "O café da manhã é de manhã."], ["Christmas is on December twenty-fifth.", "O Natal é no dia vinte e cinco de dezembro."], ["The Cathedral is on Rio Branco Avenue.", "A Catedral fica na Avenida Rio Branco."], ["Je suis.", "Eu sou / Eu estou."], ["Tu es.", "Você é (tu)."], ["Il est.", "Ele é."], ["Elle est.", "Ela é."], ["Nous sommes.", "Nós somos."], ["Vous êtes.", "Vocês são / O senhor é."], ["Ils sont.", "Eles são."], ["J'ai.", "Eu tenho."], ["Tu as.", "Você tem (tu)."], ["Il a.", "Ele tem."], ["Nous avons.", "Nós temos."], ["Vous avez.", "Vocês têm / O senhor tem."], ["Ils ont.", "Eles têm."], ["Elle vient de France.", "Ela vem da França."], ["Elle est française.", "Ela é francesa."], ["Wasser.", "Água."], ["Vater.", "Pai."], ["Zeit.", "Tempo."], ["ich.", "eu."], ["Buch.", "Livro."], ["Ich bin.", "Eu sou / Eu estou."], ["Du bist.", "Você é (du)."], ["Er ist.", "Ele é."], ["Sie ist.", "Ela é."], ["Wir sind.", "Nós somos."], ["Ihr seid.", "Vocês são."], ["Sie sind.", "Eles são / O senhor é."], ["Ich habe.", "Eu tenho."], ["Du hast.", "Você tem (du)."], ["Er hat.", "Ele tem."], ["Wir haben.", "Nós temos."], ["Ihr habt.", "Vocês têm."], ["Sie haben.", "Eles têm / O senhor tem."], ["Sie ist Deutsche.", "Ela é alemã."], ["Es ist nicht kalt.", "Não está frio."]].forEach(function(p){PTM[nrm(p[0])]=p[1];});
 }
 var PT_PROF={"I'm.": "Eu sou / Eu estou.", "You're.": "Você é / Você está.", "He's.": "Ele é / Ele está.", "She's.": "Ela é / Ela está.", "It's.": "É / Está (coisa ou animal).", "We're.": "Nós somos / Nós estamos.", "I'm not a doctor.": "Eu não sou médico.", "He isn't a singer.": "Ele não é cantor.", "Isn't. Is not.": "Não é / não está.", "Aren't. Are not.": "Não são / não estão.", "No, I'm not.": "Não, não sou.", "Is he an actor?": "Ele é ator?", "Yes, he is.": "Sim, ele é.", "No, he isn't.": "Não, ele não é.", "My daughter is 18 years old.": "Minha filha tem 18 anos.", "She is an architect.": "Ela é arquiteta.", "She is from Germany.": "Ela é da Alemanha.", "She is German.": "Ela é alemã.", "He is Japanese.": "Ele é japonês.", "He is tall and funny.": "Ele é alto e engraçado."};
 function ptOf(t){if(!PTM)buildPTM();return PTM[nrm(t)]||PT_PROF[t]||PT_PROF[String(t).trim()]||'';}
@@ -1069,6 +1072,19 @@ function viewAula(){
 }
 
 /* ---------- TREINAR ---------- */
+/* ---------- COLA DO VERBO: tabela ao lado dos exercícios de verbo, para fixar enquanto pratica ---------- */
+var COLA={
+en:[['TO BE (ser / estar)',[['I am','eu sou / estou'],['you are','você é / está'],['he is','ele é / está'],['she is','ela é / está'],['it is','é / está (coisa)'],['we are','nós somos / estamos'],['you are','vocês são / estão'],['they are','eles são / estão']],"Curtas: I'm, you're, he's, she's, it's, we're, they're. Negativa: I'm not, isn't, aren't. Pergunta: Are you…? Is he…?"]],
+fr:[['ÊTRE (ser / estar)',[['je suis','eu sou / estou'],['tu es','você é (tu)'],['il est','ele é'],['elle est','ela é'],['nous sommes','nós somos'],['vous êtes','vocês são / o senhor é'],['ils sont','eles são'],['elles sont','elas são']],'Negativa: je ne suis pas, il n\'est pas.'],['AVOIR (ter)',[["j'ai",'eu tenho'],['tu as','você tem (tu)'],['il / elle a','ele / ela tem'],['nous avons','nós temos'],['vous avez','vocês têm'],['ils / elles ont','eles / elas têm']],"Idade usa avoir: j'ai 43 ans (tenho 43 anos)."]],
+de:[['SEIN (ser / estar)',[['ich bin','eu sou / estou'],['du bist','você é (du)'],['er ist','ele é'],['sie ist','ela é'],['es ist','é (coisa)'],['wir sind','nós somos'],['ihr seid','vocês são'],['sie / Sie sind','eles são / o senhor é']],'Negativa: ich bin nicht…, ich bin kein Arzt.'],['HABEN (ter)',[['ich habe','eu tenho'],['du hast','você tem (du)'],['er / sie hat','ele / ela tem'],['wir haben','nós temos'],['ihr habt','vocês têm'],['sie / Sie haben','eles têm / o senhor tem']],'Idade usa sein: Ich bin 43 Jahre alt.']]
+};
+function colaHtml(){
+  var on=LS.get('cola',true),C=COLA[state.lang]||COLA.en;
+  var h='<div class="card stack" style="padding:12px"><div class="row sp" style="align-items:center"><b>📌 Cola do verbo</b><button type="button" class="linkbtn" data-act="colatog">'+(on?'Esconder':'Mostrar')+'</button></div>';
+  if(!on)return h+'</div>';
+  C.forEach(function(v){h+='<p class="eyebrow" style="margin:6px 0 2px">'+esc(v[0])+'</p><div style="display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;font-size:.92rem;line-height:1.15">'+v[1].map(function(r){return '<span><b>'+esc(r[0])+'</b><br><small class="pt" style="margin:0">'+esc(r[1])+'</small></span>';}).join('')+'</div>'+(v[2]?'<p class="pt" style="margin:4px 0 0">'+esc(v[2])+'</p>':'');});
+  return h+'</div>';
+}
 function viewTreinar(){
   if(!quiz){
     var h='<div class="stack"><p class="eyebrow">Treino</p><h2>Rodadas de 10 questões</h2><p class="lead">O app escolhe primeiro o que você ainda não dominou. No fim, o que errou volta uma vez.</p></div><div class="stack">';
@@ -1091,6 +1107,7 @@ function viewTreinar(){
   var h2='<div class="row sp"><p class="eyebrow">Questão '+(quiz.i+1)+' de '+quiz.items.length+(it.retry?' · mais uma chance':'')+'</p><span>'+(quiz.i>0?'<button type="button" class="linkbtn" data-act="qback">‹ Voltar</button> &nbsp; ':'')+'<button type="button" class="linkbtn" data-act="qquit">Sair</button></span></div>'+
     '<div class="bar" aria-hidden="true"><i style="width:'+Math.round(quiz.i/quiz.items.length*100)+'%"></i></div>';
   var qhtml=esc(it.q).replace('___','<span class="blank">&nbsp;</span>');
+  if(it.topic==='tobe')h2+=colaHtml();
   h2+='<div class="stack">'+(it.pic?'<div class="pic" aria-hidden="true">'+it.pic+'</div>':'')+'<p class="q">'+qhtml+'</p>'+(a&&(it.pt||(ptTxt(it.q)&&ptTxt(it.q)!==it.q?ptTxt(it.q):''))?'<p class="pt">'+esc(it.pt||ptTxt(it.q))+'</p>':'')+(it.say&&phOn&&phOf(it.say)?'<p class="ph">'+esc(phOf(it.say))+'</p>':'')+(it.say?'<div class="row">'+sayBtn(it.say,true)+'<span class="pt">Ouça a pergunta e responda.</span></div>':'')+(it.type==='type'?'<p class="pt">'+esc(it.hint||(state.lang==='fr'?'Escreva em francês.':'Escreva em inglês, de acordo com o exemplo do livro.'))+'</p>':'')+'</div>';
   if(it.type==='choice'){
     it.o2=it.o2||shuffle(it.opts);
@@ -3005,7 +3022,7 @@ function markExtra(kind){var k=null;try{k=jCur();}catch(e){}if(!k)return;
   else{var d2=cuDay(k);if(d2>=CU_PLAN.length)return;var u=cuPlan()[k]||{};CU_PLAN[d2].tasks.forEach(function(t){if(t[1]===kind&&!u['d'+d2+'t'+t.k])cuSetTask(k,d2,t.k,true);});}}
 function dayLS(){return (state.lang==='en'?'day':'day_'+state.lang)+(state.aula&&state.aula!=='1A'?'_'+state.aula:'');}
 function aulaDone(a){var ds=genDays(state.lang,a);for(var i=0;i<ds.length;i++)for(var t=0;t<ds[i].tasks.length;t++)if(!state.done[tkA(a,i+1,ds[i].tasks[t])])return false;return true;}
-function aulaOpen(a){var L=AULAS[state.lang],i=L.indexOf(a);return isFree()||i<=0||aulaDone(L[i-1]);}
+function aulaOpen(a){return jOpenK(a);}
 function genDays(lg,aula){return xtraDays(lg,aula,genDaysRaw(lg,aula));}
 function genDaysRaw(lg,aula){
   if(aula==='1B')return lg==='en'?genDays1B():xlDays(lg,genDays1B());
@@ -3749,6 +3766,7 @@ function finishRec(){var r=rec.obj;if(r){try{r.stop();}catch(e){}}}
 function stopRec(){var r=rec.obj;rec.on=false;rec.obj=null;if(r){try{r.stop();}catch(e){}}}
 function setTarget(target,txt){
   if(target==='pv'){if(pv)pv.val=txt;return;}
+  if(target==='mm'||target==='ms'){if(dd.dr&&dd.dr.mm)dd.dr.mm.mv=txt;return;}
   if(target==='xa'||target==='xb'){trx.live=txt;return;}
   if(target==='tr')tr.val=txt;else if(target==='tc')tr.tval=txt;else if(target==='chk')chk.val=txt;else if(target==='dd')dd.spk.val=txt;
   var id=target==='tr'?'trin':(target==='tc'?'tcin':(target==='dd'?'ddin':'chkin')),el=document.getElementById?document.getElementById(id):null;
@@ -3770,6 +3788,7 @@ function startRec(target,hold){
     rec.on=false;rec.obj=null;got='';render(true);
     var c=e&&e.error;
     if(target==='pv'){pvErr(c);return;}
+    if(target==='mm'||target==='ms'){if(c==='not-allowed'||c==='service-not-allowed')toast('Libere o microfone para falar.');else if(c==='no-speech')toast('Não ouvi nada. Segure o botão e fale.');return;}
     if(c==='not-allowed'||c==='service-not-allowed'){micBlocked=true;render(true);var tid=target==='tr'?'trin':(target==='tc'?'tcin':(target==='dd'?'ddin':'chkin')),te=document.getElementById(tid);if(te&&te.focus)te.focus();}
     toast((c==='not-allowed'||c==='service-not-allowed')?'O microfone deste app está bloqueado. Toque na caixa de texto e use o microfone 🎤 do teclado. O app confere sozinho.':(c==='no-speech'?'Não ouvi nada. Aperte e fale de novo.':'Não consegui ouvir. Tente de novo ou use o microfone do teclado.'));
   };
@@ -3780,6 +3799,7 @@ function startRec(target,hold){
     setTarget(target,got);
     render(true);
     if(target==='pv'){pvGot(got);return;}
+    if(target==='mm'||target==='ms'){memGot(got,target);return;}
     if(got){
       if(target==='tr')act('trcheck',{dataset:{}});
       else if(target==='chk')act('chkgo',{dataset:{}});
@@ -4400,10 +4420,10 @@ function viewDia(){
   return h;
 }
 function ddAct(a,el){
-  if(pvAct(a,el)||ddAct2(a,el)||ddAct4(a,el)||drAct(a,el))return true;
+  if(pvAct(a,el)||memAct(a,el)||ddAct2(a,el)||ddAct4(a,el)||drAct(a,el))return true;
   var v=el.dataset?el.dataset.v:'';
   switch(a){
-    case 'ddth':dd.pday=null;dd.fromHoje=false;if(/^u\d/.test(v)&&!cuOpen(+v.slice(1))){toast('Termine os 7 dias da Aula '+(+v.slice(1)-1)+' para abrir esta aula.');return true;}stopAll();dd.page='';dd.th=v;dd.mode=/^u\d/.test(v)?'plano':'ouvir';dd.spkOk={};dd.deck=null;dd.ex=null;dd.spk={i:0,val:'',res:null};LS.set('dd_th',v);render();return true;
+    case 'ddth':dd.pday=null;dd.fromHoje=false;if(/^[um]\d/.test(v)&&!jOpenK(v)){toast(jLockMsg(v));return true;}stopAll();dd.page='';dd.th=v;dd.mode=/^u\d/.test(v)?'plano':'ouvir';dd.spkOk={};dd.deck=null;dd.ex=null;dd.spk={i:0,val:'',res:null};LS.set('dd_th',v);render();return true;
     case 'ddback':stopAll();dd.busy=false;txp.busy=false;if(dd.page&&dd.page!=='txt'&&dd.ret){var rt=dd.ret;dd.ret=null;dd.page='';act('tab',{dataset:{v:rt}});return true;}if(dd.fromHoje&&!dd.page){dd.fromHoje=false;act('tab',{dataset:{v:J.home==='missao'?'missao':'hoje'}});return true;}if(dd.page==='txt'){dd.page='txts';render();return true;}if(dd.page){dd.page='';render();return true;}if(dd.deck&&!dd.deck.thId){dd.deck=null;dd.mode='ouvir';render();return true;}dd.th='';dd.deck=null;dd.ex=null;LS.set('dd_th','');render();return true;
     case 'ddmode':if(v==='prova'||v==='simul'){pvOpen(dd.th||jCur(),v);return true;}if(v==='car'||v==='drill'){act('pgo',{dataset:{v:v==='car'?'dd:ddesc':'dd:dddrill'}});return true;}stopAll();dd.busy=false;dd.mode=v;LS.set('dd_mode',v);if(state.tab!=='diaadia'){dd.page='';dd.fromHoje=true;act('tab',{dataset:{v:'diaadia'}});return true;}render(true);return true;
     case 'ddtips':dd.tips=!dd.tips;render(true);return true;
@@ -4421,7 +4441,7 @@ function ddAct(a,el){
     case 'ddunpick':(function(){var it=dd.ex.items[dd.ex.i];if(dd.ex.ans)return;it.built.splice(parseInt(v,10),1);render(true);})();return true;
     case 'ddbuildok':(function(){var x=dd.ex,it=x.items[x.i];if(x.ans)return;var got=it.built.map(function(j){return it.words[j].toLowerCase();}).join(' '),want=it.words.map(function(w){return w.toLowerCase();}).join(' '),ok=got===want;x.ans={k:-1,ok:ok};if(ok)x.right++;render(true);speak(it.ans);})();return true;
     case 'ddnext':(function(){var x=dd.ex;stopAll();x.i++;x.ans=null;if(x.i>=x.items.length){x.done=true;var pct=Math.round(x.right/x.items.length*100),m=ddOkMap();if(!(m[x.th]>=pct))m[x.th]=pct;LS.set('dd_ok_'+state.lang,m);markStudied();ddPlanMark('exerc',pct);}render(true);var nx=x.items[x.i];if(!x.done&&nx&&nx.k==='listen')speak(nx.say);})();return true;
-    case 'ddfree':(function(){var f=!isFree();LS.set('livre2',f);toast(f?'Modo livre ligado: todas as aulas e dias estão abertos. Seu progresso continua guardado.':'Modo livre desligado: os dias voltam a abrir em ordem.');if(state.tab!=='diaadia'){DAYS=genDays(state.lang,state.aula);}render(true);})();return true;
+    case 'ddfree':(function(){var f=!isFree();LS.set('livre2',f);toast(f?'Modo livre ligado: todas as aulas e dias estão abertos. Seu progresso continua guardado.':'🔒 Modo travado: as aulas e os dias abrem em ordem. Para abrir a próxima aula, termine os 7 dias e passe na prova.');if(!f){if(J.view&&!jOpenK(J.view))J.view=null;if(dd.th&&/^[um]\d/.test(dd.th)&&!jOpenK(dd.th)){dd.th='';dd.page='';}if(!jOpenK(state.aula)){var ca=jCur();if(jOld(ca)){state.aula=ca;LS.set('aula_'+state.lang,ca);}}}if(state.tab!=='diaadia'){DAYS=genDays(state.lang,state.aula);}render(true);})();return true;
     case 'ddpday':dd.pday=parseInt(v,10);render(true);return true;
     case 'ddtask':(function(){var p=v.split('|'),u=cuPlan()[dd.th]||{},k='d'+p[0]+'t'+p[1];if((p[1]==='xq'||p[1]==='xs')&&!u[k]){toast(p[1]==='xq'?'A prova fica marcada sozinha quando você passa com nota 7 ou mais.':'O simulado fica marcado sozinho quando você termina.');return;}cuSetTask(dd.th,+p[0],/^\d+$/.test(p[1])?+p[1]:p[1],!u[k]);if(!u[k])markStudied();render(true);})();return true;
     case 'ddprof':if(cuProf.busy){stopAll();cuProf.busy=false;render(true);return true;}cuProfPlay(ddTheme(dd.th));return true;
@@ -5376,7 +5396,7 @@ function cuMig(){cuPMig();var f='cu_xmig_'+state.lang;if(LS.get(f,false))return;
 function cuList(){return CU[state.lang]||CU.en;}
 function cuPlan(){return LS.get('dd_plan_'+state.lang,{});}
 function cuDay(id){cuMig();var u=cuPlan()[id]||{};for(var d=0;d<CU_PLAN.length;d++){for(var t=0;t<CU_PLAN[d].tasks.length;t++)if(!u['d'+d+'t'+CU_PLAN[d].tasks[t].k])return d;}return CU_PLAN.length;}
-function cuOpen(n){return isFree()||n<=3||cuDay('u'+(n-1))>=CU_PLAN.length;}
+function cuOpen(n){return jOpenK('u'+n);}
 function cuOpenList(){return cuList().filter(function(u){return cuOpen(u.n);});}
 function cuSetTask(id,d,t,on){var P=cuPlan(),u=P[id]||{};if(on)u['d'+d+'t'+t]=1;else delete u['d'+d+'t'+t];P[id]=u;LS.set('dd_plan_'+state.lang,P);}
 function ddPlanMark(kind,val){
@@ -5400,7 +5420,7 @@ function ddPlanMark(kind,val){
 function cuHomeHtml(){
   return '<p class="eyebrow">Curso · Aulas 3 a 10</p><div class="stack">'+cuList().map(function(u){
     var op=cuOpen(u.n),d=cuDay(u.id),done=d>=CU_PLAN.length;
-    return '<button type="button" class="card lvl'+(op?'':' lock')+'" data-act="ddth" data-v="'+u.id+'"'+(op?'':' aria-disabled="true"')+'><span class="dot'+(done?' ok':'')+'">'+(done?'✓':op?u.e:'🔒')+'</span><span class="lt"><b>Aula '+u.n+' · '+esc(u.t)+'</b><span class="pt">'+esc(u.s)+'</span><span class="pt">'+(done?'Concluída':op?'Dia '+(d+1)+' de 7 · '+ddLearned(u)+' de '+u.ph.length+' frases decoradas':'Termine a Aula '+(u.n-1)+' para abrir')+'</span></span></button>';
+    return '<button type="button" class="card lvl'+(op?'':' lock')+'" data-act="ddth" data-v="'+u.id+'"'+(op?'':' aria-disabled="true"')+'><span class="dot'+(done?' ok':'')+'">'+(done?'✓':op?u.e:'🔒')+'</span><span class="lt"><b>Aula '+u.n+' · '+esc(u.t)+'</b><span class="pt">'+esc(u.s)+'</span><span class="pt">'+(done?'Concluída':op?'Dia '+(d+1)+' de 7 · '+ddLearned(u)+' de '+u.ph.length+' frases decoradas':'Termine a aula anterior e passe na prova para abrir')+'</span></span></button>';
   }).join('')+'</div>';
 }
 function cuPlanHtml(th){
@@ -6269,12 +6289,147 @@ function drSent(p,k){return p[0].replace('___',p[2][k][0]);}
 function drG(){var tot=0;try{JOURNEY.forEach(function(k){tot+=jDays(k);});}catch(e){}return Math.min(tot+1,JOURNEY.length*7);}
 function drDoneMap(){return LS.get('drill_'+state.lang,{});}
 function drMark(part){var g=dd.dr.g,m=drDoneMap(),x=m[g]||{};if(x[part])return;x[part]=1;m[g]=x;LS.set('drill_'+state.lang,m);markStudied();
-  var all=x.n&&x.a&&x.f&&x.p;if(all)markExtra('drill');toast(all?'🎉 Treino do dia '+g+' completo!':'✔ Parte feita: '+({p:'Palavras-chave',n:'Números',a:'Alfabeto',f:'Montar frases'}[part]));}
+  var all=x.n&&x.a&&x.f&&x.p;if(all)markExtra('drill');toast(all?'🎉 Treino do dia '+g+' completo!':'✔ Parte feita: '+({p:'Palavras-chave',n:'Números',a:'Alfabeto',f:'Montar frases',o:'Ordene a frase',c:'Frase que cresce',s:'Frase que some'}[part]));}
 function drCardHtml(){
   var g=drG(),x=drDoneMap()[g]||{},n=(x.p?1:0)+(x.n?1:0)+(x.a?1:0)+(x.f?1:0);
   return '<div class="card stack"><div><p class="eyebrow">Treino do dia '+g+' · 5 minutos</p><h3>🧩 Palavras, números, alfabeto e frases</h3></div><p class="lead">5 palavras-chave para montar frases, 5 números novos, '+(g<=5?'letras do alfabeto':'soletrar uma palavra')+' e um molde de frase para você montar e falar: "'+esc(drPat(g)[0])+'"</p>'+
     '<div class="row"><button type="button" class="btn" data-act="pgo" data-v="dd:dddrill">'+(n===4?'✔ Feito · rever':'Começar ('+n+' de 4)')+'</button></div></div>';
 }
+/* ---------- MEMORIZAR E FALAR: ordenar a frase, frase que cresce, frase que some ---------- */
+var CRESCE={
+en:[
+ [['I pray.','Eu oro.'],['I pray every day.','Eu oro todos os dias.'],['I pray every day for my family.','Eu oro todos os dias pela minha família.'],['I pray every day for my family and my church.','Eu oro todos os dias pela minha família e pela minha igreja.']],
+ [['I go.','Eu vou.'],['I go to church.','Eu vou à igreja.'],['I go to church on Sunday.','Eu vou à igreja no domingo.'],['I go to church on Sunday with my wife.','Eu vou à igreja no domingo com a minha esposa.']],
+ [['I want.','Eu quero.'],['I want to learn.','Eu quero aprender.'],['I want to learn English.','Eu quero aprender inglês.'],['I want to learn English to preach the gospel.','Eu quero aprender inglês para pregar o evangelho.']],
+ [['We eat.','Nós comemos.'],['We eat lunch.','Nós almoçamos.'],['We eat lunch together.','Nós almoçamos juntos.'],['We eat lunch together after the service.','Nós almoçamos juntos depois do culto.']],
+ [['I need water.','Eu preciso de água.'],['I need a bottle of water.','Eu preciso de uma garrafa de água.'],['I need a bottle of water, please.','Eu preciso de uma garrafa de água, por favor.']],
+ [['Can you help me?','Você pode me ajudar?'],['Can you help me, please?','Você pode me ajudar, por favor?'],['Can you help me find the church, please?','Você pode me ajudar a encontrar a igreja, por favor?']],
+ [['I live in Brazil.','Eu moro no Brasil.'],['I live in Brazil with my family.','Eu moro no Brasil com a minha família.'],['I live in Brazil with my family and my dog.','Eu moro no Brasil com a minha família e o meu cachorro.']],
+ [['God loves you.','Deus ama você.'],['God loves you very much.','Deus ama muito você.'],['God loves you very much, my friend.','Deus ama muito você, meu amigo.']],
+ [['I read the Bible.','Eu leio a Bíblia.'],['I read the Bible in the morning.','Eu leio a Bíblia de manhã.'],['I read the Bible in the morning before work.','Eu leio a Bíblia de manhã antes do trabalho.']],
+ [['She works.','Ela trabalha.'],['She works at home.','Ela trabalha em casa.'],['She works at home every morning.','Ela trabalha em casa todas as manhãs.']],
+ [['I am happy.','Eu estou feliz.'],['I am happy to be here.','Eu estou feliz por estar aqui.'],['I am happy to be here with you today.','Eu estou feliz por estar aqui com vocês hoje.']],
+ [['Where is?','Onde fica?'],['Where is the bathroom?','Onde fica o banheiro?'],['Excuse me, where is the bathroom?','Com licença, onde fica o banheiro?']]
+],
+fr:[
+ [['Je prie.','Eu oro.'],['Je prie chaque jour.','Eu oro todos os dias.'],['Je prie chaque jour pour ma famille.','Eu oro todos os dias pela minha família.'],['Je prie chaque jour pour ma famille et mon église.','Eu oro todos os dias pela minha família e pela minha igreja.']],
+ [['Je vais.','Eu vou.'],["Je vais à l'église.",'Eu vou à igreja.'],["Je vais à l'église le dimanche.",'Eu vou à igreja no domingo.'],["Je vais à l'église le dimanche avec ma femme.",'Eu vou à igreja no domingo com a minha esposa.']],
+ [['Je veux.','Eu quero.'],['Je veux apprendre.','Eu quero aprender.'],['Je veux apprendre le français.','Eu quero aprender francês.'],["Je veux apprendre le français pour prêcher l'Évangile.",'Eu quero aprender francês para pregar o evangelho.']],
+ [['Nous mangeons.','Nós comemos.'],['Nous mangeons ensemble.','Nós comemos juntos.'],['Nous mangeons ensemble après le culte.','Nós comemos juntos depois do culto.']],
+ [["J'ai besoin d'eau.",'Eu preciso de água.'],["J'ai besoin d'une bouteille d'eau.",'Eu preciso de uma garrafa de água.'],["J'ai besoin d'une bouteille d'eau, s'il vous plaît.",'Eu preciso de uma garrafa de água, por favor.']],
+ [["Vous pouvez m'aider ?",'O senhor pode me ajudar?'],["Vous pouvez m'aider, s'il vous plaît ?",'O senhor pode me ajudar, por favor?'],["Vous pouvez m'aider à trouver l'église, s'il vous plaît ?",'O senhor pode me ajudar a encontrar a igreja, por favor?']],
+ [["J'habite au Brésil.",'Eu moro no Brasil.'],["J'habite au Brésil avec ma famille.",'Eu moro no Brasil com a minha família.'],["J'habite au Brésil avec ma famille et mon chien.",'Eu moro no Brasil com a minha família e o meu cachorro.']],
+ [["Dieu t'aime.",'Deus te ama.'],["Dieu t'aime beaucoup.",'Deus te ama muito.'],["Dieu t'aime beaucoup, mon ami.",'Deus te ama muito, meu amigo.']],
+ [['Je lis la Bible.','Eu leio a Bíblia.'],['Je lis la Bible le matin.','Eu leio a Bíblia de manhã.'],['Je lis la Bible le matin avant le travail.','Eu leio a Bíblia de manhã antes do trabalho.']],
+ [['Elle travaille.','Ela trabalha.'],['Elle travaille à la maison.','Ela trabalha em casa.'],['Elle travaille à la maison tous les matins.','Ela trabalha em casa todas as manhãs.']],
+ [['Je suis content.','Eu estou contente.'],["Je suis content d'être ici.",'Eu estou contente por estar aqui.'],["Je suis content d'être ici avec vous aujourd'hui.",'Eu estou contente por estar aqui com vocês hoje.']],
+ [['Où sont les toilettes ?','Onde fica o banheiro?'],['Excusez-moi, où sont les toilettes ?','Com licença, onde fica o banheiro?']]
+],
+de:[
+ [['Ich bete.','Eu oro.'],['Ich bete jeden Tag.','Eu oro todos os dias.'],['Ich bete jeden Tag für meine Familie.','Eu oro todos os dias pela minha família.'],['Ich bete jeden Tag für meine Familie und meine Gemeinde.','Eu oro todos os dias pela minha família e pela minha igreja.']],
+ [['Ich gehe.','Eu vou.'],['Ich gehe in die Kirche.','Eu vou à igreja.'],['Ich gehe am Sonntag in die Kirche.','Eu vou à igreja no domingo.'],['Ich gehe am Sonntag mit meiner Frau in die Kirche.','Eu vou à igreja no domingo com a minha esposa.']],
+ [['Ich möchte.','Eu gostaria.'],['Ich möchte lernen.','Eu gostaria de aprender.'],['Ich möchte Deutsch lernen.','Eu gostaria de aprender alemão.'],['Ich möchte Deutsch lernen, um das Evangelium zu predigen.','Eu gostaria de aprender alemão para pregar o evangelho.']],
+ [['Wir essen.','Nós comemos.'],['Wir essen zusammen.','Nós comemos juntos.'],['Wir essen nach dem Gottesdienst zusammen.','Nós comemos juntos depois do culto.']],
+ [['Ich brauche Wasser.','Eu preciso de água.'],['Ich brauche eine Flasche Wasser.','Eu preciso de uma garrafa de água.'],['Ich brauche eine Flasche Wasser, bitte.','Eu preciso de uma garrafa de água, por favor.']],
+ [['Können Sie mir helfen?','O senhor pode me ajudar?'],['Können Sie mir bitte helfen?','O senhor pode me ajudar, por favor?'],['Können Sie mir bitte helfen, die Kirche zu finden?','O senhor pode me ajudar a encontrar a igreja, por favor?']],
+ [['Ich wohne in Brasilien.','Eu moro no Brasil.'],['Ich wohne mit meiner Familie in Brasilien.','Eu moro no Brasil com a minha família.'],['Ich wohne mit meiner Familie und meinem Hund in Brasilien.','Eu moro no Brasil com a minha família e o meu cachorro.']],
+ [['Gott liebt dich.','Deus te ama.'],['Gott liebt dich sehr.','Deus te ama muito.'],['Gott liebt dich sehr, mein Freund.','Deus te ama muito, meu amigo.']],
+ [['Ich lese die Bibel.','Eu leio a Bíblia.'],['Ich lese morgens die Bibel.','Eu leio a Bíblia de manhã.'],['Ich lese morgens vor der Arbeit die Bibel.','Eu leio a Bíblia de manhã antes do trabalho.']],
+ [['Sie arbeitet.','Ela trabalha.'],['Sie arbeitet zu Hause.','Ela trabalha em casa.'],['Sie arbeitet jeden Morgen zu Hause.','Ela trabalha em casa todas as manhãs.']],
+ [['Ich bin froh.','Eu estou feliz.'],['Ich bin froh, hier zu sein.','Eu estou feliz por estar aqui.'],['Ich bin froh, heute hier bei euch zu sein.','Eu estou feliz por estar aqui com vocês hoje.']],
+ [['Wo ist die Toilette?','Onde fica o banheiro?'],['Entschuldigung, wo ist die Toilette?','Com licença, onde fica o banheiro?']]
+]};
+/* frases da aula atual para ordenar e decorar */
+function memPool(){
+  var k=jCur(),out=[],seen={};
+  function add(t,pt){t=pvClean(PX(t));if(!t||!pt||seen[t])return;var n=t.split(' ').length;if(n<3||n>9)return;seen[t]=1;out.push([t,pt]);}
+  try{if(!jOld(k)){var th=ddTheme(k);if(th)th.ph.forEach(function(p){add(p[0],p[1]);});}
+  else{var B=pvBank(k);(B.diga||[]).forEach(function(q){add(q.show,q.pt);});(B.rep||[]).forEach(function(q){if(q.pt)add(q.show,q.pt);});}}catch(e){}
+  if(out.length<6)(CRESCE[state.lang]||CRESCE.en).forEach(function(L){var p=L[L.length-1];add(p[0],p[1]);});
+  return out;
+}
+function memPick(g,n,salt){var P=memPool(),o=[],used={};for(var i=0;o.length<Math.min(n,P.length)&&i<200;i++){var j=Math.floor(drRand(g*31+salt+i*7)*P.length);if(!used[j]){used[j]=1;o.push(P[j]);}}return o;}
+function memWords(t){return t.split(' ');}
+function memNorm(t){return nrm(t).replace(/[.,!?¿¡;:]/g,'').replace(/\s+/g,' ').trim();}
+function memInit(){
+  var dr=dd.dr,g=dr.g;if(dr.mm)return;
+  var C=CRESCE[state.lang]||CRESCE.en;
+  dr.mm={ord:{L:memPick(g,5,1),i:0,pick:[],bank:null,fb:null,ok:0},cr:{L:C[(g-1)%C.length],s:0,hide:false,res:null},sm:{p:memPick(g,1,2)[0],h:0,ord:null,res:null},mv:''};
+  memBank();var sm=dr.mm.sm;if(sm.p){var n=memWords(sm.p[0]).length,ix=[];for(var i=0;i<n;i++)ix.push(i);sm.ord=shuffle(ix);}
+}
+function memBank(){var o=dd.dr.mm.ord,p=o.L[o.i];o.pick=[];o.fb=null;if(!p){o.bank=[];return;}var w=memWords(p[0]).map(function(x,i){return {w:x,i:i};});var b=shuffle(w);var tries=0;while(b.length>1&&b.every(function(x,j){return x.i===j;})&&tries++<5)b=shuffle(w);o.bank=b;}
+function memMicBtn(t){t=t||'mm';var live=rec.on&&rec.target===t;return '<div class="micwrap"><button type="button" class="micbig'+(live?' live':'')+'" data-act="mic" data-v="'+t+'" aria-pressed="'+live+'">'+MIC_ICON+'<span>'+(live?'Ouvindo... solte ao terminar':'Segure e fale')+'</span></button></div>';}
+function memResHtml(r,t){if(!r)return '';var pct=Math.round(r.score*100);return '<div class="fb '+(pct>=75?'good':'bad')+'"><b>'+(pct>=75?'Muito bem! ':'Quase. ')+pct+'%</b><p>'+r.words.map(function(w){return '<span class="'+(w.ok?'wk':'wm')+'">'+esc(w.w)+'</span>';}).join(' ')+'</p><div class="row">'+sayBtn(t)+'</div></div>';}
+function memHtml(g){
+  memInit();var dr=dd.dr,M=dr.mm,x=drDoneMap()[g]||{},h='';
+  /* 1. ordenar */
+  var o=M.ord,p=o.L[o.i];
+  h+='<div class="card stack"><h3>'+(x.o?'✔ ':'')+'🔀 Ordene a frase</h3><p class="lead">Leia em português e toque nas palavras na ordem certa. Quando acertar, ouça e repita em voz alta.</p>';
+  if(!p)h+='<p class="pt">Sem frases para hoje.</p>';
+  else if(o.i>=o.L.length)h+='<div class="fb good"><b>🎉 '+o.ok+' de '+o.L.length+' frases montadas!</b><div class="row"><button type="button" class="btn ghost" data-act="ddmoagain">Fazer de novo</button></div></div>';
+  else{
+    h+='<p class="eyebrow">Frase '+(o.i+1)+' de '+o.L.length+'</p><p class="q" style="margin:4px 0">'+esc(p[1])+'</p>';
+    h+='<div class="line" style="min-height:52px;flex-wrap:wrap;gap:6px">'+(o.pick.length?o.pick.map(function(b,j){return '<button type="button" class="chip" data-act="ddmoun" data-v="'+j+'" aria-pressed="true">'+esc(o.bank[b].w)+'</button>';}).join(''):'<span class="pt">Toque nas palavras abaixo…</span>')+'</div>';
+    h+='<div class="chips">'+o.bank.map(function(b,j){return o.pick.indexOf(j)>-1?'':'<button type="button" class="chip" data-act="ddmopick" data-v="'+j+'">'+esc(b.w)+'</button>';}).join('')+'</div>';
+    if(o.fb==='ok')h+='<div class="fb good"><b>✅ Certo!</b> Agora repita em voz alta.<div class="line" style="border:0">'+sayBtn(p[0],true)+ddSlowBtn(p[0])+'<div><p class="en">'+esc(p[0])+'</p></div></div><div class="row"><button type="button" class="btn" data-act="ddmonext">Próxima frase →</button></div></div>';
+    else if(o.fb==='bad')h+='<div class="fb bad"><b>Quase!</b> A ordem não está certa.<div class="row"><button type="button" class="btn ghost" data-act="ddmoclear">Tentar de novo</button><button type="button" class="btn ghost" data-act="ddmoshow">Ver a resposta</button></div></div>';
+    else if(o.fb==='show')h+='<div class="fb"><b>Resposta:</b><div class="line" style="border:0">'+sayBtn(p[0],true)+'<div><p class="en">'+esc(p[0])+'</p></div></div><div class="row"><button type="button" class="btn ghost" data-act="ddmoclear">Montar de novo</button><button type="button" class="btn" data-act="ddmonext">Próxima →</button></div></div>';
+  }
+  h+='</div>';
+  /* 2. frase que cresce */
+  var c=M.cr,L=c.L,last=L.length-1;
+  h+='<div class="card stack"><h3>'+(x.c?'✔ ':'')+'📈 Frase que cresce</h3><p class="lead">Comece pequeno e vá aumentando. Ouça cada pedaço e repita em voz alta até sair natural. No fim, diga a frase inteira de memória.</p>';
+  if(!c.hide){
+    h+=L.slice(0,c.s+1).map(function(st,j){return '<div class="line'+(j===c.s?' now':'')+'">'+sayBtn(st[0])+ddSlowBtn(st[0])+'<div><p class="en">'+esc(st[0])+'</p><p class="pt">'+esc(st[1])+'</p></div></div>';}).join('');
+    h+='<div class="row">'+(c.s<last?'<button type="button" class="btn ghost" data-act="ddmcrep">🔁 Ouvir e repetir</button><button type="button" class="btn" data-act="ddmcnext">Aumentar a frase ➕</button>':'<button type="button" class="btn ghost" data-act="ddmcrep">🔁 Ouvir a frase toda</button><button type="button" class="btn" data-act="ddmchide">🙈 Agora de memória</button>')+'</div>';
+  }else{
+    h+='<div class="fb"><b>Diga em '+LN[state.lang]+', sem olhar:</b><p class="q" style="margin:6px 0">'+esc(L[last][1])+'</p>'+memMicBtn()+(SRC()?'':'<div class="row"><button type="button" class="btn ghost" data-act="ddmcself">✔ Já falei</button></div>')+'</div>'+memResHtml(c.res,L[last][0]);
+    h+='<div class="row"><button type="button" class="btn ghost" data-act="ddmcshow">👀 Ver de novo</button>'+(x.c?'<button type="button" class="btn ghost" data-act="ddmcother">Outra frase</button>':'')+'</div>';
+  }
+  h+='</div>';
+  /* 3. frase que some */
+  var s=M.sm;
+  if(s.p){
+    var W=memWords(s.p[0]),hid={};s.ord.slice(0,s.h).forEach(function(i){hid[i]=1;});var all=s.h>=W.length;
+    h+='<div class="card stack"><h3>'+(x.s?'✔ ':'')+'🫥 Frase que some</h3><p class="lead">Leia em voz alta. A cada toque, algumas palavras somem e você continua falando a frase inteira de memória.</p>';
+    h+='<p class="q" style="margin:4px 0;line-height:1.8">'+W.map(function(w,i){return hid[i]?'<span style="display:inline-block;min-width:'+Math.max(2,w.length)*0.55+'em;border-bottom:2px solid currentColor;opacity:.6">&nbsp;</span>':esc(w);}).join(' ')+'</p><p class="pt">'+esc(s.p[1])+'</p>';
+    if(!all)h+='<div class="row">'+sayBtn(s.p[0])+'<button type="button" class="btn" data-act="ddmshide">🫥 Esconder mais palavras</button></div>';
+    else h+='<div class="fb"><b>Agora a frase inteira, de memória:</b>'+memMicBtn('ms')+(SRC()?'':'<div class="row"><button type="button" class="btn ghost" data-act="ddmsself">✔ Já falei</button></div>')+'</div>'+memResHtml(s.res,s.p[0])+'<div class="row"><button type="button" class="btn ghost" data-act="ddmsreset">Mostrar de novo</button><button type="button" class="btn ghost" data-act="ddmsother">Outra frase</button></div>';
+    h+='</div>';
+  }
+  return h;
+}
+function memGot(txt,who){
+  var dr=dd.dr;if(!dr||!dr.mm)return;var M=dr.mm;txt=pvClean(txt);
+  if(!txt){toast('Não ouvi nada. Segure o botão e fale.');return;}
+  if(who!=='ms'&&M.cr.hide){var t=M.cr.L[M.cr.L.length-1][0],r=checkSpeech(t,txt);M.cr.res=r;if(r.score>=0.75)drMark('c');render(true);if(r.score<0.75)speak(t);return;}
+  var s=M.sm;if(s.p&&s.h>=memWords(s.p[0]).length){var r2=checkSpeech(s.p[0],txt);s.res=r2;if(r2.score>=0.75)drMark('s');render(true);if(r2.score<0.75)speak(s.p[0]);}
+}
+function memAct(a,el){
+  if(a.slice(0,3)!=='ddm')return false;
+  var v=el&&el.dataset?el.dataset.v:'',dr=dd.dr;if(!dr)return false;memInit();var M=dr.mm,o=M.ord,c=M.cr,s=M.sm;
+  switch(a){
+    case 'ddmopick':(function(){var j=+v;if(o.pick.indexOf(j)<0)o.pick.push(j);if(o.pick.length===o.bank.length){var got=o.pick.map(function(b){return o.bank[b].w;}).join(' ');var p=o.L[o.i];
+      if(memNorm(got)===memNorm(p[0])){o.fb='ok';o.ok++;speak(p[0]);}else o.fb='bad';}render(true);})();return true;
+    case 'ddmoun':if(o.fb==='ok')return true;o.pick.splice(+v,1);o.fb=null;render(true);return true;
+    case 'ddmoclear':o.pick=[];o.fb=null;render(true);return true;
+    case 'ddmoshow':o.fb='show';speak(o.L[o.i][0]);render(true);return true;
+    case 'ddmonext':stopAll();o.i++;if(o.i>=o.L.length){if(o.ok>=Math.min(4,o.L.length))drMark('o');}else memBank();render(true);return true;
+    case 'ddmoagain':o.i=0;o.ok=0;o.L=shuffle(o.L);memBank();render(true);return true;
+    case 'ddmcrep':(function(){var st=c.L[c.s][0];speak(st);})();return true;
+    case 'ddmcnext':stopAll();if(c.s<c.L.length-1)c.s++;render(true);speak(c.L[c.s][0]);return true;
+    case 'ddmchide':stopAll();c.hide=true;c.res=null;render(true);return true;
+    case 'ddmcshow':c.hide=false;render(true);return true;
+    case 'ddmcself':drMark('c');render(true);return true;
+    case 'ddmcother':(function(){var C=CRESCE[state.lang]||CRESCE.en,i=C.indexOf(c.L);M.cr={L:C[(i+1)%C.length],s:0,hide:false,res:null};render(true);})();return true;
+    case 'ddmshide':(function(){var n=memWords(s.p[0]).length;s.h=Math.min(n,s.h+(n>6?2:1));render(true);})();return true;
+    case 'ddmsreset':s.h=0;s.res=null;render(true);return true;
+    case 'ddmsself':drMark('s');render(true);return true;
+    case 'ddmsother':(function(){var P=memPool();if(!P.length)return;var p=P[Math.floor(Math.random()*P.length)],n=memWords(p[0]).length,ix=[];for(var i=0;i<n;i++)ix.push(i);M.sm={p:p,h:0,ord:shuffle(ix),res:null};render(true);})();return true;
+  }
+  return false;
+}
+
 function drillHtml(){
   var dr=dd.dr,g=dr.g,x=drDoneMap()[g]||{},nums=drNums(g),L=drLetters(g),p=drPat(g);
   var h='<div class="stack"><p class="eyebrow">Treino do dia · '+LN[state.lang]+'</p><h2>🧩 Dia '+g+'</h2><p class="lead">Ouça, repita em voz alta e depois fale sozinho. Cada parte fica marcada quando você termina.</p></div>';
@@ -6311,6 +6466,7 @@ function drillHtml(){
   h+='<div class="fb"><b>Desafio: diga em '+LN[state.lang]+'</b><p class="q" style="margin:6px 0">'+esc(p[2][ck][1])+'</p>'+micBtn('dd')+'<label class="f" for="ddin">Ou escreva o que você falou<input id="ddin" value="'+esc(dd.spk.val||'')+'" autocomplete="off" autocapitalize="off" spellcheck="false"></label><div class="row"><button type="button" class="btn" data-act="ddcheck">Conferir</button><button type="button" class="btn ghost" data-act="drch">Outra frase</button></div>';
   if(dr.res){var pct=Math.round(dr.res.score*100);h+='<div class="fb '+(pct>=75?'good':'bad')+'"><b>'+(pct>=75?'Muito bem! ':'Quase. ')+pct+'%</b><p>'+dr.res.words.map(function(w){return '<span class="'+(w.ok?'wk':'wm')+'">'+esc(w.w)+'</span>';}).join(' ')+'</p><div class="row">'+sayBtn(drSent(p,ck))+'<span class="pt">Ouça a frase certa</span></div></div>';}
   h+='</div></div>';
+  h+=memHtml(g);
   return h;
 }
 function drNew(g){dd.dr={g:g,kq:null,nq:null,pick:null,used:[],ch:Math.floor(drRand(g*3)*5),res:null,fOk:0};dd.spk.val='';}
@@ -6385,7 +6541,7 @@ function txPlay(x,planKind){
 }
 function nivelHtml(){
   var old=AULAS[state.lang].map(function(a){var dn=false;try{dn=aulaDone(a);}catch(e){}
-    return '<button type="button" class="card lvl" data-act="ddgoaula" data-v="'+a+'"><span class="dot'+(dn?' ok':'')+'">'+(dn?'✓':'📘')+'</span><span class="lt"><b>Aula '+a+'</b><span class="pt">'+({'1A':'Verbo to be, profissões, países e nacionalidades','1B':'This, that, these, those, artigos e perguntas','2':'There is, preposições, alfabeto e números'}[a]||'')+'</span><span class="pt">'+(dn?'Concluída':'Abre nas abas Hoje, Trilha e Aula')+'</span></span></button>';}).join('');
+    var opA=jOpenK(a);return '<button type="button" class="card lvl'+(opA?'':' lock')+'" data-act="ddgoaula" data-v="'+a+'"'+(opA?'':' aria-disabled="true"')+'><span class="dot'+(dn?' ok':'')+'">'+(dn?'✓':opA?'📘':'🔒')+'</span><span class="lt"><b>Aula '+a+'</b><span class="pt">'+({'1A':'Verbo to be, profissões, países e nacionalidades','1B':'This, that, these, those, artigos e perguntas','2':'There is, preposições, alfabeto e números'}[a]||'')+'</span><span class="pt">'+(dn?'Concluída':opA?'Abre nas abas Hoje, Trilha e Aula':'Termine a aula anterior e passe na prova para abrir')+'</span></span></button>';}).join('');
   return '<div class="card stack"><div><p class="eyebrow">Módulo 1</p><h3>🟢 Nível Básico · Aulas 1 a 10</h3></div><p class="lead">O primeiro módulo do curso. Ao terminar a Aula 10, você consegue se apresentar, falar da sua rotina, fazer e responder perguntas, falar do futuro e pedir as coisas com educação.</p></div>'+
     '<div class="stack">'+old+'</div>'+cuHomeHtml()+miHomeHtml()+
     '<div class="stack"><button type="button" class="card lvl lock" data-act="ddsoon" aria-disabled="true"><span class="dot">🟡</span><span class="lt"><b>Módulo 2 · Nível Intermediário</b><span class="pt">Em breve: envie as aulas quando quiser.</span></span></button>'+
@@ -6401,7 +6557,7 @@ function ddAct4(a,el){
     case 'txshow':txp.show=!txp.show;LS.set('tx_show',txp.show);render(true);return true;
     case 'txloop':txp.loop=!txp.loop;render(true);return true;
     case 'ddsoon':toast('Esse nível ainda não tem aulas. Quando você enviar o material, eu monto.');return true;
-    case 'ddgoaula':stopAll();act('setaula',{dataset:{v:v}});if(state.aula===v)act('tab',{dataset:{v:'aula'}});return true;
+    case 'ddgoaula':if(!jOpenK(v)){toast(jLockMsg(v));return true;}stopAll();act('setaula',{dataset:{v:v}});if(state.aula===v)act('tab',{dataset:{v:'aula'}});return true;
   }
   return false;
 }
@@ -6513,13 +6669,16 @@ function jDays(k){
   return n;
 }
 function jDone(k){return jDays(k)>=7;}
+function jPrev(k){var L=String(k).charAt(0)==='m'?JM:JB,i=L.indexOf(k);return i>0?L[i-1]:null;}
+function jOpenK(k){if(isFree())return true;var p=jPrev(k);return !p||jDone(p);}
+function jLockMsg(k){var p=jPrev(k);return '🔒 Termine a '+(p.charAt(0)==='m'?'Missão '+p.slice(1):'Aula '+jLabel(p))+' (os 7 dias e a prova falada) para abrir esta.';}
 function jCur(){jSync();for(var i=0;i<JOURNEY.length;i++)if(!jDone(JOURNEY[i]))return JOURNEY[i];return JOURNEY[JOURNEY.length-1];}
 function jStrip(sel){
   jSync();var tot=0;JOURNEY.forEach(function(k){tot+=jDays(k);});
   var cur=jCur();
   return jModChips()+'<p class="pt" style="margin:8px 0 4px">'+jModName()+' · '+tot+' de '+(JOURNEY.length*7)+' dias</p><div class="bar" aria-hidden="true"><i style="width:'+Math.round(tot/(JOURNEY.length*7)*100)+'%"></i></div>'+
     '<div class="chips" role="group" aria-label="Aulas do módulo" style="margin-top:8px">'+JOURNEY.map(function(k){var dn=jDone(k),isC=k===cur;
-      return '<button type="button" class="chip" data-act="jgo" data-v="'+k+'" aria-pressed="'+(k===sel)+'">'+(dn?'✔ ':isC?'▶ ':'')+(k.charAt(0)==='m'?'Missão ':'Aula ')+jLabel(k)+'</button>';}).join('')+'</div>'+
+      return '<button type="button" class="chip" data-act="jgo" data-v="'+k+'" aria-pressed="'+(k===sel)+'">'+(dn?'✔ ':isC?'▶ ':!jOpenK(k)?'🔒 ':'')+(k.charAt(0)==='m'?'Missão ':'Aula ')+jLabel(k)+'</button>';}).join('')+'</div>'+
     '<!--jend-->';
 }
 /* ---------- MÓDULO INGLÊS MISSIONÁRIO: 10 aulas para viagem missionária, igreja, evangelismo e cuidado ---------- */
@@ -7990,7 +8149,7 @@ function miHomeHtml(){
   if(!jHasMi()||cursoMi()===false)return '';
   return '<div class="card stack"><div><p class="eyebrow">Módulo especial</p><h3>✝️ '+miName()+' · 10 aulas</h3></div><p class="lead">Separado do curso normal, na aba Missão. Para viagens missionárias e para servir na igreja: apresentar-se, passar pela imigração, acolher visitantes, contar o testemunho, compartilhar o evangelho, orar com alguém, ler a Bíblia, pregar com intérprete, conduzir uma célula e servir na ação social.</p><div class="row"><button type="button" class="btn" data-act="tab" data-v="missao">✝️ Abrir a aba Missão</button></div></div>'+
     '<div class="stack">'+MI[state.lang].map(function(u){var d=cuDay(u.id),done=d>=CU_PLAN.length;
-      return '<button type="button" class="card lvl" data-act="ddth" data-v="'+u.id+'"><span class="dot'+(done?' ok':'')+'">'+(done?'✓':u.e)+'</span><span class="lt"><b>Missão '+u.n+' · '+esc(u.t)+'</b><span class="pt">'+esc(u.s)+'</span><span class="pt">'+(done?'Concluída':'Dia '+(d+1)+' de 7')+'</span></span></button>';}).join('')+'</div>';
+      var opM=jOpenK(u.id);return '<button type="button" class="card lvl'+(opM?'':' lock')+'" data-act="ddth" data-v="'+u.id+'"'+(opM?'':' aria-disabled="true"')+'><span class="dot'+(done?' ok':'')+'">'+(done?'✓':opM?u.e:'🔒')+'</span><span class="lt"><b>Missão '+u.n+' · '+esc(u.t)+'</b><span class="pt">'+esc(u.s)+'</span><span class="pt">'+(done?'Concluída':opM?'Dia '+(d+1)+' de 7':'Termine a missão anterior e passe na prova para abrir')+'</span></span></button>';}).join('')+'</div>';
 }
 function miAct(a,el){
   var v=el.dataset?el.dataset.v:'';
@@ -8357,11 +8516,12 @@ function pBuild(){
   var out=[];pairs.forEach(function(x){if(x[0]===x[1])return;out.push(x);if(x[0].toUpperCase()!==x[0])out.push([x[0].toUpperCase(),x[1].toUpperCase()]);out.push([x[0].toLowerCase(),x[1].toLowerCase()]);});
   PMAP={pairs:out,age:p.age,childAge:p.childAge};
 }
+function cap1(x){x=String(x);return x.charAt(0).toUpperCase()+x.slice(1);}
 function PX(s){
   if(!PMAP||typeof s!=='string')return s;
   for(var i=0;i<PMAP.pairs.length;i++){var a=PMAP.pairs[i];if(s.indexOf(a[0])>-1)s=s.split(a[0]).join(a[1]);}
-  if(PMAP.age!==PDEF.age)s=s.replace(/\b43(?=\s*(years|anos|ans|Jahre))/g,PMAP.age);
-  if(PMAP.childAge!==PDEF.childAge)s=s.replace(/\b18(?=\s*(years|anos|ans|Jahre))/g,PMAP.childAge);
+  if(PMAP.age!==PDEF.age){s=s.replace(/\b43(?=\s*(years|anos|ans|Jahre))/g,PMAP.age);var ag=+PMAP.age;if(ag>0&&ag<120){s=s.replace(/quarante-trois(?=\s*ans)/g,nwFr(ag)).replace(/Quarante-trois(?=\s*ans)/g,cap1(nwFr(ag))).replace(/dreiundvierzig(?=\s*Jahre)/g,nwDe(ag)).replace(/Dreiundvierzig(?=\s*Jahre)/g,cap1(nwDe(ag))).replace(/forty-three(?=\s*years)/gi,nwEn(ag));}}
+  if(PMAP.childAge!==PDEF.childAge){s=s.replace(/\b18(?=\s*(years|anos|ans|Jahre))/g,PMAP.childAge);var ca=+PMAP.childAge;if(ca>0&&ca<120){s=s.replace(/dix-huit(?=\s*ans)/g,nwFr(ca)).replace(/achtzehn(?=\s*Jahre)/g,nwDe(ca)).replace(/eighteen(?=\s*years)/gi,nwEn(ca));}}
   return s;
 }
 pBuild();
@@ -8676,6 +8836,7 @@ function act(a,el){
     case 'speed':state.slow=v==='1';state.fast=v==='2';LS.set('slow',state.slow);LS.set('fast',state.fast);renderTabs();toast(state.slow?'Voz lenta ligada':state.fast?'Voz rápida ligada':'Voz normal ligada');break;
     case 'day':if(parseInt(v,10)>unlockedDay()){toast('Termine todas as tarefas do Dia '+unlockedDay()+' para abrir este dia.');break;}state.day=parseInt(v,10);LS.set(dayLS(),state.day);render(true);break;
     case 'hm':state.hm=(state.hm===v?'':v);render(true);break;
+    case 'colatog':LS.set('cola',!LS.get('cola',true));render(true);break;
     case 'task':if(/x(xq|xs)$/.test(v)&&!state.done[v]){toast(/xq$/.test(v)?'A prova fica marcada sozinha quando você passa com nota 7 ou mais.':'O simulado fica marcado sozinho quando você termina.');break;}state.done[v]=!state.done[v];if(state.done[v])markStudied();LS.set('done',state.done);render(true);break;
     case 'go':var p=v.split('|');if(p[0]==='reps'){state.tab='hoje';LS.set('tab','hoje');state.hm='rep';render();var rc=document.getElementById('repcard');if(rc)rc.scrollIntoView({block:'start',behavior:'smooth'});}
       else if(p[0]==='prova'||p[0]==='simul')pvOpen(state.aula,p[0]);
@@ -8711,8 +8872,8 @@ function act(a,el){
       try{LS.set('tab','hoje');location.reload();}catch(e){toast('Progresso apagado. Feche e abra o app de novo.');}})();break;
     case 'howto':stopAll();if(typeof window.__showVideo==='function')window.__showVideo();else toast('O vídeo fica no site meu-idioma.github.io.');break;
     case 'pgo':(function(){if(v==='how'){act('howto',{dataset:{}});return;}var p=v.split(':');if(p[0]==='tab'){act('tab',{dataset:{v:p[1]}});return;}stopAll();dd.ret=state.tab==='diaadia'?null:state.tab;state.tab='diaadia';LS.set('tab','diaadia');dd.th='';dd.deck=null;dd.fromHoje=false;act(p[1],{dataset:{}});})();break;
-    case 'jgo':stopAll();J.view=v;if(jOld(v)){state.aula=v;LS.set('aula_'+state.lang,v);DAYS=genDays(state.lang,v);state.day=LS.get(dayLS(),1);refreshAula();}render();break;
-    case 'setaula':J.view=v;if(!aulaOpen(v)){toast('Termine os 7 dias da Aula anterior para abrir a Aula '+v+'.');break;}stopAll();state.aula=v;LS.set('aula_'+state.lang,v);DAYS=genDays(state.lang,v);state.day=LS.get(dayLS(),1);refreshAula();render();break;
+    case 'jgo':if(!jOpenK(v)){toast(jLockMsg(v));break;}stopAll();J.view=v;if(jOld(v)){state.aula=v;LS.set('aula_'+state.lang,v);DAYS=genDays(state.lang,v);state.day=LS.get(dayLS(),1);refreshAula();}render();break;
+    case 'setaula':if(!aulaOpen(v)){toast(jLockMsg(v));break;}J.view=v;stopAll();state.aula=v;LS.set('aula_'+state.lang,v);DAYS=genDays(state.lang,v);state.day=LS.get(dayLS(),1);refreshAula();render();break;
     case 'phon':phOn=!phOn;LS.set('phon',phOn);render(true);break;
     case 'capon':capOff=false;LS.set('capoff',false);toast('Legenda ligada.');render(true);break;
     case 'vgender':LS.set('vg',v);['en','fr','de','pt'].forEach(function(k){LS.set('v_'+k,'');});loadVoice();render(true);(function(){var m={en:['Good morning. I am your teacher.','en-US'],fr:['Bonjour. Je suis votre professeur.','fr-FR'],de:['Guten Tag. Ich bin Ihr Lehrer.','de-DE']}[state.lang];if(m)speak(m[0],false,m[1]);})();break;
