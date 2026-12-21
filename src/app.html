@@ -408,19 +408,22 @@ var EMO=[[/good morning|bonjour|bom dia/i,'☀️'],[/afternoon|après-midi|tard
 function emojiOf(t){var o=[];for(var i=0;i<EMO.length&&o.length<2;i++)if(EMO[i][0].test(t)&&o.indexOf(EMO[i][1])<0)o.push(EMO[i][1]);return o.join('');}
 var PTM=null,capT=null,capOff=LS.get('capoff',false);
 function nrm(x){return String(x).toLowerCase().replace(/[\u2019']/g,"'").replace(/[.,!?;:"“”¡¿\s]+/g,' ').trim();}
+/* par [frase, variação da mesma frase] (ex.: respostas aceitas) não é tradução */
+function sameLang(a,b){function w(x){return nrm(x).replace(/[^a-z0-9à-ÿß ]/g,' ').split(/\s+/).filter(Boolean);}var nm={};String(b).split(/\s+/).slice(1).forEach(function(t){if(/^[A-Z]/.test(t))nm[nrm(t).replace(/[^a-z0-9à-ÿß]/g,'')]=1;});var A=w(a),B=w(b).filter(function(x){return !nm[x];});if(B.length<2)return false;var n=B.filter(function(x){return A.indexOf(x)>-1;}).length;return n/B.length>=0.7;}
 function buildPTM(){
   PTM={};var seen=[];
   function walk(o,d){
     if(!o||typeof o!=='object'||d>7||seen.indexOf(o)>=0)return;seen.push(o);
     if(Array.isArray(o)){
-      if(o.length===2&&typeof o[0]==='string'&&typeof o[1]==='string'&&o[0].length>1){var k=nrm(o[0]);if(!PTM[k])PTM[k]=o[1];}
+      if(o.length===2&&typeof o[0]==='string'&&typeof o[1]==='string'&&o[0].length>1&&!sameLang(o[0],o[1])){var k=nrm(o[0]);if(!PTM[k])PTM[k]=o[1];}
       for(var i=0;i<o.length;i++)walk(o[i],d+1);
     }else for(var kk in o)walk(o[kk],d+1);
   }
   function les(Ls){(Ls||[]).forEach(function(sl){var ln=sl.lines;for(var k=0;k<ln.length;k++){if(ln[k].l!=='en')continue;var j=k+1;while(j<ln.length&&ln[j].l==='wait')j++;if(j<ln.length&&ln[j].l==='pt'&&ln[j].t.length<=45){var q=nrm(ln[k].t);if(!PTM[q])PTM[q]=ln[j].t;}}});}
-  try{les(EN.LESSON);les(FRD.LESSON);les(DED.LESSON);}catch(e){}
   [['He is.','Ele é.'],['She is.','Ela é.'],['It is.','Ele ou ela é (coisa ou animal).'],['We are.','Nós somos.'],['They are.','Eles são.'],['I am.','Eu sou, eu estou.'],['You are.','Você é.']].forEach(function(p){var q=nrm(p[0]);if(!PTM[q])PTM[q]=p[1];});
   try{walk(TRAIL,0);walk(EN,0);walk(FRD,0);walk(DED,0);walk(TEXTS,0);walk(DIALOGS,0);walk(PH,0);}catch(e){}
+  /* As falas do professor NÃO viram tradução automática (a fala seguinte nem sempre traduz a anterior). Traduções que faltavam: */
+  [["They're.", "Eles são / Eles estão."], ["They aren't from Argentina.", "Eles não são da Argentina."], ["Are you a student?", "Você é estudante?"], ["Ma fille a dix-huit ans.", "Minha filha tem dezoito anos."], ["Elle a 48 ans.", "Ela tem 48 anos."], ["Ma fille a 18 ans.", "Minha filha tem 18 anos."], ["He is from Japan.", "Ele é do Japão."], ["Who is that?", "Quem é aquele?"], ["That is the teacher, Mr. Hill.", "Aquele é o professor, o Sr. Hill."], ["Breakfast is in the morning.", "O café da manhã é de manhã."], ["Christmas is on December twenty-fifth.", "O Natal é no dia vinte e cinco de dezembro."], ["The Cathedral is on Rio Branco Avenue.", "A Catedral fica na Avenida Rio Branco."], ["Je suis.", "Eu sou / Eu estou."], ["Tu es.", "Você é (tu)."], ["Il est.", "Ele é."], ["Elle est.", "Ela é."], ["Nous sommes.", "Nós somos."], ["Vous êtes.", "Vocês são / O senhor é."], ["Ils sont.", "Eles são."], ["J'ai.", "Eu tenho."], ["Tu as.", "Você tem (tu)."], ["Il a.", "Ele tem."], ["Nous avons.", "Nós temos."], ["Vous avez.", "Vocês têm / O senhor tem."], ["Ils ont.", "Eles têm."], ["Elle vient de France.", "Ela vem da França."], ["Elle est française.", "Ela é francesa."], ["Wasser.", "Água."], ["Vater.", "Pai."], ["Zeit.", "Tempo."], ["ich.", "eu."], ["Buch.", "Livro."], ["Ich bin.", "Eu sou / Eu estou."], ["Du bist.", "Você é (du)."], ["Er ist.", "Ele é."], ["Sie ist.", "Ela é."], ["Wir sind.", "Nós somos."], ["Ihr seid.", "Vocês são."], ["Sie sind.", "Eles são / O senhor é."], ["Ich habe.", "Eu tenho."], ["Du hast.", "Você tem (du)."], ["Er hat.", "Ele tem."], ["Wir haben.", "Nós temos."], ["Ihr habt.", "Vocês têm."], ["Sie haben.", "Eles têm / O senhor tem."], ["Sie ist Deutsche.", "Ela é alemã."], ["Es ist nicht kalt.", "Não está frio."]].forEach(function(p){PTM[nrm(p[0])]=p[1];});
 }
 var PT_PROF={"I'm.": "Eu sou / Eu estou.", "You're.": "Você é / Você está.", "He's.": "Ele é / Ele está.", "She's.": "Ela é / Ela está.", "It's.": "É / Está (coisa ou animal).", "We're.": "Nós somos / Nós estamos.", "I'm not a doctor.": "Eu não sou médico.", "He isn't a singer.": "Ele não é cantor.", "Isn't. Is not.": "Não é / não está.", "Aren't. Are not.": "Não são / não estão.", "No, I'm not.": "Não, não sou.", "Is he an actor?": "Ele é ator?", "Yes, he is.": "Sim, ele é.", "No, he isn't.": "Não, ele não é.", "My daughter is 18 years old.": "Minha filha tem 18 anos.", "She is an architect.": "Ela é arquiteta.", "She is from Germany.": "Ela é da Alemanha.", "She is German.": "Ela é alemã.", "He is Japanese.": "Ele é japonês.", "He is tall and funny.": "Ele é alto e engraçado."};
 function ptOf(t){if(!PTM)buildPTM();return PTM[nrm(t)]||PT_PROF[t]||PT_PROF[String(t).trim()]||'';}
@@ -1069,6 +1072,19 @@ function viewAula(){
 }
 
 /* ---------- TREINAR ---------- */
+/* ---------- COLA DO VERBO: tabela ao lado dos exercícios de verbo, para fixar enquanto pratica ---------- */
+var COLA={
+en:[['TO BE (ser / estar)',[['I am','eu sou / estou'],['you are','você é / está'],['he is','ele é / está'],['she is','ela é / está'],['it is','é / está (coisa)'],['we are','nós somos / estamos'],['you are','vocês são / estão'],['they are','eles são / estão']],"Curtas: I'm, you're, he's, she's, it's, we're, they're. Negativa: I'm not, isn't, aren't. Pergunta: Are you…? Is he…?"]],
+fr:[['ÊTRE (ser / estar)',[['je suis','eu sou / estou'],['tu es','você é (tu)'],['il est','ele é'],['elle est','ela é'],['nous sommes','nós somos'],['vous êtes','vocês são / o senhor é'],['ils sont','eles são'],['elles sont','elas são']],'Negativa: je ne suis pas, il n\'est pas.'],['AVOIR (ter)',[["j'ai",'eu tenho'],['tu as','você tem (tu)'],['il / elle a','ele / ela tem'],['nous avons','nós temos'],['vous avez','vocês têm'],['ils / elles ont','eles / elas têm']],"Idade usa avoir: j'ai 43 ans (tenho 43 anos)."]],
+de:[['SEIN (ser / estar)',[['ich bin','eu sou / estou'],['du bist','você é (du)'],['er ist','ele é'],['sie ist','ela é'],['es ist','é (coisa)'],['wir sind','nós somos'],['ihr seid','vocês são'],['sie / Sie sind','eles são / o senhor é']],'Negativa: ich bin nicht…, ich bin kein Arzt.'],['HABEN (ter)',[['ich habe','eu tenho'],['du hast','você tem (du)'],['er / sie hat','ele / ela tem'],['wir haben','nós temos'],['ihr habt','vocês têm'],['sie / Sie haben','eles têm / o senhor tem']],'Idade usa sein: Ich bin 43 Jahre alt.']]
+};
+function colaHtml(){
+  var on=LS.get('cola',true),C=COLA[state.lang]||COLA.en;
+  var h='<div class="card stack" style="padding:12px"><div class="row sp" style="align-items:center"><b>📌 Cola do verbo</b><button type="button" class="linkbtn" data-act="colatog">'+(on?'Esconder':'Mostrar')+'</button></div>';
+  if(!on)return h+'</div>';
+  C.forEach(function(v){h+='<p class="eyebrow" style="margin:6px 0 2px">'+esc(v[0])+'</p><div style="display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;font-size:.92rem;line-height:1.15">'+v[1].map(function(r){return '<span><b>'+esc(r[0])+'</b><br><small class="pt" style="margin:0">'+esc(r[1])+'</small></span>';}).join('')+'</div>'+(v[2]?'<p class="pt" style="margin:4px 0 0">'+esc(v[2])+'</p>':'');});
+  return h+'</div>';
+}
 function viewTreinar(){
   if(!quiz){
     var h='<div class="stack"><p class="eyebrow">Treino</p><h2>Rodadas de 10 questões</h2><p class="lead">O app escolhe primeiro o que você ainda não dominou. No fim, o que errou volta uma vez.</p></div><div class="stack">';
@@ -1091,6 +1107,7 @@ function viewTreinar(){
   var h2='<div class="row sp"><p class="eyebrow">Questão '+(quiz.i+1)+' de '+quiz.items.length+(it.retry?' · mais uma chance':'')+'</p><span>'+(quiz.i>0?'<button type="button" class="linkbtn" data-act="qback">‹ Voltar</button> &nbsp; ':'')+'<button type="button" class="linkbtn" data-act="qquit">Sair</button></span></div>'+
     '<div class="bar" aria-hidden="true"><i style="width:'+Math.round(quiz.i/quiz.items.length*100)+'%"></i></div>';
   var qhtml=esc(it.q).replace('___','<span class="blank">&nbsp;</span>');
+  if(it.topic==='tobe')h2+=colaHtml();
   h2+='<div class="stack">'+(it.pic?'<div class="pic" aria-hidden="true">'+it.pic+'</div>':'')+'<p class="q">'+qhtml+'</p>'+(a&&(it.pt||(ptTxt(it.q)&&ptTxt(it.q)!==it.q?ptTxt(it.q):''))?'<p class="pt">'+esc(it.pt||ptTxt(it.q))+'</p>':'')+(it.say&&phOn&&phOf(it.say)?'<p class="ph">'+esc(phOf(it.say))+'</p>':'')+(it.say?'<div class="row">'+sayBtn(it.say,true)+'<span class="pt">Ouça a pergunta e responda.</span></div>':'')+(it.type==='type'?'<p class="pt">'+esc(it.hint||(state.lang==='fr'?'Escreva em francês.':'Escreva em inglês, de acordo com o exemplo do livro.'))+'</p>':'')+'</div>';
   if(it.type==='choice'){
     it.o2=it.o2||shuffle(it.opts);
@@ -8499,11 +8516,12 @@ function pBuild(){
   var out=[];pairs.forEach(function(x){if(x[0]===x[1])return;out.push(x);if(x[0].toUpperCase()!==x[0])out.push([x[0].toUpperCase(),x[1].toUpperCase()]);out.push([x[0].toLowerCase(),x[1].toLowerCase()]);});
   PMAP={pairs:out,age:p.age,childAge:p.childAge};
 }
+function cap1(x){x=String(x);return x.charAt(0).toUpperCase()+x.slice(1);}
 function PX(s){
   if(!PMAP||typeof s!=='string')return s;
   for(var i=0;i<PMAP.pairs.length;i++){var a=PMAP.pairs[i];if(s.indexOf(a[0])>-1)s=s.split(a[0]).join(a[1]);}
-  if(PMAP.age!==PDEF.age)s=s.replace(/\b43(?=\s*(years|anos|ans|Jahre))/g,PMAP.age);
-  if(PMAP.childAge!==PDEF.childAge)s=s.replace(/\b18(?=\s*(years|anos|ans|Jahre))/g,PMAP.childAge);
+  if(PMAP.age!==PDEF.age){s=s.replace(/\b43(?=\s*(years|anos|ans|Jahre))/g,PMAP.age);var ag=+PMAP.age;if(ag>0&&ag<120){s=s.replace(/quarante-trois(?=\s*ans)/g,nwFr(ag)).replace(/Quarante-trois(?=\s*ans)/g,cap1(nwFr(ag))).replace(/dreiundvierzig(?=\s*Jahre)/g,nwDe(ag)).replace(/Dreiundvierzig(?=\s*Jahre)/g,cap1(nwDe(ag))).replace(/forty-three(?=\s*years)/gi,nwEn(ag));}}
+  if(PMAP.childAge!==PDEF.childAge){s=s.replace(/\b18(?=\s*(years|anos|ans|Jahre))/g,PMAP.childAge);var ca=+PMAP.childAge;if(ca>0&&ca<120){s=s.replace(/dix-huit(?=\s*ans)/g,nwFr(ca)).replace(/achtzehn(?=\s*Jahre)/g,nwDe(ca)).replace(/eighteen(?=\s*years)/gi,nwEn(ca));}}
   return s;
 }
 pBuild();
@@ -8818,6 +8836,7 @@ function act(a,el){
     case 'speed':state.slow=v==='1';state.fast=v==='2';LS.set('slow',state.slow);LS.set('fast',state.fast);renderTabs();toast(state.slow?'Voz lenta ligada':state.fast?'Voz rápida ligada':'Voz normal ligada');break;
     case 'day':if(parseInt(v,10)>unlockedDay()){toast('Termine todas as tarefas do Dia '+unlockedDay()+' para abrir este dia.');break;}state.day=parseInt(v,10);LS.set(dayLS(),state.day);render(true);break;
     case 'hm':state.hm=(state.hm===v?'':v);render(true);break;
+    case 'colatog':LS.set('cola',!LS.get('cola',true));render(true);break;
     case 'task':if(/x(xq|xs)$/.test(v)&&!state.done[v]){toast(/xq$/.test(v)?'A prova fica marcada sozinha quando você passa com nota 7 ou mais.':'O simulado fica marcado sozinho quando você termina.');break;}state.done[v]=!state.done[v];if(state.done[v])markStudied();LS.set('done',state.done);render(true);break;
     case 'go':var p=v.split('|');if(p[0]==='reps'){state.tab='hoje';LS.set('tab','hoje');state.hm='rep';render();var rc=document.getElementById('repcard');if(rc)rc.scrollIntoView({block:'start',behavior:'smooth'});}
       else if(p[0]==='prova'||p[0]==='simul')pvOpen(state.aula,p[0]);
