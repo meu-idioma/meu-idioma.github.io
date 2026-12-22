@@ -51,6 +51,18 @@ Curso de inglês, francês e alemão para **ouvir, entender e falar**. O site fi
   (quarante-trois, dreiundvierzig, forty-three), para a frase e a tradução sempre baterem.
 - Nos exercícios de verbo (to be, être/avoir, sein/haben) aparece a **📌 Cola do verbo** (`COLA`), que dá para esconder.
 
+## Pronúncia em português (🗣️)
+
+- Embaixo de cada frase no idioma aparece como falar, escrito do jeito do português
+  (ex.: *Au revoir* → "ô rêvuar", *Thank you* → "théngk iu", *Guten Abend* → "gúten ábent").
+- Ordem: pronúncia escrita à mão nas aulas 3–10 (`PHX`) → frase inteira (`PRON.s`) → palavra por palavra (`PRON.w`).
+- `PRON` é gerado com o **espeak-ng** pelos scripts em `tools/pron/`:
+  1. `python3 tools/pron/dump_strings.py` (extrai os textos do app para `strs.json`)
+  2. `python3 tools/pron/classify.py` (separa por idioma com `wordfreq`)
+  3. `ESPEAK_DIR=/caminho/do/espeak-ng python3 tools/pron/build.py` (gera `pron.json`)
+  4. Cole o conteúdo de `pron.json` em `var PRON=` no `src/app.html` e rode `python3 build.py`.
+- A legenda "Como ler a pronúncia" fica em Ajustes › Voz, junto do botão para ligar/desligar.
+
 Professor inicial: `manolo.kruger@gmail.com` (criado pela migration).
 
 ## Estrutura
